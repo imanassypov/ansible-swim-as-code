@@ -6,24 +6,24 @@ pipeline:
 
 | Environment | Controller | Pipeline | Data model |
 |---|---|---|---|
-| Campus (Catalyst 9000 BGP EVPN) | Cisco Catalyst Center | [Resources/Ansible/campus-evpn](Resources/Ansible/campus-evpn/README.md) | [Data-Models/campus-evpn](Data-Models/campus-evpn/README.md), [Data-Models/catalyst-center](Data-Models/catalyst-center/README.md) |
-| Data center (VXLAN EVPN) | Cisco Nexus Dashboard | [Resources/Ansible/dc-evpn](Resources/Ansible/dc-evpn/README.md) | [Data-Models/dc-evpn](Data-Models/dc-evpn/README.md) |
+| Campus (Catalyst 9000 BGP EVPN) | Cisco Catalyst Center | [ansible/campus-evpn](ansible/campus-evpn/README.md) | [Data-Models/campus-evpn](Data-Models/campus-evpn/README.md), [Data-Models/catalyst-center](Data-Models/catalyst-center/README.md) |
+| Data center (VXLAN EVPN) | Cisco Nexus Dashboard | [ansible/dc-evpn](ansible/dc-evpn/README.md) | [Data-Models/dc-evpn](Data-Models/dc-evpn/README.md) |
 
 ## Layout
 
 ```
-Resources/Ansible/   Shared ansible.cfg, requirements, 0.0-stage-script-server bootstrap,
-                     and the campus-evpn and dc-evpn pipelines
-Data-Models/         Declarative intent consumed by the pipelines
+ansible/       Shared ansible.cfg, requirements, 0.0-stage-script-server bootstrap,
+               and the campus-evpn and dc-evpn pipelines
+Data-Models/   Declarative intent consumed by the pipelines
 ```
 
 ## Getting started
 
 1. Stage the script server with the
-   [bootstrap](Resources/Ansible/0.0-stage-script-server/README.md). It installs
+   [bootstrap](ansible/0.0-stage-script-server/README.md). It installs
    the toolchain only and never asks for credentials.
 2. [Set up the vaults](#set-up-the-vaults) below.
-3. Follow the [Ansible README](Resources/Ansible/README.md) to run a pipeline.
+3. Follow the [Ansible README](ansible/README.md) to run a pipeline.
 
 To push local changes to the stage script server, run
 [`./sync-stage-server.sh`](sync-stage-server.sh) from the repository root. It
@@ -43,7 +43,7 @@ Credentials are never stored in this repository. Each pipeline reads them from
 an Ansible Vault file that you create once on the script server from the
 tracked `*.example` template. The real vault files are git-ignored.
 
-| Vault (under `Resources/Ansible/`) | Used by | Contents |
+| Vault (under `ansible/`) | Used by | Contents |
 |---|---|---|
 | `campus-evpn/group_vars/all/vault.yml` | campus-evpn, every stage | Catalyst Center API login |
 | `campus-evpn/vaults/network_settings.yml` | campus-evpn 2.0 | ISE RADIUS shared secrets |
@@ -68,7 +68,7 @@ tracked `*.example` template. The real vault files are git-ignored.
 
    ```bash
    source ~/tecops-venv/bin/activate
-   cd ~/ansible-swim-as-code/Resources/Ansible
+   cd ~/ansible-swim-as-code/ansible
    for v in campus-evpn/group_vars/all/vault.yml \
             campus-evpn/vaults/network_settings.yml \
             campus-evpn/vaults/device_credentials.yml \

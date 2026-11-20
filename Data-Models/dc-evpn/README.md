@@ -1,7 +1,7 @@
 # Data-Center EVPN Data Models
 
 Nexus as Code (`cisco.nac_dc_vxlan`) data model for the `TECOPS-DC1` VXLAN
-EVPN fabric, used by the [dc-evpn pipeline](../../Resources/Ansible/dc-evpn/README.md).
+EVPN fabric, used by the [dc-evpn pipeline](../../ansible/dc-evpn/README.md).
 
 | File | Holds |
 |---|---|
@@ -13,6 +13,6 @@ EVPN fabric, used by the [dc-evpn pipeline](../../Resources/Ansible/dc-evpn/READ
 | `host_vars/TECOPS-DC1/networks.nac.yaml` | One network per VRF and its vPC attachments |
 
 Nexus as Code reads the model from the playbook directory, so
-`Resources/Ansible/dc-evpn/playbooks/host_vars` is a relative link to `host_vars/` here.
+`ansible/dc-evpn/playbooks/host_vars` is a relative link to `host_vars/` here.
 Stage 01 writes `topology_switches.nac.yaml` (with the lab's serial numbers)
 next to the `.example` file. That file is generated and git-ignored.

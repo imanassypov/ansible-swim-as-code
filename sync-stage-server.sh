@@ -13,12 +13,12 @@ rsync -a --delete \
   -e "ssh -i ${STAGE_SSH_KEY} -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10" \
   --exclude .DS_Store --exclude __pycache__/ \
   --filter='P **/vault.yml' \
-  --filter='P Resources/Ansible/campus-evpn/vaults/*.yml' \
-  --filter='P Resources/Ansible/campus-evpn/group_vars/' \
-  --filter='P Resources/Ansible/campus-evpn/artifacts/' \
-  --filter='P Resources/Ansible/dc-evpn/collections/ansible_collections/' \
-  --filter='P Resources/Ansible/dc-evpn/evidence/' \
-  --filter='P Resources/Ansible/dc-evpn/inventory/group_vars/all/dc_device_serials.yml' \
+  --filter='P ansible/campus-evpn/vaults/*.yml' \
+  --filter='P ansible/campus-evpn/group_vars/' \
+  --filter='P ansible/campus-evpn/artifacts/' \
+  --filter='P ansible/dc-evpn/collections/ansible_collections/' \
+  --filter='P ansible/dc-evpn/evidence/' \
+  --filter='P ansible/dc-evpn/inventory/group_vars/all/dc_device_serials.yml' \
   --filter='P Data-Models/dc-evpn/host_vars/*/topology_switches.nac.yaml' \
   "${REPO_ROOT}/" "${STAGE_HOST}:${STAGE_DIR}/"
 
