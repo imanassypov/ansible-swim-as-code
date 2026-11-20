@@ -109,14 +109,16 @@ campus EVPN pipeline.
 - The CML export `data-models/cml/ansible-swim-as-code-v12.yaml` embeds lab
   device credentials; **the user committed it** (`71aea5e`). Agents must not
   edit it to add credentials or commit new exports.
-- The user keeps **local, uncommitted edits** to
+- The user committed lab default values (`C1sco12345`, SNMP `RO`) into
   `campus-evpn/vaults/device_credentials.yml.example` and
-  `network_settings.yml.example` with lab credentials. Never stage them. Stage
-  files by explicit path (never `git add -A` / `git add .` / `git add <dir>`
-  that covers them) and check `git status` / `git diff --cached` before every
-  commit. A broad `git add` once committed them; the commit was rewritten and
-  objects purged (`git reflog expire --expire=now --all && git gc --prune=now`,
-  then `./sync-stage-server.sh` to purge the server's `.git`).
+  `network_settings.yml.example` (`73e3cf5`). Agents must not add further
+  secrets there or anywhere else.
+- Stage files by explicit path (never `git add -A` / `git add .` / a broad
+  directory) and check `git status` / `git diff --cached` before every commit,
+  so user-made credential edits are never swept into an agent commit. If that
+  happens, rewrite the commit and purge objects
+  (`git reflog expire --expire=now --all && git gc --prune=now`, then
+  `./sync-stage-server.sh` to purge the server's `.git`).
 
 ## Validation habits
 
