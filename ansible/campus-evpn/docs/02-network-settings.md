@@ -2,7 +2,7 @@
 
 > **Data model:** `settings.json` in this document means the master model that
 > `catc_common` assembles at run time from the functional YAML files in
-> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> [`data-models/catalyst-center/`](../../../data-models/catalyst-center/README.md)
 > (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
 > print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
 
@@ -179,7 +179,7 @@ ansible/
 The playbook reads from the shared `settings.json` data model:
 
 ```
-Data-Models/catalyst-center/
+data-models/catalyst-center/
 ```
 
 ---
@@ -211,7 +211,7 @@ all:
       catc_verify:  false
       catc_debug:   false
 
-      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center"
+      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../data-models/catalyst-center"
 ```
 
 | Variable | Purpose |

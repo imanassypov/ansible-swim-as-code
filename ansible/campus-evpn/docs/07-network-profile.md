@@ -2,7 +2,7 @@
 
 > **Data model:** `settings.json` in this document means the master model that
 > `catc_common` assembles at run time from the functional YAML files in
-> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> [`data-models/catalyst-center/`](../../../data-models/catalyst-center/README.md)
 > (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
 > print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
 
@@ -118,7 +118,7 @@ ansible/
 
 The playbook references a shared `settings.json` file located in the project tree:
 
-`Data-Models/catalyst-center/` is the default
+`data-models/catalyst-center/` is the default
 input data file.
 
 The path is configurable at runtime (see [Running the Playbook](#running-the-playbook)).
@@ -157,7 +157,7 @@ all:
       dnac_log_level: INFO
 
       # Path to the settings.json input file
-      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center"
+      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../data-models/catalyst-center"
 ```
 
 Key variables:
@@ -311,12 +311,12 @@ To create a second profile that spans multiple sites and uses both template type
          else (playbook_dir + '/' + catalyst_center_model_dir) }}
 ```
 
-`playbook_dir` is an Ansible magic variable that holds the directory containing the playbook file. For a relative path like `../../../Data-Models/catalyst-center/`, the resolved value would be:
+`playbook_dir` is an Ansible magic variable that holds the directory containing the playbook file. For a relative path like `../../../data-models/catalyst-center/`, the resolved value would be:
 
 ```
 /path/to/repo/ansible/
-../../../Data-Models/catalyst-center/
-→ /path/to/repo/Data-Models/catalyst-center/
+../../../data-models/catalyst-center/
+→ /path/to/repo/data-models/catalyst-center/
 ```
 
 You can override `catalyst_center_model_dir` entirely at runtime:

@@ -19,7 +19,7 @@ rsync -a --delete \
   --filter='P ansible/dc-evpn/collections/ansible_collections/' \
   --filter='P ansible/dc-evpn/evidence/' \
   --filter='P ansible/dc-evpn/inventory/group_vars/all/dc_device_serials.yml' \
-  --filter='P Data-Models/dc-evpn/host_vars/*/topology_switches.nac.yaml' \
+  --filter='P data-models/dc-evpn/host_vars/*/topology_switches.nac.yaml' \
   "${REPO_ROOT}/" "${STAGE_HOST}:${STAGE_DIR}/"
 
 printf 'Synced %s to %s:%s\n' "${REPO_ROOT}" "${STAGE_HOST}" "${STAGE_DIR}"

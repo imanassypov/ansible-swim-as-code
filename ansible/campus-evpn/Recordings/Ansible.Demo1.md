@@ -20,7 +20,7 @@
 ## SHOT 2 — Source Data (site-hierarchy.yaml)
 **⏱ 0:08 – 0:20**
 
-▶ **DO:** Open `Data-Models/catalyst-center/site-hierarchy.yaml` in the editor and pause on the site paths.
+▶ **DO:** Open `data-models/catalyst-center/site-hierarchy.yaml` in the editor and pause on the site paths.
 
 ✓ **ON SCREEN — hierarchy fields:**
 ```

@@ -2,7 +2,7 @@
 
 > **Data model:** `settings.json` in this document means the master model that
 > `catc_common` assembles at run time from the functional YAML files in
-> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> [`data-models/catalyst-center/`](../../../data-models/catalyst-center/README.md)
 > (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
 > print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
 
@@ -170,7 +170,7 @@ These variables authenticate to the CatC REST API via the `cisco.dnac` collectio
 | Variable | Example | Description |
 |---|---|---|
 | `template_source` | `local` | `local` reads templates from `template_local_dir` (lab default; no GitHub API calls or rate limits). `git` reads them from the GitHub repository below. |
-| `template_local_dir` | `{{ inventory_dir }}/../../../../Data-Models/campus-evpn/BGP_EVPN/Building P0` | Folder containing the `.j2` templates and `.yml` composite definitions when `template_source: local`. |
+| `template_local_dir` | `{{ inventory_dir }}/../../../../data-models/campus-evpn/BGP_EVPN/Building P0` | Folder containing the `.j2` templates and `.yml` composite definitions when `template_source: local`. |
 
 > Unauthenticated GitHub API access is limited to 60 requests per hour per
 > public IP, and one Git-mode run uses most of that. Lab pods share one public

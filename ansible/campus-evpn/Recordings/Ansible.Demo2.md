@@ -6,7 +6,7 @@ Script: In Demo 2, we establish the operational baseline by applying site policy
 
 Shot 2
 Duration: 0:08 to 0:22
-Things to record: Data-Models/catalyst-center/network-settings.yaml and device-credentials.yaml
+Things to record: data-models/catalyst-center/network-settings.yaml and device-credentials.yaml
 On-screen text: Single source of truth
 Script: Both playbooks read this same data source, so policy and credentials are aligned per site.
 Capture note: Blur secrets and passwords.

@@ -2,7 +2,7 @@
 
 > **Data model:** `settings.json` in this document means the master model that
 > `catc_common` assembles at run time from the functional YAML files in
-> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> [`data-models/catalyst-center/`](../../../data-models/catalyst-center/README.md)
 > (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
 > print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
 
@@ -127,7 +127,7 @@ ansible/
 
 Input data comes from the shared `settings.json`:
 
-`Data-Models/catalyst-center/` is the single
+`data-models/catalyst-center/` is the single
 source of truth for site hierarchy and device list.
 
 ---
@@ -161,7 +161,7 @@ all:
       dnac_log: true
       dnac_log_level: INFO
 
-      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center"
+      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../data-models/catalyst-center"
 ```
 
 | Variable | Purpose |

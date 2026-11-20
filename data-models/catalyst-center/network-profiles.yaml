@@ -1,7 +1,7 @@
 ---
 # Switching network profiles per site (stage 7.0) and the Day-N templates
 # stage 9.0 deploys. `project` is the Catalyst Center template project, which
-# for campus EVPN sites matches Data-Models/campus-evpn/BGP_EVPN/<project>/.
+# for campus EVPN sites matches data-models/campus-evpn/BGP_EVPN/<project>/.
 # `targets` are device management IPs; `deploy: true` pushes the template.
 catalyst_center:
   network_profiles:

@@ -5,7 +5,7 @@
 # Knobs for stage 10.0. Overridable with -e.
 #
 # Nothing here selects an image. Images, site and device targeting all come from
-# Data-Models/catalyst-center/swim.yaml, so the data model stays the single source of
+# data-models/catalyst-center/swim.yaml, so the data model stays the single source of
 # truth and this file only carries operational safety and timing.
 # =============================================================================
 

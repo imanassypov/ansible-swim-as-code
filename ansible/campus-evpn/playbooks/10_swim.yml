@@ -12,7 +12,7 @@
 # 10_swim.yml  —  Stage 10.0: software image management (SWIM)
 # =============================================================================
 # Upgrades campus devices onto the IOS-XE image declared in the Catalyst Center
-# data model, Data-Models/catalyst-center/*.yaml (catalyst_center_model_dir).
+# data model, data-models/catalyst-center/*.yaml (catalyst_center_model_dir).
 #
 # Ansible never touches a switch here. It tells Catalyst Center which image
 # should be the standard for a site, and Catalyst Center does the work.

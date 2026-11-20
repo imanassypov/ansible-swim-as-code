@@ -1,6 +1,6 @@
 ---
 # Assembles the master data model every stage reads from the functional YAML
-# files in Data-Models/catalyst-center/ (site-hierarchy, network-settings,
+# files in data-models/catalyst-center/ (site-hierarchy, network-settings,
 # device-credentials, discovery, network-profiles, swim).
 #
 # Each file is rooted at `catalyst_center:` and refers to sites by their full

@@ -7,7 +7,7 @@ The Ansible automation is organized by EVPN deployment domain:
 | [campus-evpn/](campus-evpn/README.md) | Catalyst Center automation for the Cat9kv campus EVPN lab |
 | [dc-evpn/](dc-evpn/README.md) | Nexus Dashboard automation for the NX-OSv data-center VXLAN EVPN fabric and its IP Core handoff |
 
-Shared project data models live in [Data-Models/](../Data-Models/).
+Shared project data models live in [data-models/](../data-models/).
 
 ## Shared Ansible Environment
 

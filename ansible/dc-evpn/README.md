@@ -57,7 +57,7 @@ a follow-up item; see [Open items](#open-items).
 ## How it works
 
 ```text
-Data-Models/dc-evpn/host_vars/TECOPS-DC1/*.nac.yaml   declarative model
+data-models/dc-evpn/host_vars/TECOPS-DC1/*.nac.yaml   declarative model
   -> cisco.nac_dc_vxlan.validate / dtc.create / dtc.deploy   (stages 02, 06)
   -> cisco.dcnm modules -> Nexus Dashboard 198.18.133.101 -> DC switches
 dc-evpn/inventory/group_vars/all/*.yml                settings NaC cannot express
@@ -66,7 +66,7 @@ dc-evpn/inventory/group_vars/all/*.yml                settings NaC cannot expres
 
 Nexus as Code reads the model from `playbooks/host_vars/<fabric>/`.
 [playbooks/host_vars](playbooks/host_vars) is a relative link to
-[Data-Models/dc-evpn/host_vars](../../Data-Models/dc-evpn/host_vars), so the
+[data-models/dc-evpn/host_vars](../../data-models/dc-evpn/host_vars), so the
 model lives with the other project data models.
 
 ## Prerequisites
@@ -124,7 +124,7 @@ Every stage can also be run on its own in the order above.
 
 | File | Holds |
 |---|---|
-| `Data-Models/dc-evpn/host_vars/TECOPS-DC1/global.nac.yaml` | Fabric name, type, ASN, route reflectors, VNI ranges |
+| `data-models/dc-evpn/host_vars/TECOPS-DC1/global.nac.yaml` | Fabric name, type, ASN, route reflectors, VNI ranges |
 | `.../underlay.nac.yaml` | /31 underlay links |
 | `.../topology_switches.nac.yaml.example` | Switches, roles, management IPs, vPC port-channels. Stage 01 copies it and fills in the serials |
 | `.../topology_vpc.nac.yaml` | dc-leaf1/dc-leaf2 vPC pair |

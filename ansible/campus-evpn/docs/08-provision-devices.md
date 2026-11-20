@@ -2,7 +2,7 @@
 
 > **Data model:** `settings.json` in this document means the master model that
 > `catc_common` assembles at run time from the functional YAML files in
-> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> [`data-models/catalyst-center/`](../../../data-models/catalyst-center/README.md)
 > (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
 > print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
 
@@ -196,7 +196,7 @@ standard operation.
 | `dnac_debug` | `false` | Enable SDK debug logging |
 | `dnac_log` | `true` | Enable collection-level logging |
 | `dnac_log_level` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
-| `catalyst_center_model_dir` | `../../../Data-Models/catalyst-center/` | Path to the input JSON file. Relative paths are resolved from the playbook directory |
+| `catalyst_center_model_dir` | `../../../data-models/catalyst-center/` | Path to the input JSON file. Relative paths are resolved from the playbook directory |
 | `force_reprovision` | `false` | Re-provision devices already provisioned at the target site |
 | `task_poll_retries` | `36` | Maximum poll attempts before giving up on an async task |
 | `task_poll_delay` | `5` | Seconds between poll attempts (36 × 5 s = 3 minutes maximum) |

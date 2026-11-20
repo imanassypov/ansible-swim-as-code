@@ -2,7 +2,7 @@
 
 > **Data model:** `settings.json` in this document means the master model that
 > `catc_common` assembles at run time from the functional YAML files in
-> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> [`data-models/catalyst-center/`](../../../data-models/catalyst-center/README.md)
 > (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
 > print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
 
@@ -169,7 +169,7 @@ ansible/
 
 Input data comes from the shared `settings.json` in the project tree:
 
-`Data-Models/catalyst-center/` is the source for
+`data-models/catalyst-center/` is the source for
 site hierarchy, device list, and template deployment data.
 
 ---
@@ -205,7 +205,7 @@ all:
       dnac_log_level: INFO
 
       # Input file
-      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center"
+      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../data-models/catalyst-center"
 
       # Deploy behaviour
       force_push_template: false
@@ -220,7 +220,7 @@ all:
 
 | Variable | Purpose | Default |
 |----------|---------|---------|
-| `catalyst_center_model_dir` | Relative or absolute path to the `settings.json` input file | `../../../Data-Models/catalyst-center/` |
+| `catalyst_center_model_dir` | Relative or absolute path to the `settings.json` input file | `../../../data-models/catalyst-center/` |
 | `force_push_template` | When `true`, push to devices even if they appear in-sync with the template | `false` |
 | `member_template_params` | Dict of per-member template parameter overrides keyed by template name | `{}` |
 | `task_poll_retries` | Maximum number of task status polls after submitting a deploy request | `36` |

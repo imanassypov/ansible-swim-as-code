@@ -2,7 +2,7 @@
 
 > **Data model:** `settings.json` in this document means the master model that
 > `catc_common` assembles at run time from the functional YAML files in
-> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> [`data-models/catalyst-center/`](../../../data-models/catalyst-center/README.md)
 > (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
 > print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
 
@@ -17,7 +17,7 @@ This playbook builds or deletes Catalyst Center site hierarchy objects (areas, b
 
 Important behavior:
 
-1. It reads settings.json from catalyst_center_model_dir (inventory default points to Data-Models/catalyst-center/).
+1. It reads settings.json from catalyst_center_model_dir (inventory default points to data-models/catalyst-center/).
 2. It synthesizes hierarchy paths from these fields in each project entry:
    - HierarchyParent
    - HierarchyArea

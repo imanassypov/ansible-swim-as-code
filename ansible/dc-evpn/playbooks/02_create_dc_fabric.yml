@@ -25,7 +25,7 @@
     - name: Fail with a pointer to stage 01 when the switch model is absent
       ansible.builtin.fail:
         msg: >-
-          Data-Models/dc-evpn/host_vars/{{ inventory_hostname }}/topology_switches.nac.yaml
+          data-models/dc-evpn/host_vars/{{ inventory_hostname }}/topology_switches.nac.yaml
           does not exist. It is generated, not tracked, because the serial
           numbers belong to one lab. Run playbooks/01_discover_serials.yml.
       when: not dc_switch_model.stat.exists

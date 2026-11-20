@@ -81,11 +81,11 @@
   any_errors_fatal: true
 
   vars:
-    # The data model is read from playbooks/host_vars/ (a link to Data-Models/dc-evpn/host_vars).
+    # The data model is read from playbooks/host_vars/ (a link to data-models/dc-evpn/host_vars).
     dc_switch_model_dir: "{{ playbook_dir }}/host_vars/{{ dc_fabric_name }}"
     dc_switch_model_example: "{{ dc_switch_model_dir }}/topology_switches.nac.yaml.example"
     dc_switch_model_path: "{{ dc_switch_model_dir }}/topology_switches.nac.yaml"
-    dc_switch_model_shown: "Data-Models/dc-evpn/host_vars/{{ dc_fabric_name }}/topology_switches.nac.yaml"
+    dc_switch_model_shown: "data-models/dc-evpn/host_vars/{{ dc_fabric_name }}/topology_switches.nac.yaml"
 
     # A name-to-serial list in group_vars/all, which Ansible loads for every later stage.
     dc_serial_lookup_path: "{{ playbook_dir }}/../inventory/group_vars/all/dc_device_serials.yml"

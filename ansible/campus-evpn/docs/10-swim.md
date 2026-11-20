@@ -12,14 +12,14 @@ This is the campus half of the repository's software-image-as-code workflow:
 the target image is data in `swim.yaml`, reviewed and versioned like any
 other intent, and the stage converges the devices onto it.
 
-The image is declared in [`Data-Models/catalyst-center/swim.yaml`](../../../Data-Models/catalyst-center/swim.yaml),
+The image is declared in [`data-models/catalyst-center/swim.yaml`](../../../data-models/catalyst-center/swim.yaml),
 one of the functional Catalyst Center data models. Images live once in
 `swim.catalog`; each entry in `swim.sites` names the catalog ids that site wants. Nothing is passed on the command line except the safety
 gates.
 
 ## Data read
 
-[`swim.yaml`](../../../Data-Models/catalyst-center/swim.yaml) → `catalyst_center.swim.catalog` — the images, declared once:
+[`swim.yaml`](../../../data-models/catalyst-center/swim.yaml) → `catalyst_center.swim.catalog` — the images, declared once:
 
 | Field | Purpose |
 | --- | --- |

@@ -2,7 +2,7 @@
 # =============================================================================
 # render_data_model.yml  —  print the assembled Catalyst Center data model
 # =============================================================================
-# Assembles Data-Models/catalyst-center/*.yaml exactly as every stage does and
+# Assembles data-models/catalyst-center/*.yaml exactly as every stage does and
 # prints the result. Read-only: no Catalyst Center calls, no vault needed.
 #
 #   ansible-playbook campus-evpn/playbooks/render_data_model.yml

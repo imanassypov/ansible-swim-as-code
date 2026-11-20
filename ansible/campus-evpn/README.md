@@ -43,7 +43,7 @@ README. The campus pipeline uses:
 
 To change a value, run `ansible-vault edit <vault file>`. All vault files are
 git-ignored. Secrets are intentionally absent from the data models in
-`Data-Models/catalyst-center/`.
+`data-models/catalyst-center/`.
 
 ### 3. Run the pipeline
 
@@ -386,7 +386,7 @@ Deploys composite Day-N templates to managed devices. A composite template bundl
 #### Function
 
 Converges each site onto the IOS-XE image declared in
-`Data-Models/catalyst-center/swim.yaml`, across every site in the model (the
+`data-models/catalyst-center/swim.yaml`, across every site in the model (the
 `settings_sites` limit does not apply). Images are declared once in
 `swim.catalog`; each `swim.sites[]` entry names the catalog ids that site wants. The role builds one job per (site, image),
 tags the image golden at the building, and upgrades the devices on the floor:
@@ -464,7 +464,7 @@ ansible-galaxy collection install -r requirements.yml
 ## Input Data Sources
 
 Every stage except 6.0 reads the Catalyst Center data model: the functional YAML
-files in [`Data-Models/catalyst-center/`](../../Data-Models/catalyst-center/README.md)
+files in [`data-models/catalyst-center/`](../../data-models/catalyst-center/README.md)
 (inventory variable `catalyst_center_model_dir`). Stage 6.0 reads its templates
 from the local site folder or GitHub.
 
@@ -501,7 +501,7 @@ Passwords, enable passwords, SNMP communities, and AAA shared secrets belong in
 their stage's encrypted Vault file and are merged into API payloads at runtime.
 
 ```
-Data-Models/
+data-models/
 ├── catalyst-center/            # functional YAML models, one per stage concern
 │   ├── site-hierarchy.yaml
 │   ├── network-settings.yaml
@@ -517,12 +517,12 @@ Data-Models/
 
 Used by: **6.0**
 
-Jinja2 template files (`.j2`) and composite definitions (`.yml`). With the lab default `template_source: local`, they are read from `Data-Models/campus-evpn/BGP_EVPN/Building P0`. With `template_source: git`, they are fetched from a subfolder of the configured GitHub repository via the GitHub REST API.
+Jinja2 template files (`.j2`) and composite definitions (`.yml`). With the lab default `template_source: local`, they are read from `data-models/campus-evpn/BGP_EVPN/Building P0`. With `template_source: git`, they are fetched from a subfolder of the configured GitHub repository via the GitHub REST API.
 
 | Parameter | Value |
 |-----------|-------|
 | `template_source` | `local` (or `git`) |
-| `template_local_dir` | `Data-Models/campus-evpn/BGP_EVPN/Building P0` |
+| `template_local_dir` | `data-models/campus-evpn/BGP_EVPN/Building P0` |
 | `git_repo` | `https://github.com/imanassypov/CatalystCenter-BGP-EVPN-VXLAN.git` |
 | `git_branch` | `main` (configurable via `inventories/lab/hosts.yml`) |
 | `git_repo_subfolder` | `Catalyst Center Templates/Site BGP EVPN Templates` |
