@@ -11,17 +11,18 @@ Shared project data models live in [Data-Models/](../../Data-Models/).
 
 ## Shared Ansible Environment
 
-The common `ansible.cfg`, Python requirements, Galaxy collection requirements,
-and shared roles are at this directory's root. Project-specific roles live in
-each project's `roles/` directory; the common configuration searches both the
-shared and campus role paths. The script-server bootstrap is shared by both
+The common `ansible.cfg`, Python requirements and Galaxy collection requirements
+are at this directory's root. Roles live with the code that uses them:
+`campus-evpn/roles/` (including the shared `catc_common` settings loader) and
+`0.0-stage-script-server/roles/`; the common configuration searches both. The
+script-server bootstrap is shared by both
 EVPN projects and must be run first. It stores the Ansible Vault password in
 `~/.ansible/vault_pass` with owner-only permissions and configures the
 script-server virtual environment to export its path.
 
 ```bash
 cd Resources/Ansible
-./0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/stage-script-server.sh
+./0.0-stage-script-server/stage-script-server.sh
 ```
 
 Run Ansible commands from this directory so Ansible discovers the common

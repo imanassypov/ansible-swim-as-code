@@ -22,7 +22,7 @@
       loop:
         - "{{ ansible_root }}/requirements.txt"
         - "{{ ansible_root }}/requirements.yml"
-        - "{{ ansible_root }}/roles/script_server_bootstrap/tasks/main.yml"
+        - "{{ bootstrap_root }}/roles/script_server_bootstrap/tasks/main.yml"
       register: bootstrap_files
 
     - name: Require a complete bootstrap checkout

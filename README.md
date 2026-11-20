@@ -12,7 +12,7 @@ pipeline:
 ## Layout
 
 ```
-Resources/Ansible/   Shared ansible.cfg, requirements, roles, script-server bootstrap,
+Resources/Ansible/   Shared ansible.cfg, requirements, 0.0-stage-script-server bootstrap,
                      and the campus-evpn and dc-evpn pipelines
 Data-Models/         Declarative intent consumed by the pipelines
 ```
@@ -20,7 +20,7 @@ Data-Models/         Declarative intent consumed by the pipelines
 ## Getting started
 
 Stage the script server with the
-[bootstrap](Resources/Ansible/0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/README.md),
+[bootstrap](Resources/Ansible/0.0-stage-script-server/README.md),
 then follow the [Ansible README](Resources/Ansible/README.md).
 
 Credentials are never stored in this repository. They are kept in encrypted

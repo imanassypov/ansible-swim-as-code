@@ -72,7 +72,7 @@ model lives with the other project data models.
 ## Prerequisites
 
 1. Stage the script server once. This is the shared bootstrap from
-   [0.0](../0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/README.md). It
+   [0.0](../0.0-stage-script-server/README.md). It
    installs the pinned collections, installs the pre-release `cisco.nd` into
    `dc-evpn/collections/`, and creates the encrypted
    `dc-evpn/inventory/group_vars/all/vault.yml`.

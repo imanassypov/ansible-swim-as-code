@@ -46,7 +46,7 @@ default `cisco`) instead. Existing
 vaults are validated and never overwritten, so rerunning the helper is safe:
 
 ```bash
-~/tecops-venv/bin/python 0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/create-catc-vault.py \
+~/tecops-venv/bin/python 0.0-stage-script-server/create-catc-vault.py \
   ~/tecops-venv/bin/ansible-vault
 ```
 
@@ -60,9 +60,9 @@ Run on the Ubuntu script server as a regular user with sudo privileges:
 
 ```bash
 cd Resources/Ansible
-./0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/stage-script-server.sh
-~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/playbooks/00_preflight.yml
-~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/playbooks/01_bootstrap_script_server.yml
+./0.0-stage-script-server/stage-script-server.sh
+~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-stage-script-server/playbooks/00_preflight.yml
+~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml
 ```
 
 Open a new shell after bootstrap, or activate the environment in the current

@@ -19,15 +19,15 @@ This document describes the Ansible automation suite for provisioning the Cat9kv
 git clone <ansible-swim-as-code repository URL> ansible-swim-as-code
 cd ansible-swim-as-code/Resources/Ansible
 
-./0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/stage-script-server.sh
-~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/playbooks/00_preflight.yml
-~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/playbooks/01_bootstrap_script_server.yml
+./0.0-stage-script-server/stage-script-server.sh
+~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-stage-script-server/playbooks/00_preflight.yml
+~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml
 ```
 
 The staging script supports Ubuntu 22.04/24.04 and installs a pinned toolchain
 in `~/tecops-venv`. It prompts for the Catalyst Center admin password and an
 Ansible Vault password, then creates the shared encrypted
-`campus-evpn/group_vars/all/vault.yml`. See the [bootstrap README](../0.0-Cisco-Catalyst-Center-Script-Server-Bootstrap/README.md)
+`campus-evpn/group_vars/all/vault.yml`. See the [bootstrap README](../0.0-stage-script-server/README.md)
 for details. The Vault password is stored outside the repository in
 `~/.ansible/vault_pass` with owner-only permissions. Staging configures the
 script-server virtual environment to export its path when activated. If a
@@ -115,8 +115,9 @@ Campus-specific automation is organized under `campus-evpn/roles/`. Each
 role follows Ansible's standard layout: its entrypoint is
 `roles/<role_name>/tasks/main.yml`, with focused task files alongside it.
 That `tasks/` directory is part of each role, not a loose project-wide task
-directory. The shared `ansible.cfg` searches both the Ansible-root `roles/`
-directory and `campus-evpn/roles/`.
+directory. The shared `ansible.cfg` searches `campus-evpn/roles/` (which includes the
+`catc_common` settings loader used by every stage) and
+`0.0-stage-script-server/roles/`.
 
 ## Provisioning Workflow
 
