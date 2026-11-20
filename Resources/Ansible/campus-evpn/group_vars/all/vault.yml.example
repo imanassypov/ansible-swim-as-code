@@ -1,0 +1,6 @@
+---
+# Shared Catalyst Center API credentials used by every campus-evpn stage.
+# Copy to campus-evpn/group_vars/all/vault.yml and encrypt it; see
+# "Set up the vaults" in the repository README.
+catc_username: "admin"
+catc_password: "replace_with_catalyst_center_password"

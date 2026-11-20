@@ -15,10 +15,10 @@ The common `ansible.cfg`, Python requirements and Galaxy collection requirements
 are at this directory's root. Roles live with the code that uses them:
 `campus-evpn/roles/` (including the shared `catc_common` settings loader) and
 `0.0-stage-script-server/roles/`; the common configuration searches both. The
-script-server bootstrap is shared by both
-EVPN projects and must be run first. It stores the Ansible Vault password in
-`~/.ansible/vault_pass` with owner-only permissions and configures the
-script-server virtual environment to export its path.
+script-server bootstrap is shared by both EVPN projects and must be run first.
+It configures the virtual environment to read the Vault password from
+`~/.ansible/vault_pass`; create that file and the vaults by following
+[Set up the vaults](../../README.md#set-up-the-vaults).
 
 ```bash
 cd Resources/Ansible

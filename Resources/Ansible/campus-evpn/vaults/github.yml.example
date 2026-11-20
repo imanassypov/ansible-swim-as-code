@@ -4,5 +4,5 @@
 #
 # Copy this file to campus-evpn/vaults/github.yml only for a private repository
 # or higher API rate limits, then set git_token and encrypt it with
-# `ansible-vault encrypt campus-evpn/vaults/github.yml --ask-vault-pass`
+# `ansible-vault encrypt campus-evpn/vaults/github.yml`
 # git_token: "your_github_pat_here"

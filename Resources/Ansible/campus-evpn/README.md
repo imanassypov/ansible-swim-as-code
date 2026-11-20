@@ -25,34 +25,26 @@ cd ansible-swim-as-code/Resources/Ansible
 ```
 
 The staging script supports Ubuntu 22.04/24.04 and installs a pinned toolchain
-in `~/tecops-venv`. It prompts for the Catalyst Center admin password and an
-Ansible Vault password, then creates the shared encrypted
-`campus-evpn/group_vars/all/vault.yml`. See the [bootstrap README](../0.0-stage-script-server/README.md)
-for details. The Vault password is stored outside the repository in
-`~/.ansible/vault_pass` with owner-only permissions. Staging configures the
-script-server virtual environment to export its path when activated. If a
-shared vault already exists, staging prompts for its Vault password, validates
-it, and saves the password file without replacing the vault.
+in `~/tecops-venv`; it does not ask for credentials. See the
+[bootstrap README](../0.0-stage-script-server/README.md) for details.
 
 ### 2. Encrypted credentials
 
-Staging also creates the encrypted stage vaults, using the same Vault password.
-It prompts for the lab device and NX-OS passwords (or reads `LAB_DEVICE_SECRET`
-and `LAB_NXOS_SECRET` from the environment):
+Create the vaults once by following
+[Set up the vaults](../../../README.md#set-up-the-vaults) in the repository
+README. The campus pipeline uses:
 
 | Vault | Contents |
 |---|---|
 | `campus-evpn/group_vars/all/vault.yml` | Catalyst Center API credentials (all stages) |
 | `campus-evpn/vaults/network_settings.yml` | ISE RADIUS shared secrets (stage 2.0) |
 | `campus-evpn/vaults/device_credentials.yml` | Device CLI/enable passwords and SNMP communities (stage 3.0) |
+| `campus-evpn/vaults/github.yml` (optional) | GitHub token for stage 6.0 with a private repository |
 
-Existing vaults are never overwritten. To change a value, run
-`ansible-vault edit <vault file>`. The `.example` files show the expected
-structure. Stage 6.0 optionally uses `campus-evpn/vaults/github.yml` for a
-GitHub token.
-All generated vault files are git-ignored. Secrets are intentionally absent
-from `Data-Models/campus-evpn/settings.json`, which retains
-the Cat9kv inventory and topology.
+To change a value, run `ansible-vault edit <vault file>`. All vault files are
+git-ignored. Secrets are intentionally absent from
+`Data-Models/campus-evpn/settings.json`, which retains the Cat9kv inventory and
+topology.
 
 ### 3. Run the pipeline
 

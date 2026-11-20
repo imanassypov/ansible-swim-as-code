@@ -1,7 +1,7 @@
 ---
 # Shape of dc-evpn/inventory/group_vars/all/vault.yml (git-ignored, vault-encrypted).
-# The script-server staging script creates it with the lab defaults.
-# Edit with: ansible-vault edit inventory/group_vars/all/vault.yml
+# Copy to dc-evpn/inventory/group_vars/all/vault.yml and encrypt it; see
+# "Set up the vaults" in the repository README.
 dc_nd_username: "admin"
 dc_nd_password: "<Nexus Dashboard password>"
 dc_switch_username: "cisco"

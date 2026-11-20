@@ -19,13 +19,69 @@ Data-Models/         Declarative intent consumed by the pipelines
 
 ## Getting started
 
-Stage the script server with the
-[bootstrap](Resources/Ansible/0.0-stage-script-server/README.md),
-then follow the [Ansible README](Resources/Ansible/README.md).
+1. Stage the script server with the
+   [bootstrap](Resources/Ansible/0.0-stage-script-server/README.md). It installs
+   the toolchain only and never asks for credentials.
+2. [Set up the vaults](#set-up-the-vaults) below.
+3. Follow the [Ansible README](Resources/Ansible/README.md) to run a pipeline.
 
-Credentials are never stored in this repository. They are kept in encrypted
-Ansible Vault files created during bootstrap; only `*.example` templates are
-tracked.
+### Set up the vaults
+
+Credentials are never stored in this repository. Each pipeline reads them from
+an Ansible Vault file that you create once on the script server from the
+tracked `*.example` template. The real vault files are git-ignored.
+
+| Vault (under `Resources/Ansible/`) | Used by | Contents |
+|---|---|---|
+| `campus-evpn/group_vars/all/vault.yml` | campus-evpn, every stage | Catalyst Center API login |
+| `campus-evpn/vaults/network_settings.yml` | campus-evpn 2.0 | ISE RADIUS shared secrets |
+| `campus-evpn/vaults/device_credentials.yml` | campus-evpn 3.0 | Device CLI/enable passwords, SNMP communities |
+| `campus-evpn/vaults/github.yml` (optional) | campus-evpn 6.0 | GitHub token, only for a private template repo |
+| `dc-evpn/inventory/group_vars/all/vault.yml` | dc-evpn | Nexus Dashboard and NX-OS switch logins |
+
+1. Create the Vault password file once (skip if `~/.ansible/vault_pass`
+   already exists, since existing vaults are encrypted with it):
+
+   ```bash
+   install -d -m 700 ~/.ansible
+   (umask 077; openssl rand -base64 32 > ~/.ansible/vault_pass)
+   ```
+
+   The staged virtual environment exports `ANSIBLE_VAULT_PASSWORD_FILE`
+   pointing at this file, so `ansible-vault` and `ansible-playbook` need no
+   `--ask-vault-pass`.
+
+2. For each vault you need, copy the example, replace the placeholder values,
+   and encrypt it in place:
+
+   ```bash
+   source ~/tecops-venv/bin/activate
+   cd ~/ansible-swim-as-code/Resources/Ansible
+   for v in campus-evpn/group_vars/all/vault.yml \
+            campus-evpn/vaults/network_settings.yml \
+            campus-evpn/vaults/device_credentials.yml \
+            dc-evpn/inventory/group_vars/all/vault.yml; do
+     [ -e "$v" ] || cp "$v.example" "$v"
+   done
+   ```
+
+   Edit each newly copied file and replace the `replace_with_…` / `<…>`
+   placeholders, then encrypt the new files together (list only files that are
+   still plaintext; `ansible-vault` refuses to re-encrypt a vault):
+
+   ```bash
+   ansible-vault encrypt campus-evpn/group_vars/all/vault.yml \
+     campus-evpn/vaults/network_settings.yml \
+     campus-evpn/vaults/device_credentials.yml \
+     dc-evpn/inventory/group_vars/all/vault.yml
+   ```
+
+3. Check a vault, or change a value later:
+
+   ```bash
+   ansible-vault view campus-evpn/group_vars/all/vault.yml
+   ansible-vault edit campus-evpn/group_vars/all/vault.yml
+   ```
 
 ## Origin
 

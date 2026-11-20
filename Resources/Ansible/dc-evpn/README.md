@@ -74,8 +74,9 @@ model lives with the other project data models.
 1. Stage the script server once. This is the shared bootstrap from
    [0.0](../0.0-stage-script-server/README.md). It
    installs the pinned collections, installs the pre-release `cisco.nd` into
-   `dc-evpn/collections/`, and creates the encrypted
-   `dc-evpn/inventory/group_vars/all/vault.yml`.
+   `dc-evpn/collections/`. Then create the encrypted
+   `dc-evpn/inventory/group_vars/all/vault.yml` by following
+   [Set up the vaults](../../../README.md#set-up-the-vaults).
 2. Load `EVPN_Campus_v15.yaml` (CML topology, maintained in the TECOPS-2599 repository) in CML.
    v15 adds the vPC peer-link and the three dual-homed DC hosts to the v14
    topology.
