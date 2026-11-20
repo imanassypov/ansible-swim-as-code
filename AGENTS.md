@@ -1,0 +1,111 @@
+# Agent memory — ansible-swim-as-code
+
+Durable facts and working rules for AI agents working in this repository.
+Read this before making changes, and update it when a fact below changes.
+
+## Purpose
+
+Infrastructure as code for **software image management (SWIM) at scale** across
+two environments, each driven from declarative data models by Ansible:
+
+| Environment | Controller | Pipeline | Data model |
+|---|---|---|---|
+| Campus BGP EVPN (Cat9kv) | Cisco Catalyst Center 3.1.6 (`198.18.129.100`, API profile `3.1.6.0`) | `ansible/campus-evpn/` | `data-models/catalyst-center/` + templates in `data-models/campus-evpn/BGP_EVPN/<building>/` |
+| DC VXLAN EVPN | Cisco Nexus Dashboard 4.3.1 (`198.18.133.101`) | `ansible/dc-evpn/` | `data-models/dc-evpn/host_vars/TECOPS-DC1/*.nac.yaml` |
+
+Seeded from TECOPS-2599 (Cisco Live 2026, branch `cl27-feat-evpn-rebase`);
+the SWIM stage and image model were adopted from the CiscoOne Experience Lab
+campus EVPN pipeline.
+
+## Layout and naming
+
+- Top-level folders are lowercase: `ansible/`, `data-models/`, `iosxe-images/`.
+  (`Resources/Ansible` became `ansible/`; `Data-Models` became `data-models/`.)
+- `ansible/` holds the shared `ansible.cfg`, `requirements.txt`/`.yml`
+  (keep them here, not at repo root), the `0.0-stage-script-server/` bootstrap
+  and the two pipelines. Run campus stages from `ansible/`; run dc-evpn from
+  `ansible/dc-evpn/` (it has its own `ansible.cfg`).
+- Roles live with their code: `campus-evpn/roles/` (incl. shared `catc_common`)
+  and `0.0-stage-script-server/roles/`. There is no root `roles/` folder.
+- `ansible/dc-evpn/playbooks/host_vars` is a symlink to
+  `../../../data-models/dc-evpn/host_vars`.
+- `data-models/cml/` holds the CML topology export, managed by the user.
+
+## Catalyst Center data model (functional YAML, no settings.json)
+
+- There is **no settings.json**. `data-models/catalyst-center/` has one
+  self-contained file per function, all rooted at `catalyst_center:`:
+  `site-hierarchy.yaml`, `network-settings.yaml`, `device-credentials.yaml`,
+  `discovery.yaml` (device IPs live here as `devices`), `network-profiles.yaml`,
+  `swim.yaml`. Plain data, no Jinja, no secrets.
+- **Site key = full floor path**, e.g. `Global/PODS/POD 0/Building P0/Floor 1`;
+  split from the right into floor/building/area/parent.
+- `catc_common/tasks/load_settings.yml` merges the files, validates
+  cross-references (unknown site, duplicate site, unknown swim image id), and
+  rebuilds the legacy `catc_common_settings_data` (`project[]` + `swim_catalog`)
+  that every stage consumes. Stages were deliberately left unchanged.
+- Inventory (`campus-evpn/inventories/lab/hosts.yml`):
+  `catalyst_center_model_dir` and `settings_sites` (full floor paths; stages
+  1.0–9.0 use `Building P0` only). Stage 10.0 clears `settings_sites`.
+- `campus-evpn/playbooks/render_data_model.yml` prints the assembled model
+  (read-only; `-e '{"settings_sites": []}'` for all sites — pass lists as JSON).
+- The lab has **one site only: `Building P0`** (six Cat9kv fabric switches,
+  `198.19.1.1`–`.6`). Building P1 (TECOPS Traditional site) and wireless
+  controllers are not in the CML lab — do not reintroduce them.
+- CLI username is `net-admin` everywhere. Campus EVPN templates for a site live
+  in `data-models/campus-evpn/BGP_EVPN/<building>/` (template project of the same name).
+
+## SWIM (campus stage 10.0)
+
+- `ansible/campus-evpn/playbooks/10_swim.yml` + role `swim`; docs
+  `ansible/campus-evpn/docs/10-swim.md`. Not in `00_site_deploy.yml`.
+- **A plain run RELOADS devices.** `-e swim_activate=false` stages to flash only;
+  rollback needs `swim_rollback=true swim_rollback_confirm=YES swim_reload_ack=RELOAD_OK`.
+- Safe plan-only check: `--skip-tags swim_import,swim_distribute,swim_activate,swim_rollback`.
+- Catalyst Center facts for Building P0 switches (queried): platform
+  `C9KV-UADP-8P`, family `Switches and Hubs`, series
+  `Cisco Catalyst 9000 Series Virtual Switches`, SWIM family identifier
+  `Cisco Catalyst 9000 UADP 8 Port Virtual Switch`, running **IOS-XE 17.18.2**.
+  Image repository was empty.
+- `swim.yaml` catalog entry `cat9kv-26.01.02` (target 26.01.02, rollback 17.18.02)
+  is enabled for Building P0. **The `.bin` file names are assumed**
+  (`cat9kv_iosxe.26.01.02.SPA.bin`, `cat9kv_iosxe.17.18.02.SPA.bin`) — confirm
+  with the user before an activate run.
+- Uses `cisco.catalystcenter` (2.14.0) modules; other stages use `cisco.dnac` 6.46.0.
+
+## Stage / script server
+
+- `dcloud@198.18.128.50`, SSH key `~/.ssh/script_server_ed25519`
+  (`198.19.128.50` is unreachable). Ubuntu 24.04. Repo at `~/ansible-swim-as-code`,
+  venv `~/tecops-venv` (exports `ANSIBLE_VAULT_PASSWORD_FILE=~/.ansible/vault_pass`).
+- **Sync after every change** with `./sync-stage-server.sh` (a local `post-commit`
+  hook also runs it). It rsyncs the working tree incl. `.git` with `--delete`
+  and protects server-only files (vaults, `campus-evpn/group_vars/`, vendored
+  `cisco.nd`, generated dc files, `iosxe-images/*.bin`). Before renaming a
+  folder that contains protected files, rename it on the server first.
+- **sudo on the server needs a password** — agents cannot run `become` tasks
+  there; give the user the command with `-K`.
+- The server is also the **IOS-XE image server**: nginx on port 8080 serving
+  `/var/www/iosxe-images` (`image_base_url: http://198.18.128.50:8080`),
+  set up by the bootstrap role with `--tags image_server`. Not yet run as of the
+  last session (nginx inactive) because it needs sudo.
+
+## Secrets and vaults
+
+- No credentials in data models or code. Vault files (git-ignored, encrypted
+  with `~/.ansible/vault_pass` on the server):
+  `campus-evpn/group_vars/all/vault.yml` (CatC API),
+  `campus-evpn/vaults/network_settings.yml`, `campus-evpn/vaults/device_credentials.yml`,
+  optional `campus-evpn/vaults/github.yml`, `dc-evpn/inventory/group_vars/all/vault.yml`.
+  Setup steps: root `README.md` → "Set up the vaults". Staging never prompts.
+- Agents must not commit secrets. The CML export in `data-models/cml/` embeds
+  lab credentials; the user manages committing it, not the agent.
+
+## Validation habits
+
+- `ansible-playbook --syntax-check` for changed playbooks (from `ansible/`);
+  four dc-evpn playbooks need the vendored pre-release `cisco.nd`.
+- `ansible-lint` (production profile) on changed roles/playbooks.
+- Check Markdown links resolve; verify on the server with read-only runs.
+- macOS filesystem is case-insensitive: case-only renames need a two-step `git mv`.
+- Commits include the `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer.

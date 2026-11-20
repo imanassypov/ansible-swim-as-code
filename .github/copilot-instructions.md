@@ -1,5 +1,9 @@
 # Copilot instructions
 
+Read [AGENTS.md](../AGENTS.md) first: it holds the durable facts about this
+project (layout, data models, SWIM, stage server, secrets). Update it when
+those facts change.
+
 ## Stage server sync
 
 After any change to this repository (committed or not), run `./sync-stage-server.sh`
