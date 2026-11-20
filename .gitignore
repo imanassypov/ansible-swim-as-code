@@ -1,0 +1,19 @@
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Ansible runtime output
+*.retry
+*.log
+
+# Secrets (encrypted vaults are also ignored per project; only *.example files are tracked)
+.env
+**/vault.yml
+**/.vault_pass
