@@ -13,6 +13,9 @@ venv/
 *.retry
 *.log
 
+# IOS-XE images for SWIM (hundreds of MB; served by the script server's nginx)
+iosxe-images/*.bin
+
 # Secrets (encrypted vaults are also ignored per project; only *.example files are tracked)
 .env
 **/vault.yml

@@ -24,7 +24,7 @@ gates.
 | Field | Purpose |
 | --- | --- |
 | `import_source` | `remote` — Catalyst Center pulls the `.bin` over HTTP from `image_base_url`. `CCO` (download from cisco.com) is also supported, but needs Cisco.com credentials and only accepts images Cisco currently suggests — see the box below |
-| `image_base_url` | Where the `.bin` files are served, e.g. `http://198.18.134.12:8080`. Used only when `import_source` is `remote` |
+| `image_base_url` | Where the `.bin` files are served: the script server's nginx, `http://198.18.128.50:8080`. Used only when `import_source` is `remote` |
 | `images[].id` | The name a site refers to, e.g. `c9300-26.01.02` |
 | `images[].image_file` | Image filename, matching the `.bin` served at `image_base_url` |
 | `images[].image_version` | Recorded in evidence; not sent to the API |
@@ -116,12 +116,27 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 - `swim.catalog.images[]` has an entry whose family and series names match the
   devices at the site, and the site's `swim.sites[].enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects
-  anything over 100 MB. With `import_source: remote`, put both `.bin` files — the
-  upgrade image and the rollback image — on an HTTP server that Catalyst Center
-  can reach, and set `image_base_url` to it. Confirm before running:
+  anything over 100 MB. The script server doubles as the image server: the
+  bootstrap installs nginx and serves `/var/www/iosxe-images` on port 8080,
+  which is the `catalog.image_base_url` in `swim.yaml`
+  (`http://198.18.128.50:8080`). Put both `.bin` files — the upgrade image and
+  the rollback image — there, either directly or through the `iosxe-images/`
+  drop folder in the checkout ([details](../../../iosxe-images/README.md)):
 
   ```bash
-  curl -sI http://198.18.134.12:8080/cat9k_iosxe.26.01.02.SPA.bin | head -1
+  # straight into the web root
+  scp cat9k_iosxe.26.01.02.SPA.bin cat9k_iosxe.17.12.08.SPA.bin \
+      dcloud@198.18.128.50:/var/www/iosxe-images/
+
+  # or drop them in ~/ansible-swim-as-code/iosxe-images/ and publish
+  ~/tecops-venv/bin/ansible-playbook -i localhost, \
+    0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml --tags image_server
+  ```
+
+  Confirm Catalyst Center can fetch them before running:
+
+  ```bash
+  curl -sI http://198.18.128.50:8080/cat9k_iosxe.26.01.02.SPA.bin | head -1
   # HTTP/1.1 200 OK
   ```
 
@@ -217,7 +232,7 @@ ansible-playbook campus-evpn/playbooks/10_swim.yml -e catc_debug=true
 | `has enabled: true in swim.yaml but no images` | A site opted in without naming an image, so the stage would upgrade nothing | Add the catalog id, or set `enabled: false` |
 | `is a floor. Golden tagging must target an area or a building` | The site path resolves the tag scope to a floor | Tag scope is the building in the site's floor path; check it matches what stage 1.0 built |
 | `reports no standard image for …` after tagging succeeded | The tag landed somewhere the site query cannot see, or `device_image_family_name` is not a product name Catalyst Center knows at that site | The message lists the product names the site reports — match one exactly |
-| Import fails 404 / “not found” | The `.bin` was never staged, or `image_file` does not match the staged filename | `curl -sI <image_base_url>/<image_file>` |
+| Import fails 404 / “not found” | The `.bin` was never staged, or `image_file` does not match the staged filename | `ls /var/www/iosxe-images/`, then `curl -sI <image_base_url>/<image_file>` |
 | Import fails NCSW10375 “not the latest or suggested image” | `import_source` is `CCO` and the image is not on Cisco's suggested list | Set `import_source: remote` and stage the image locally |
 | Import fails with a credentials error | `import_source: CCO` without Cisco.com credentials | System > Settings > Cisco.com Credentials, or use `remote` |
 | Tagging fails | `device_image_family_name` holds an inventory family | Use the SWIM identifier — see the box above |

@@ -20,6 +20,7 @@ and rolled out by campus-evpn stage
 ansible/       Shared ansible.cfg, requirements, 0.0-stage-script-server bootstrap,
                and the campus-evpn and dc-evpn pipelines
 data-models/   Declarative intent consumed by the pipelines
+iosxe-images/  Drop folder for SWIM .bin files (git-ignored), served by the script server
 ```
 
 ## Getting started

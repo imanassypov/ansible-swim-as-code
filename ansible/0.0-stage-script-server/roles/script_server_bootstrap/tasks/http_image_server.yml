@@ -1,0 +1,103 @@
+---
+# Serves IOS-XE images over HTTP so Catalyst Center can import them for SWIM
+# (campus-evpn stage 10.0, swim.yaml import_source: remote).
+#
+# The .bin files are not in git (hundreds of MB; GitHub rejects >100 MB). Either
+# scp them straight into the web root, or drop them in iosxe-images/ in the
+# checkout and re-run with --tags image_server to publish them. An empty folder
+# is not an error; SWIM just has nothing to pull yet.
+
+- name: Install nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+- name: Create the image web root, writable by the login user
+  ansible.builtin.file:
+    path: "{{ script_server_bootstrap_image_root }}"
+    state: directory
+    owner: "{{ script_server_bootstrap_image_owner }}"
+    group: "{{ script_server_bootstrap_image_owner }}"
+    mode: "0755"
+  become: true
+
+# A dedicated server block on its own port, so the default site is untouched.
+- name: Install the image server nginx site
+  ansible.builtin.template:
+    src: iosxe-images.nginx.j2
+    dest: /etc/nginx/sites-available/iosxe-images
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  register: script_server_bootstrap_image_site
+
+- name: Enable the image server site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/iosxe-images
+    dest: /etc/nginx/sites-enabled/iosxe-images
+    state: link
+  become: true
+  register: script_server_bootstrap_image_link
+
+- name: Validate the nginx configuration
+  ansible.builtin.command:
+    argv: [nginx, -t]
+  become: true
+  changed_when: false
+
+- name: Enable and (re)start nginx
+  ansible.builtin.systemd:
+    name: nginx
+    enabled: true
+    state: "{{ 'restarted' if (script_server_bootstrap_image_site.changed or script_server_bootstrap_image_link.changed) else 'started' }}"
+  become: true
+
+- name: Look for images dropped in the checkout
+  ansible.builtin.find:
+    paths: "{{ script_server_bootstrap_image_source_dir }}"
+    patterns: ["*.bin"]
+    file_type: file
+  register: script_server_bootstrap_staged_images
+
+# remote_src: the bootstrap runs on the script server, so the files are local.
+- name: Publish dropped images to the web root
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ script_server_bootstrap_image_root }}/{{ item.path | basename }}"
+    remote_src: true
+    owner: "{{ script_server_bootstrap_image_owner }}"
+    group: "{{ script_server_bootstrap_image_owner }}"
+    mode: "0644"
+  become: true
+  loop: "{{ script_server_bootstrap_staged_images.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+
+- name: Confirm nginx answers on the image port
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ script_server_bootstrap_image_http_port }}/"
+    status_code: 200
+  changed_when: false
+
+- name: Find published images
+  ansible.builtin.find:
+    paths: "{{ script_server_bootstrap_image_root }}"
+    patterns: ["*.bin"]
+    file_type: file
+  register: script_server_bootstrap_published_images
+
+- name: Image server summary
+  ansible.builtin.debug:
+    msg: >-
+      {{ ['IOS-XE image server: http://' ~ (ansible_default_ipv4.address | default('<script-server>'))
+          ~ ':' ~ script_server_bootstrap_image_http_port ~ '/  (web root ' ~ script_server_bootstrap_image_root ~ ')',
+          'swim.yaml catalog.image_base_url must match that URL.']
+         + (script_server_bootstrap_published_images.files | map(attribute='path') | map('basename')
+            | map('regex_replace', '^', 'serving: ') | list
+            | default(['no .bin files published yet'], true)) }}

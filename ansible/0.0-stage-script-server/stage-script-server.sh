@@ -27,7 +27,7 @@ REQUIREMENTS="${ANSIBLE_ROOT}/requirements.txt"
 printf 'Staging Ansible on %s (%s)\n' "$(hostname)" "${PRETTY_NAME}"
 sudo env DEBIAN_FRONTEND=noninteractive apt-get update
 sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-  git python3 python3-pip python3-venv
+  git python3 python3-pip python3-venv nginx
 
 "${PYTHON}" -m venv "${VENV}"
 "${VENV}/bin/python" -m pip install --upgrade pip

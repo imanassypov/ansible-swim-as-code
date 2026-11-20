@@ -70,6 +70,17 @@
     mode: "0644"
   loop: "{{ script_server_bootstrap_shell_profiles }}"
 
+# Tagged so the image server can be (re)built or images republished on their own:
+#   ansible-playbook ... 01_bootstrap_script_server.yml --tags image_server
+# apply: is required, or the tag selects the include but not its tasks.
+- name: Serve IOS-XE images over HTTP for SWIM
+  ansible.builtin.include_tasks:
+    file: http_image_server.yml
+    apply:
+      tags: [image_server]
+  when: script_server_bootstrap_image_http_enabled | bool
+  tags: [image_server]
+
 - name: Verify the installed Ansible version
   ansible.builtin.command:
     argv:

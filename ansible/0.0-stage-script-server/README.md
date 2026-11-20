@@ -18,15 +18,39 @@ project:
    environment, and sudo access.
 3. `playbooks/01_bootstrap_script_server.yml` installs the pinned collections,
    installs the pre-release `cisco.nd` collection into `dc-evpn/collections/`,
-   and verifies Ansible.
+   sets up the IOS-XE image server, and verifies Ansible.
 
 Staging does not prompt for or create any credentials. After staging, create
 the Vault password file and the encrypted vaults by following
 [Set up the vaults](../../README.md#set-up-the-vaults) in the repository
 README.
 
-The bootstrap does not configure lab-specific DNS, prompt for a pod number,
-install wireless components, or host IOS-XE images.
+The bootstrap does not configure lab-specific DNS, prompt for a pod number, or
+install wireless components.
+
+### IOS-XE image server
+
+The script server also serves software images to Catalyst Center for SWIM
+(campus-evpn stage 10.0). Staging installs `nginx`; the bootstrap role
+(tag `image_server`) then:
+
+- creates the web root `/var/www/iosxe-images`, owned by the login user so
+  images can be `scp`'d straight in;
+- adds a dedicated nginx site on port **8080** (`/etc/nginx/sites-available/iosxe-images`),
+  leaving the default site alone, with directory listing and long transfer
+  timeouts;
+- publishes any `.bin` files in the checkout's git-ignored
+  [`iosxe-images/`](../../iosxe-images/README.md) drop folder.
+
+The images are then at `http://198.18.128.50:8080/<file>`, which must match
+`catalog.image_base_url` in
+[`data-models/catalyst-center/swim.yaml`](../../data-models/catalyst-center/swim.yaml).
+Rebuild the server or republish images on their own with:
+
+```bash
+~/tecops-venv/bin/ansible-playbook -i localhost, \
+  0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml --tags image_server
+```
 
 ## Run
 
@@ -38,6 +62,9 @@ cd ansible
 ~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-stage-script-server/playbooks/00_preflight.yml
 ~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml
 ```
+
+The bootstrap uses `sudo` for packages and the image server; add `-K`
+(`--ask-become-pass`) if sudo asks for a password.
 
 Open a new shell after bootstrap, or activate the environment in the current
 shell:

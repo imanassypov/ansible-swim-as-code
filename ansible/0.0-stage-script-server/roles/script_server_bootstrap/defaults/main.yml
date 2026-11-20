@@ -7,3 +7,16 @@ script_server_bootstrap_dc_collections_path: "{{ role_path }}/../../../dc-evpn/c
 script_server_bootstrap_shell_profiles:
   - "{{ ansible_user_dir }}/.profile"
   - "{{ ansible_user_dir }}/.bashrc"
+
+# ── IOS-XE image HTTP server (campus-evpn stage 10.0 SWIM) ──────────────────
+# Catalyst Center pulls software images from this server instead of cisco.com.
+# swim.yaml catalog.image_base_url must be http://<script server>:<port>.
+script_server_bootstrap_image_http_enabled: true
+# Own port rather than 80, so the default nginx site is left alone.
+script_server_bootstrap_image_http_port: 8080
+script_server_bootstrap_image_root: /var/www/iosxe-images
+# Owned by the login user so .bin files can be scp'd straight into the web root.
+script_server_bootstrap_image_owner: "{{ ansible_user_id }}"
+# Optional drop folder in the checkout (git-ignored); its .bin files are
+# published to the web root on every run.
+script_server_bootstrap_image_source_dir: "{{ role_path }}/../../../../iosxe-images"

@@ -126,7 +126,7 @@ username everywhere.
 | Field | Description |
 |---|---|
 | `catalog.import_source` | `remote` (HTTP from `image_base_url`) or `CCO` |
-| `catalog.image_base_url` | HTTP server hosting the `.bin` files |
+| `catalog.image_base_url` | HTTP server hosting the `.bin` files: the script server's nginx, `http://198.18.128.50:8080` (see [IOS-XE image server](../../ansible/0.0-stage-script-server/README.md#ios-xe-image-server)) |
 | `catalog.images[]` | `id`, `image_file`, `image_version`, `rollback_image_file`, `rollback_image_version`, `device_role`, `device_image_family_name` (SWIM tagging name), `device_family_name` / `device_series_name` (inventory selection), `activate_lower_image_version`, `device_upgrade_mode`, `distribute_if_needed` |
 | `sites[]` | `site`, `enabled`, `images` (catalog ids) |
 
