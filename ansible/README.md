@@ -30,9 +30,10 @@ cd ansible
 Run Ansible commands from this directory so Ansible discovers the common
 configuration. The VS Code Ansible extension is also pointed at this shared
 configuration so editor diagnostics resolve the same inventory and roles. The
-default inventory targets the campus Catalyst Center lab. After activating the
-script-server virtual environment, Ansible uses its Vault password file
-automatically, so `--ask-vault-pass` is not required.
+default inventory targets the campus Catalyst Center lab. The bootstrap's shell
+profile exports the Vault password file, so `--ask-vault-pass` is not required.
+Run campus-evpn from this directory; campus-swim, dc-evpn and dc-swim from
+their own folders, which have their own `ansible.cfg`.
 
 The data-center pipeline has its own `dc-evpn/ansible.cfg` (inventory plus a
 pipeline-local pre-release `cisco.nd` collection), so run it from

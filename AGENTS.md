@@ -104,7 +104,10 @@ campus EVPN pipeline.
 
 - `dcloud@198.18.128.50`, SSH key `~/.ssh/script_server_ed25519`
   (`198.19.128.50` is unreachable). Ubuntu 24.04. Repo at `~/ansible-swim-as-code`,
-  venv `~/tecops-venv` (exports `ANSIBLE_VAULT_PASSWORD_FILE=~/.ansible/vault_pass`).
+  venv `~/tecops-venv`. `~/.bashrc`/`~/.profile` put the venv on PATH and export
+  `ANSIBLE_VAULT_PASSWORD_FILE=~/.ansible/vault_pass` (guarded by `[ -f ]`) — users
+  run `ansible-playbook` without activating the venv. campus-evpn must run from
+  `ansible/` (its `ansible.cfg` is there), not from `ansible/campus-evpn/`.
 - **Sync after every change** with `./sync-stage-server.sh` (a local `post-commit`
   hook also runs it). It rsyncs the working tree incl. `.git` with `--delete`
   and protects server-only files (vaults, `campus-evpn/group_vars/`, vendored

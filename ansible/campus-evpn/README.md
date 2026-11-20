@@ -47,16 +47,20 @@ git-ignored. Secrets are intentionally absent from the data models in
 
 ### 3. Run the pipeline
 
-From `ansible`, run the ordered orchestrator:
+From `~/ansible-swim-as-code/ansible` (not from `campus-evpn/`: the shared
+`ansible.cfg` with the campus inventory lives in `ansible/`), run the ordered
+orchestrator:
 
 ```bash
-source ~/tecops-venv/bin/activate
+cd ~/ansible-swim-as-code/ansible
 ansible-playbook campus-evpn/playbooks/00_site_deploy.yml
 ```
 
-Each numbered stage can also be run independently from the Ansible root; the
-common configuration supplies the campus inventory, and the activated
-virtual environment supplies the Vault password file.
+Each numbered stage can also be run on its own from the same directory, e.g.
+`ansible-playbook campus-evpn/playbooks/01_site_hierarchy.yml`. The shell
+profile set up by the bootstrap supplies the venv `PATH` and the Vault password
+file. Running from `campus-evpn/` fails with "No inventory was parsed" and
+"no vault secrets found".
 
 See
 [Ordering and Dependencies](#ordering-and-dependencies).

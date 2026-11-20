@@ -13,7 +13,9 @@ project:
 1. `stage-script-server.sh` installs the minimum Ubuntu packages, creates the
    virtual environment, installs the pinned Python dependencies, and configures
    the virtual environment to export
-   `ANSIBLE_VAULT_PASSWORD_FILE=~/.ansible/vault_pass` when activated.
+   `ANSIBLE_VAULT_PASSWORD_FILE=~/.ansible/vault_pass` when activated. The
+   bootstrap playbook also adds the venv to `PATH` and exports that variable
+   (when the file exists) in `~/.bashrc` and `~/.profile`.
 2. `playbooks/00_preflight.yml` verifies the host, checkout, virtual
    environment, and sudo access.
 3. `playbooks/01_bootstrap_script_server.yml` installs the pinned collections,

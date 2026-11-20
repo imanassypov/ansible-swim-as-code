@@ -67,9 +67,10 @@ tracked `*.example` template. The real vault files are git-ignored.
    (umask 077; openssl rand -base64 32 > ~/.ansible/vault_pass)
    ```
 
-   The staged virtual environment exports `ANSIBLE_VAULT_PASSWORD_FILE`
-   pointing at this file, so `ansible-vault` and `ansible-playbook` need no
-   `--ask-vault-pass`.
+   The bootstrap exports `ANSIBLE_VAULT_PASSWORD_FILE` pointing at this file
+   from `~/.bashrc` and `~/.profile` (once the file exists) and from the
+   virtual environment's `activate`, so `ansible-vault` and `ansible-playbook`
+   need no `--ask-vault-pass`. Open a new shell after creating the file.
 
 2. For each vault you need, copy the example, replace the placeholder values,
    and encrypt it in place:
