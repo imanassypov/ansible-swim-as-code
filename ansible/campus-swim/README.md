@@ -41,7 +41,7 @@ gates.
 | --- | --- |
 | `import_source` | `remote` — Catalyst Center pulls the `.bin` over HTTP from `image_base_url`. `CCO` (download from cisco.com) is also supported, but needs Cisco.com credentials and only accepts images Cisco currently suggests — see the box below |
 | `image_base_url` | Where the `.bin` files are served: the script server's nginx, `http://198.18.128.50:8080`. Used only when `import_source` is `remote` |
-| `images[].id` | The name a site refers to, e.g. `cat9kv-26.01.02` |
+| `images[].id` | The name a site refers to, e.g. `cat9kv-26.2-throttle` |
 | `images[].image_file` | Image filename, matching the `.bin` served at `image_base_url` |
 | `images[].image_version` | Recorded in evidence; not sent to the API |
 | `images[].rollback_image_file` | Recovery target, imported up front alongside the upgrade |
@@ -123,11 +123,14 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   assigned to the floor.
 - The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is six Catalyst
   9000V switches (`C9KV-UADP-8P`) running IOS-XE 17.18.2. `swim.yaml` enables it
-  with catalog entry `cat9kv-26.01.02`, whose family and series names are the
+  with catalog entry `cat9kv-26.2-throttle`, whose family and series names are the
   ones Catalyst Center reports for these switches: SWIM family `Cisco Catalyst
   9000 UADP 8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco
-  Catalyst 9000 Series Virtual Switches`. The rollback image is the running
-  17.18.2.
+  Catalyst 9000 Series Virtual Switches`. Its image is the 26.2 throttle build
+  `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin`; a second entry,
+  `cat9kv-27.1-dev`, holds the 27.1.0.8 Polaris dev build. The rollback image
+  for both is `cat9kv-universalk9.17.15.03.SPA.bin`, older than the running 17.18.2, so a
+  rollback is a downgrade.
 - `swim.catalog.images[]` has an entry whose family and series names match the
   devices at the site, and the site's `swim.sites[].enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects
@@ -140,7 +143,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
   ```bash
   # straight into the web root
-  scp cat9kv_iosxe.26.01.02.SPA.bin cat9kv_iosxe.17.18.02.SPA.bin \
+  scp cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin cat9kv-universalk9.17.15.03.SPA.bin \
       dcloud@198.18.128.50:/var/www/iosxe-images/
 
   # or drop them in ~/ansible-swim-as-code/iosxe-images/ and publish
@@ -151,7 +154,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   Confirm Catalyst Center can fetch them before running:
 
   ```bash
-  curl -sI http://198.18.128.50:8080/cat9kv_iosxe.26.01.02.SPA.bin | head -1
+  curl -sI http://198.18.128.50:8080/cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin | head -1
   # HTTP/1.1 200 OK
   ```
 
@@ -191,7 +194,7 @@ and limits the run to those images — no edit to `swim.yaml` and nothing to put
 back afterwards:
 
 ```bash
-ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.01.02
+ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.2-throttle
 ```
 
 A typo there fails the stage rather than quietly upgrading nothing.

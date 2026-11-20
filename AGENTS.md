@@ -73,10 +73,15 @@ campus EVPN pipeline.
   `Cisco Catalyst 9000 Series Virtual Switches`, SWIM family identifier
   `Cisco Catalyst 9000 UADP 8 Port Virtual Switch`, running **IOS-XE 17.18.2**.
   Image repository was empty.
-- `swim.yaml` catalog entry `cat9kv-26.01.02` (target 26.01.02, rollback 17.18.02)
-  is enabled for Building P0. **The `.bin` file names are assumed**
-  (`cat9kv_iosxe.26.01.02.SPA.bin`, `cat9kv_iosxe.17.18.02.SPA.bin`) — confirm
-  with the user before an activate run.
+- Images staged by the user in `/var/www/iosxe-images` (served at
+  `http://198.18.128.50:8080/`, all HTTP 200): Cat9kv naming is
+  `cat9kv-universalk9.<version>.bin`:
+  `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin` (26.2 throttle),
+  `cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin` (27.1 dev),
+  `cat9kv-universalk9.17.15.03.SPA.bin`.
+- `swim.yaml` catalog: `cat9kv-26.2-throttle` (enabled target for Building P0) and
+  `cat9kv-27.1-dev`; rollback image for both is 17.15.03 (older than the running
+  17.18.2, so rollback = downgrade; no 17.18.2 image was staged).
 - Uses `cisco.catalystcenter` (2.14.0) modules; other stages use `cisco.dnac` 6.46.0.
 
 ## DC SWIM (dc-swim pipeline)

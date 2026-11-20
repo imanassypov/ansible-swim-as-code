@@ -38,7 +38,7 @@
 # Run it from ansible/campus-swim/ (its own ansible.cfg and inventory):
 #   ansible-playbook playbooks/swim.yml                         # upgrade, RELOADS
 #   ansible-playbook playbooks/swim.yml -e swim_activate=false  # stage only, safe
-#   ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.01.02
+#   ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.2-throttle
 #
 # Prerequisites, rollback, every knob and what each failure means:
 # campus-swim/README.md.

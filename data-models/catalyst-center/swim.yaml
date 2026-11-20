@@ -9,14 +9,27 @@ catalyst_center:
       import_source: remote
       image_base_url: http://198.18.128.50:8080
       images:
-        # Names below are what Catalyst Center reports for the Building P0 switches
-        # (platform C9KV-UADP-8P). Confirm image_file / rollback_image_file match
-        # the .bin files placed in /var/www/iosxe-images on the script server.
-        - id: cat9kv-26.01.02
-          image_file: cat9kv_iosxe.26.01.02.SPA.bin
-          image_version: 26.01.02
-          rollback_image_file: cat9kv_iosxe.17.18.02.SPA.bin
-          rollback_image_version: 17.18.02
+        # Building P0 switches: platform C9KV-UADP-8P, running IOS-XE 17.18.2.
+        # Files are in /var/www/iosxe-images on the script server. The rollback
+        # image 17.15.03 is older than the running 17.18.2 (the only older image
+        # staged), so a rollback is a downgrade.
+        - id: cat9kv-26.2-throttle
+          image_file: cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin
+          image_version: "26.2 throttle build 20260529"
+          rollback_image_file: cat9kv-universalk9.17.15.03.SPA.bin
+          rollback_image_version: "17.15.03"
+          device_role: ALL
+          device_image_family_name: Cisco Catalyst 9000 UADP 8 Port Virtual Switch
+          device_family_name: Switches and Hubs
+          device_series_name: Cisco Catalyst 9000 Series Virtual Switches
+          activate_lower_image_version: false
+          device_upgrade_mode: install
+          distribute_if_needed: true
+        - id: cat9kv-27.1-dev
+          image_file: cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin
+          image_version: "27.1.0.8 Polaris dev build 20260617"
+          rollback_image_file: cat9kv-universalk9.17.15.03.SPA.bin
+          rollback_image_version: "17.15.03"
           device_role: ALL
           device_image_family_name: Cisco Catalyst 9000 UADP 8 Port Virtual Switch
           device_family_name: Switches and Hubs
@@ -28,4 +41,4 @@ catalyst_center:
       - site: Global/PODS/POD 0/Building P0/Floor 1
         enabled: true
         images:
-          - cat9kv-26.01.02
+          - cat9kv-26.2-throttle

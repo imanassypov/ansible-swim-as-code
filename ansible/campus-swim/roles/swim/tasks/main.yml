@@ -36,7 +36,7 @@
 #                  floor-scoped tag is invisible there. See tag_scope_check.yml.
 #   site_name      the FLOOR — where the devices to upgrade actually sit.
 #
-# Example: project Building P0 naming image id "cat9kv-26.01.02" gives one row
+# Example: project Building P0 naming image id "cat9kv-26.2-throttle" gives one row
 # with tag_site_name "Global/PODS/POD 0/Building P0" and site_name the same
 # path plus "/Floor 1".
 # tags: always on everything up to the phases. Every phase depends on
