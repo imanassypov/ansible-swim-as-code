@@ -486,9 +486,8 @@ floor path. At the start of each stage, `catc_common` merges the files,
 validates the cross-references, and rebuilds the `project[]` structure the
 stages use (one entry per site, plus `swim_catalog`). Stages 1.0–9.0 then keep
 only the sites in the inventory variable `settings_sites`
-(`Global/PODS/POD 0/Building P0/Floor 1`, the Cat9kv EVPN fabric, in the lab),
-so the Traditional `Building P1` site is ignored by the campus build. Stage 10.0
-clears that filter and acts on every site enabled in `swim.yaml`.
+(`Global/PODS/POD 0/Building P0/Floor 1`, the Cat9kv EVPN fabric, in the lab).
+Stage 10.0 clears that filter and acts on every site enabled in `swim.yaml`.
 
 Print the assembled model, read-only:
 

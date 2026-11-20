@@ -41,7 +41,7 @@ gates.
 
 | Field | Purpose |
 | --- | --- |
-| `site` | Full floor path from `site-hierarchy.yaml`, e.g. `Global/PODS/POD 1/Building P1/Floor 1` |
+| `site` | Full floor path from `site-hierarchy.yaml`, e.g. `Global/PODS/POD 0/Building P0/Floor 1` |
 | `enabled` | Sites without this set to `true` are skipped entirely |
 | `images` | List of `catalog` ids. Two device types at one site is two ids, not a second block |
 
@@ -68,11 +68,6 @@ tagging and upgrading are different questions — see the box below.
 > found” and no further explanation. Discover the SWIM identifier with
 > `GET /dna/intent/api/v1/image/importation/device-family-identifiers`
 > (note: that endpoint answers **202**, not 200).
-
-> **🛑 Wireless controllers.** If a catalog entry targets a wireless
-> controller, activating it is a wireless outage: every AP drops and rejoins.
-> Use `-e swim_images=<switch image id>` to upgrade the switches alone, or
-> `-e swim_activate=false` to stage without reloading.
 
 ## Phases
 
@@ -108,11 +103,13 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
 ## Prerequisites
 
-- The sites in the Catalyst Center data model exist and their devices are
-  discovered and assigned to the floor. The shipped model targets
-  `Global/PODS/POD 1/Building P1/Floor 1` (C9300 switches) with
-  `c9300-26.01.02`; that site is built by the Traditional project tooling, not
-  by stages 1.0–5.0, which build the campus EVPN site.
+- Stages 1.0–5.0 have run: the site exists and its devices are discovered and
+  assigned to the floor.
+- The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is Catalyst 9000V
+  (`C9KV-UADP-8P`). The shipped catalog has only a C9300 entry,
+  `c9300-26.01.02`, which does not match it, so the site's `swim` entry ships
+  `enabled: false` and the stage stops at "No site in swim.yaml has enabled:
+  true". Add a Cat9kv catalog entry, reference it, and enable the site.
 - `swim.catalog.images[]` has an entry whose family and series names match the
   devices at the site, and the site's `swim.sites[].enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects
@@ -171,15 +168,11 @@ ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_activate=false
 ```
 
 One device type only. `swim_images` takes `swim.catalog` ids, comma-separated,
-and is the way to upgrade the switches without touching the wireless controller
-— no edit to `swim.yaml` and nothing to put back afterwards:
+and limits the run to those images — no edit to `swim.yaml` and nothing to put
+back afterwards:
 
 ```bash
-# switches only (leaves any wireless controller and its APs alone)
 ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=c9300-26.01.02
-
-# the wireless controller only
-ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=c9800-26.02.01
 ```
 
 A typo there fails the stage rather than quietly upgrading nothing.

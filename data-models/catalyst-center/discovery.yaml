@@ -20,8 +20,3 @@ catalyst_center:
       preferred_mgmt_ip_method: UseLoopBack
       enable_netconf: true
       netconf_port: '830'
-    - site: Global/PODS/POD 1/Building P1/Floor 1
-      devices:
-        - 198.18.130.1
-        - 198.18.10.2
-        - 198.18.20.2

@@ -4,10 +4,9 @@
 > **Authors:** Keith Baldwin — Solutions Engineer — Automation HyperSpecialist (kebaldwi@cisco.com)
 > **Copyright © 2024–2026 Cisco Systems, Inc. All rights reserved.**
 
-Declarative intent for every site managed through Cisco Catalyst Center: the
-campus BGP EVPN site (`Building P0`, Cat9kv fabric) and the Traditional
-switching site (`Building P1`, C9300), plus the software image catalog that
-keeps them on a standard IOS-XE image.
+Declarative intent for every site managed through Cisco Catalyst Center — in
+the lab, the campus BGP EVPN site (`Building P0`, Cat9kv fabric) — plus the
+software image catalog that keeps sites on a standard IOS-XE image.
 
 The model is split into one self-contained YAML file per function, in the same
 style as the [dc-evpn](../dc-evpn/README.md) Nexus as Code model. The

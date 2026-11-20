@@ -21,20 +21,11 @@ catalyst_center:
           activate_lower_image_version: false
           device_upgrade_mode: install
           distribute_if_needed: true
-        - id: c9800-26.02.01
-          image_file: C9800-CL-universalk9.26.02.01.SPA.bin
-          image_version: 26.02.01
-          rollback_image_file: C9800-CL-universalk9.17.12.02.SPA.bin
-          rollback_image_version: 17.12.02
-          device_role: ALL
-          device_image_family_name: Cisco Catalyst 9800-CL Wireless Controller for Cloud
-          device_family_name: Wireless Controller
-          device_series_name: Cisco Catalyst 9800 Wireless Controllers for Cloud
-          activate_lower_image_version: false
-          device_upgrade_mode: install
-          distribute_if_needed: true
+    # Building P0 is Catalyst 9000V (C9KV-UADP-8P), which the C9300 entry above
+    # does not match. Add a catalog entry for the Cat9kv image, reference it
+    # here and set enabled: true to let stage 10.0 upgrade the fabric.
     sites:
-      - site: Global/PODS/POD 1/Building P1/Floor 1
-        enabled: true
+      - site: Global/PODS/POD 0/Building P0/Floor 1
+        enabled: false
         images:
           - c9300-26.01.02

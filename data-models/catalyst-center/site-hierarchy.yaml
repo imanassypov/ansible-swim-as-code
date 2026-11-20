@@ -8,5 +8,3 @@ catalyst_center:
   sites:
     - site: Global/PODS/POD 0/Building P0/Floor 1
       address: 300 E Tasman Dr, Bldg 10, San Jose, CA 95134
-    - site: Global/PODS/POD 1/Building P1/Floor 1
-      address: 400 E Tasman Dr, Bldg 12, San Jose, CA 95134
