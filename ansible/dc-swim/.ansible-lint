@@ -1,0 +1,6 @@
+---
+# Same exception as upstream imanassypov/ansible-nd-swim for the adopted
+# nd_swim_upgrade role, whose API URLs and report templates run long.
+profile: production
+skip_list:
+  - yaml[line-length]

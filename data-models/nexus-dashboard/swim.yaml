@@ -1,0 +1,50 @@
+---
+# Software image management for Nexus Dashboard fabrics, read by the dc-swim
+# pipeline (ansible/dc-swim). No Jinja and no secrets: the ND API key and the
+# remote storage password come from the dc-evpn vault.
+#
+# Nexus Dashboard pulls the NX-OS image over SCP from `remote_storage`, then
+# upgrades the switches of each enabled fabric as one upgrade group.
+# A plain dc-swim run STARTS THE UPGRADE AND RELOADS the switches; use
+# `--tags setup` to stop after staging.
+nexus_dashboard:
+  swim:
+    # The script server doubles as the image store (see the bootstrap's
+    # IOS-XE image server); ND logs in with the dcloud account over SCP.
+    remote_storage:
+      name: ansible-scp
+      hostname: 198.18.128.50
+      path: /var/www/nxos-images/
+      username: dcloud
+      type: scp
+      ignore_host_key_validation: true
+      description: Script server NX-OS image store, configured by dc-swim
+
+    catalog:
+      images:
+        # Confirm image_file matches the .bin placed in remote_storage.path and
+        # the NX-OS release you want before running an upgrade.
+        - id: nxos-10.6.3.F
+          image_file: nxos64-cs.10.6.3.F.bin
+
+    fabrics:
+      - fabric: TECOPS-DC1
+        enabled: true
+        image: nxos-10.6.3.F
+        upgrade_group:
+          name: tecops-dc1-swim
+          execution: parallel        # parallel | sequential
+          contingency: pause         # pause | continue
+          analysis: noAnalysis       # noAnalysis | snapshot | fullAnalysis | usePreExistingAnalysis
+          report_selection: noReport # noReport | basic | advanced (enables pre/post reports)
+          maintenance: false
+          disruptive: true
+        # Switch names from ansible/dc-evpn/inventory/group_vars/all/dc_switches.yml.
+        # dc-swim resolves them to serial numbers with the dc_device_serials.yml
+        # file that dc-evpn stage 01 writes.
+        switches:
+          - dc-spine1
+          - dc-spine2
+          - dc-border1
+          - dc-leaf1
+          - dc-leaf2

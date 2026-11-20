@@ -6,6 +6,7 @@ The Ansible automation is organized by domain and function:
 |---|---|
 | [campus-evpn/](campus-evpn/README.md) | Catalyst Center automation for the Cat9kv campus EVPN lab |
 | [campus-swim/](campus-swim/README.md) | Catalyst Center software image management (SWIM) for the campus sites; run from `campus-swim/` |
+| [dc-swim/](dc-swim/README.md) | Nexus Dashboard software image management (SWIM) for the DC fabric; run from `dc-swim/` |
 | [dc-evpn/](dc-evpn/README.md) | Nexus Dashboard automation for the NX-OSv data-center VXLAN EVPN fabric and its IP Core handoff |
 
 Shared project data models live in [data-models/](../data-models/).

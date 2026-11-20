@@ -17,6 +17,9 @@ script_server_bootstrap_image_http_port: 8080
 script_server_bootstrap_image_root: /var/www/iosxe-images
 # Owned by the login user so .bin files can be scp'd straight into the web root.
 script_server_bootstrap_image_owner: "{{ ansible_user_id }}"
+# NX-OS images for the dc-swim pipeline: Nexus Dashboard pulls them over SCP
+# (as the login user), so this folder is not served by nginx.
+script_server_bootstrap_nxos_image_root: /var/www/nxos-images
 # Optional drop folder in the checkout (git-ignored); its .bin files are
 # published to the web root on every run.
 script_server_bootstrap_image_source_dir: "{{ role_path }}/../../../../iosxe-images"

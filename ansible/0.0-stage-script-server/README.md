@@ -39,6 +39,9 @@ The script server also serves software images to Catalyst Center for SWIM
 - adds a dedicated nginx site on port **8080** (`/etc/nginx/sites-available/iosxe-images`),
   leaving the default site alone, with directory listing and long transfer
   timeouts;
+- creates `/var/www/nxos-images` (owned by the login user) as the SCP image
+  store Nexus Dashboard pulls NX-OS images from for
+  [dc-swim](../dc-swim/README.md);
 - publishes any `.bin` files in the checkout's git-ignored
   [`iosxe-images/`](../../iosxe-images/README.md) drop folder.
 

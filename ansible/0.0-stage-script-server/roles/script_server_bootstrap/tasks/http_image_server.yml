@@ -26,6 +26,15 @@
     mode: "0755"
   become: true
 
+- name: Create the NX-OS image store for dc-swim (pulled over SCP by Nexus Dashboard)
+  ansible.builtin.file:
+    path: "{{ script_server_bootstrap_nxos_image_root }}"
+    state: directory
+    owner: "{{ script_server_bootstrap_image_owner }}"
+    group: "{{ script_server_bootstrap_image_owner }}"
+    mode: "0755"
+  become: true
+
 # A dedicated server block on its own port, so the default site is untouched.
 - name: Install the image server nginx site
   ansible.builtin.template:

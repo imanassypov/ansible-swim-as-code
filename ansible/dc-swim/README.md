@@ -1,0 +1,114 @@
+# DC SWIM — Nexus Dashboard Software Image Management
+
+**Playbook:** [`playbooks/swim.yml`](playbooks/swim.yml)  
+**Role:** [`roles/nd_swim_upgrade/`](roles/nd_swim_upgrade/README.md)  
+**Data model:** [`data-models/nexus-dashboard/swim.yaml`](../../data-models/nexus-dashboard/swim.yaml)  
+**Safety:** **Disruptive by default — a plain run starts the upgrade and reloads
+the switches.** Run `--tags setup` to stop after staging.
+
+Upgrades the NX-OS image on a Nexus Dashboard fabric through the unified ND REST
+API (ND 4.1+). It is the data-center half of this repository's
+software-image-as-code workflow; [campus-swim](../campus-swim/README.md) is the
+Catalyst Center half.
+
+The `nd_swim_upgrade` role is adopted from
+[imanassypov/ansible-nd-swim](https://github.com/imanassypov/ansible-nd-swim)
+(Cisco Sample Code License 1.1). The only change to it is in
+`tasks/main.yml`: each `include_tasks` now carries `apply: tags`, so tag-filtered
+runs such as `--tags setup` also run the untagged tasks inside each phase.
+
+## Pipeline layout
+
+Run it from `ansible/dc-swim/`.
+
+| Path | Purpose |
+|---|---|
+| `ansible.cfg` | Selects this inventory and `roles/` |
+| `inventories/lab/hosts.yml` | Host `nd` (runs locally, calls the ND API): `nd_host`, `nd_validate_certs`, data model and serial file paths, `dc_swim_fabric` |
+| `playbooks/swim.yml` | Validates `swim.yaml`, resolves switch serials, maps everything onto the role's `nd_*` variables, runs the role |
+| `roles/nd_swim_upgrade/` | The six upgrade phases ([role README](roles/nd_swim_upgrade/README.md)) |
+
+## Data read
+
+[`data-models/nexus-dashboard/swim.yaml`](../../data-models/nexus-dashboard/swim.yaml)
+→ `nexus_dashboard.swim`:
+
+| Field | Purpose |
+|---|---|
+| `remote_storage` | SCP server ND pulls the image from: `name`, `hostname`, `path`, `username`, `type`, `ignore_host_key_validation`, `description`. The lab uses the script server, `198.18.128.50:/var/www/nxos-images/` as `dcloud` |
+| `catalog.images[]` | `id` and `image_file` (the NX-OS `.bin` in `remote_storage.path`) |
+| `fabrics[].fabric` | ND fabric name, e.g. `TECOPS-DC1` |
+| `fabrics[].enabled` | Only enabled fabrics can be selected |
+| `fabrics[].image` | Catalog id to install |
+| `fabrics[].upgrade_group` | `name`, `execution` (`parallel`/`sequential`), `contingency` (`pause`/`continue`), `analysis`, `report_selection` (`noReport`/`basic`/`advanced`), `maintenance`, `disruptive` |
+| `fabrics[].switches` | Switch **names** from `ansible/dc-evpn/inventory/group_vars/all/dc_switches.yml` |
+
+ND identifies switches by serial number. The playbook resolves the names through
+`ansible/dc-evpn/inventory/group_vars/all/dc_device_serials.yml`, which dc-evpn
+stage 01 (`01_discover_serials.yml`) writes, so no serials are kept in the data
+model.
+
+One fabric is upgraded per run. With several fabrics enabled, pick one with
+`-e dc_swim_fabric=<name>`.
+
+## Phases
+
+| Phase | Tags | Effect |
+|---|---|---|
+| 1 Configure remote storage | `remote_storage`, `setup` | Creates the SCP remote storage entry in ND if missing |
+| 2 Upload image | `image_upload`, `setup` | ND copies the NX-OS image from remote storage, unless already present |
+| 3 Upgrade group | `upgrade_group`, `setup` | Creates or updates the upgrade group with the switch serials |
+| 4 Stage | `stage_upgrade`, `setup` | Stages and validates the upgrade; pre-upgrade report when `report_selection` is not `noReport` |
+| 5 Start upgrade | `start_upgrade` | Runs the upgrade and polls until `success`/`failed` — **reloads the switches** |
+| 6 Post-upgrade analysis | `post_upgrade_analysis` | Post-upgrade report and pre/post comparison (only with reporting enabled) |
+
+## Prerequisites
+
+- dc-evpn has built the fabric and stage 01 has written `dc_device_serials.yml`.
+- The dc-evpn vault (`ansible/dc-evpn/inventory/group_vars/all/vault.yml`) holds
+  `dc_nd_username`, `dc_nd_api_key` (ND UI: user menu → API Keys) and
+  `dc_swim_scp_password` (the script server `dcloud` password ND uses for SCP);
+  see [Set up the vaults](../../README.md#set-up-the-vaults) and
+  [vault.yml.example](../dc-evpn/inventory/group_vars/all/vault.yml.example).
+- The NX-OS image is in `/var/www/nxos-images/` on the script server (created by
+  the bootstrap's `image_server` tag) and its name matches `image_file`:
+
+  ```bash
+  scp nxos64-cs.10.6.3.F.bin dcloud@198.18.128.50:/var/www/nxos-images/
+  ```
+
+- Nexus Dashboard can reach the script server over SSH (port 22) with password
+  authentication for `dcloud`.
+
+## Running it
+
+From `ansible/dc-swim/` with the virtual environment active:
+
+```bash
+# Storage, image, upgrade group and staging — no reload
+ansible-playbook playbooks/swim.yml --tags setup
+
+# Full upgrade — RELOADS the switches
+ansible-playbook playbooks/swim.yml
+
+# Only start the upgrade of an already staged group
+ansible-playbook playbooks/swim.yml --tags start_upgrade
+
+# A specific fabric when several are enabled
+ansible-playbook playbooks/swim.yml -e dc_swim_fabric=TECOPS-DC1
+```
+
+Every run first prints the plan (fabric, image, upgrade group, switch=serial
+pairs). The role's knobs (`nd_swim_upgrade_debug`, API timeouts, polling) are
+described in the [role README](roles/nd_swim_upgrade/README.md).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `dc_device_serials.yml is missing` | dc-evpn stage 01 has not run | Run `ansible-playbook playbooks/01_discover_serials.yml` from `ansible/dc-evpn` |
+| `no serial for <switch>` | Name not in `dc_switches.yml`, or the switch was unreachable in stage 01 | Fix the name in `swim.yaml` or re-run stage 01 |
+| `image id ... is not in catalog.images` | `fabrics[].image` typo | Use an id from `catalog.images` |
+| `N fabrics are enabled` | More than one enabled fabric | Add `-e dc_swim_fabric=<name>` |
+| Remote storage or upload fails | Wrong SCP path/credentials, or ND cannot reach the script server | Check `remote_storage`, `dc_swim_scp_password`, and SSH from ND to `198.18.128.50` |
+| 401/403 from ND | Wrong `dc_nd_username` / `dc_nd_api_key` | Regenerate the API key for that user and update the vault |

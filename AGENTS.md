@@ -11,7 +11,7 @@ two environments, each driven from declarative data models by Ansible:
 | Environment | Controller | Pipeline | Data model |
 |---|---|---|---|
 | Campus BGP EVPN (Cat9kv) | Cisco Catalyst Center 3.1.6 (`198.18.129.100`, API profile `3.1.6.0`) | `ansible/campus-evpn/` (build, stages 1.0–9.0) and `ansible/campus-swim/` (SWIM) | `data-models/catalyst-center/` + templates in `data-models/campus-evpn/BGP_EVPN/<building>/` |
-| DC VXLAN EVPN | Cisco Nexus Dashboard 4.3.1 (`198.18.133.101`) | `ansible/dc-evpn/` | `data-models/dc-evpn/host_vars/TECOPS-DC1/*.nac.yaml` |
+| DC VXLAN EVPN | Cisco Nexus Dashboard 4.3.1 (`198.18.133.101`) | `ansible/dc-evpn/` (build) and `ansible/dc-swim/` (SWIM) | `data-models/dc-evpn/host_vars/TECOPS-DC1/*.nac.yaml` + `data-models/nexus-dashboard/swim.yaml` |
 
 Seeded from TECOPS-2599 (Cisco Live 2026, branch `cl27-feat-evpn-rebase`);
 the SWIM stage and image model were adopted from the CiscoOne Experience Lab
@@ -78,6 +78,27 @@ campus EVPN pipeline.
   (`cat9kv_iosxe.26.01.02.SPA.bin`, `cat9kv_iosxe.17.18.02.SPA.bin`) — confirm
   with the user before an activate run.
 - Uses `cisco.catalystcenter` (2.14.0) modules; other stages use `cisco.dnac` 6.46.0.
+
+## DC SWIM (dc-swim pipeline)
+
+- `ansible/dc-swim/`: own `ansible.cfg` and inventory (host `nd`, local
+  connection), `playbooks/swim.yml`, role `roles/nd_swim_upgrade` adopted from
+  github.com/imanassypov/ansible-nd-swim (Cisco Sample Code License). Only local
+  change to the role: `apply: tags` on its `include_tasks` in `tasks/main.yml`;
+  keep it otherwise in sync with upstream.
+- Uses the ND REST API with `X-Nd-Username` / `X-Nd-Apikey` headers (no
+  collections). Vault keys in the dc-evpn vault: `dc_nd_username`,
+  `dc_nd_api_key`, `dc_swim_scp_password`.
+- Data model `data-models/nexus-dashboard/swim.yaml` (root `nexus_dashboard:`):
+  remote storage = script server `198.18.128.50:/var/www/nxos-images/` (SCP as
+  `dcloud`), catalog, `fabrics[]` with switch **names**; the playbook resolves
+  serials from dc-evpn stage 01's `dc_device_serials.yml`. One fabric per run
+  (`-e dc_swim_fabric`).
+- **A plain run starts the upgrade and reloads switches**; `--tags setup` stops
+  after staging. Plan-only check without ND calls: `--tags nothing` (needs the
+  vault and serials file).
+- The NX-OS image `nxos64-cs.10.6.3.F.bin` and the switches' current NX-OS
+  version are **unverified** (dc vault not yet on the server) — confirm before a run.
 
 ## Stage / script server
 

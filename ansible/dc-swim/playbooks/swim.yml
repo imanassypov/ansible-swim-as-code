@@ -1,0 +1,144 @@
+---
+# =============================================================================
+# swim.yml  —  Nexus Dashboard fabric software image management (SWIM)
+# =============================================================================
+# Upgrades the NX-OS image on a Nexus Dashboard fabric, driven by
+# data-models/nexus-dashboard/swim.yaml. The nd_swim_upgrade role (adopted from
+# github.com/imanassypov/ansible-nd-swim) calls the ND 4.1+ REST API:
+#   1 remote storage  2 image upload  3 upgrade group  4 stage
+#   5 start upgrade (RELOADS the switches)  6 post-upgrade report
+#
+# This play only translates the data model into the role's nd_* variables:
+# fabric, image, upgrade group settings, and switch serials resolved from the
+# names in swim.yaml via dc-evpn stage 01's dc_device_serials.yml.
+#
+# Run it from ansible/dc-swim/:
+#   ansible-playbook playbooks/swim.yml --tags setup   # storage, image, group, stage; no reload
+#   ansible-playbook playbooks/swim.yml                # full upgrade, RELOADS
+#   ansible-playbook playbooks/swim.yml --tags start_upgrade
+#
+# Credentials (dc-evpn vault): dc_nd_username, dc_nd_api_key,
+# dc_swim_scp_password. See ansible/dc-swim/README.md.
+# =============================================================================
+- name: Nexus Dashboard fabric software image management
+  hosts: nexus_dashboard
+  gather_facts: false
+  vars_files:
+    # Nexus Dashboard credentials, shared with the dc-evpn pipeline.
+    - ../../dc-evpn/inventory/group_vars/all/vault.yml
+  pre_tasks:
+    # tags: always — every phase needs these variables, including tag-filtered runs.
+    - name: Load the SWIM data model
+      ansible.builtin.include_vars:
+        file: "{{ dc_swim_model_file }}"
+        name: _dc_swim_model
+      tags: [always]
+
+    - name: Require the switch serial numbers from dc-evpn stage 01
+      ansible.builtin.stat:
+        path: "{{ dc_swim_serials_file }}"
+      register: _dc_swim_serials_stat
+      tags: [always]
+
+    - name: Stop when stage 01 has not run
+      ansible.builtin.assert:
+        that: _dc_swim_serials_stat.stat.exists
+        fail_msg: >-
+          {{ dc_swim_serials_file }} is missing. Run dc-evpn stage 01
+          (ansible-playbook playbooks/01_discover_serials.yml from ansible/dc-evpn)
+          to read the switch serial numbers first.
+      tags: [always]
+
+    - name: Load the switch serial numbers
+      ansible.builtin.include_vars:
+        file: "{{ dc_swim_serials_file }}"
+      tags: [always]
+
+    - name: Select the fabric to upgrade
+      ansible.builtin.set_fact:
+        _dc_swim_target: "{{ _selected | first | default({}) }}"
+        _dc_swim_selected_count: "{{ _selected | length }}"
+      vars:
+        _enabled: "{{ _dc_swim_model.nexus_dashboard.swim.fabrics | default([]) | selectattr('enabled', 'defined') | selectattr('enabled') | list }}"
+        _selected: >-
+          {{ _enabled | selectattr('fabric', 'equalto', dc_swim_fabric) | list
+             if dc_swim_fabric | length > 0 else _enabled }}
+      tags: [always]
+
+    - name: Require exactly one fabric
+      ansible.builtin.assert:
+        that: _dc_swim_selected_count | int == 1
+        fail_msg: >-
+          {{ 'No enabled fabric matches -e dc_swim_fabric=' ~ dc_swim_fabric
+             if dc_swim_fabric | length > 0 else
+             (_dc_swim_selected_count ~ ' fabrics are enabled in swim.yaml; pick one with -e dc_swim_fabric=<name>') }}
+      tags: [always]
+
+    - name: Resolve the image and switch serials
+      ansible.builtin.set_fact:
+        _dc_swim_image: >-
+          {{ _dc_swim_model.nexus_dashboard.swim.catalog.images
+             | selectattr('id', 'equalto', _dc_swim_target.image) | first | default({}) }}
+        # Switches with no serial: absent from the file, or unreachable in stage 01.
+        _dc_swim_missing: >-
+          {%- set out = [] -%}
+          {%- for name in _dc_swim_target.switches | default([]) if not dc_device_serials.get(name) -%}
+            {%- set _ = out.append(name) -%}
+          {%- endfor -%}
+          {{ out }}
+      tags: [always]
+
+    - name: Validate the image and switches
+      ansible.builtin.assert:
+        that:
+          - _dc_swim_image.image_file is defined
+          - _dc_swim_target.switches | default([]) | length > 0
+          - _dc_swim_missing | length == 0
+        fail_msg: >-
+          swim.yaml problem for fabric {{ _dc_swim_target.fabric }}:
+          {{ ('image id ' ~ _dc_swim_target.image ~ ' is not in catalog.images; ') if _dc_swim_image.image_file is not defined else '' }}
+          {{ 'no switches listed; ' if _dc_swim_target.switches | default([]) | length == 0 else '' }}
+          {{ ('no serial for ' ~ (_dc_swim_missing | join(', '))
+              ~ ' (names must match dc_switches.yml; re-run dc-evpn stage 01)') if _dc_swim_missing else '' }}
+      tags: [always]
+
+    - name: Map the data model onto the nd_swim_upgrade variables
+      ansible.builtin.set_fact:
+        nd_username: "{{ dc_nd_username }}"
+        nd_api_key: "{{ dc_nd_api_key }}"
+        nd_fabric_name: "{{ _dc_swim_target.fabric }}"
+        nd_remote_storage_name: "{{ _storage.name }}"
+        nd_remote_storage_hostname: "{{ _storage.hostname }}"
+        nd_remote_storage_path: "{{ _storage.path }}"
+        nd_remote_storage_username: "{{ _storage.username }}"
+        nd_remote_storage_password: "{{ dc_swim_scp_password }}"
+        nd_remote_storage_type: "{{ _storage.type | default('scp') }}"
+        nd_remote_storage_ignore_host_key_validation: "{{ _storage.ignore_host_key_validation | default(false) }}"
+        nd_remote_storage_description: "{{ _storage.description | default('Ansible Configured Remote Storage') }}"
+        nd_swim_image_name: "{{ _dc_swim_image.image_file }}"
+        nd_swim_upgrade_group_name: "{{ _group.name }}"
+        nd_swim_upgrade_group_execution: "{{ _group.execution | default('parallel') }}"
+        nd_swim_upgrade_group_contingency: "{{ _group.contingency | default('pause') }}"
+        nd_swim_upgrade_group_analysis: "{{ _group.analysis | default('noAnalysis') }}"
+        nd_swim_upgrade_group_report_selection: "{{ _group.report_selection | default('noReport') }}"
+        nd_swim_upgrade_group_maintenance: "{{ _group.maintenance | default(false) }}"
+        nd_swim_upgrade_group_disruptive: "{{ _group.disruptive | default(true) }}"
+        nd_swim_upgrade_group_switches: "{{ _dc_swim_target.switches | map('extract', dc_device_serials) | list }}"
+      vars:
+        _storage: "{{ _dc_swim_model.nexus_dashboard.swim.remote_storage }}"
+        _group: "{{ _dc_swim_target.upgrade_group }}"
+      no_log: true
+      tags: [always]
+
+    - name: Show the upgrade plan
+      ansible.builtin.debug:
+        msg:
+          - "Fabric        : {{ nd_fabric_name }} on Nexus Dashboard {{ nd_host }}"
+          - "Image         : {{ nd_swim_image_name }} from {{ nd_remote_storage_type }}://{{ nd_remote_storage_hostname }}{{ nd_remote_storage_path }}"
+          - "Upgrade group : {{ nd_swim_upgrade_group_name }} ({{ nd_swim_upgrade_group_execution }}, contingency {{ nd_swim_upgrade_group_contingency }})"
+          - "Switches      : {{ _dc_swim_target.switches | zip(nd_swim_upgrade_group_switches) | map('join', '=') | join(', ') }}"
+          - "A run without --tags setup STARTS THE UPGRADE AND RELOADS these switches."
+      tags: [always]
+
+  roles:
+    - role: nd_swim_upgrade

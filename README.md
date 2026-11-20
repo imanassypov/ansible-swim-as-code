@@ -7,12 +7,14 @@ pipeline:
 | Environment | Controller | Pipeline | Data model |
 |---|---|---|---|
 | Campus (Catalyst 9000 BGP EVPN) | Cisco Catalyst Center | [ansible/campus-evpn](ansible/campus-evpn/README.md) (build), [ansible/campus-swim](ansible/campus-swim/README.md) (SWIM) | [data-models/catalyst-center](data-models/catalyst-center/README.md) (functional YAML models), [data-models/campus-evpn](data-models/campus-evpn/README.md) (templates) |
-| Data center (VXLAN EVPN) | Cisco Nexus Dashboard | [ansible/dc-evpn](ansible/dc-evpn/README.md) | [data-models/dc-evpn](data-models/dc-evpn/README.md) |
+| Data center (VXLAN EVPN) | Cisco Nexus Dashboard | [ansible/dc-evpn](ansible/dc-evpn/README.md) (build), [ansible/dc-swim](ansible/dc-swim/README.md) (SWIM) | [data-models/dc-evpn](data-models/dc-evpn/README.md) (Nexus as Code), [data-models/nexus-dashboard](data-models/nexus-dashboard/README.md) (SWIM) |
 
 Campus images are declared in the Catalyst Center data model,
 [data-models/catalyst-center/swim.yaml](data-models/catalyst-center/swim.yaml),
 and rolled out by the
-[campus-swim](ansible/campus-swim/README.md) pipeline.
+[campus-swim](ansible/campus-swim/README.md) pipeline. Data-center images are
+declared in [data-models/nexus-dashboard/swim.yaml](data-models/nexus-dashboard/swim.yaml)
+and rolled out by the [dc-swim](ansible/dc-swim/README.md) pipeline.
 
 ## Layout
 
@@ -55,7 +57,7 @@ tracked `*.example` template. The real vault files are git-ignored.
 | `campus-evpn/vaults/network_settings.yml` | campus-evpn 2.0 | ISE RADIUS shared secrets |
 | `campus-evpn/vaults/device_credentials.yml` | campus-evpn 3.0 | Device CLI/enable passwords, SNMP communities |
 | `campus-evpn/vaults/github.yml` (optional) | campus-evpn 6.0 | GitHub token, only for a private template repo |
-| `dc-evpn/inventory/group_vars/all/vault.yml` | dc-evpn | Nexus Dashboard and NX-OS switch logins |
+| `dc-evpn/inventory/group_vars/all/vault.yml` | dc-evpn, dc-swim | Nexus Dashboard and NX-OS switch logins; ND API key and image-store SCP password for dc-swim |
 
 1. Create the Vault password file once (skip if `~/.ansible/vault_pass`
    already exists, since existing vaults are encrypted with it):
