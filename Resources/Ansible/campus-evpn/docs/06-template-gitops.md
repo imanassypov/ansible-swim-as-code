@@ -164,7 +164,7 @@ These variables authenticate to the CatC REST API via the `cisco.dnac` collectio
 | Variable | Example | Description |
 |---|---|---|
 | `template_source` | `local` | `local` reads templates from `template_local_dir` (lab default; no GitHub API calls or rate limits). `git` reads them from the GitHub repository below. |
-| `template_local_dir` | `{{ inventory_dir }}/../../../../../Data-Models/campus-evpn/BGP_EVPN/DayNTemplates` | Folder containing the `.j2` templates and `.yml` composite definitions when `template_source: local`. |
+| `template_local_dir` | `{{ inventory_dir }}/../../../../../Data-Models/campus-evpn/BGP_EVPN/Building P0` | Folder containing the `.j2` templates and `.yml` composite definitions when `template_source: local`. |
 
 > Unauthenticated GitHub API access is limited to 60 requests per hour per
 > public IP, and one Git-mode run uses most of that. Lab pods share one public
@@ -996,10 +996,10 @@ template_gitops_composite_workflow_configs[] ← one entry per .yml composite fi
 ```json
 {
   "tree": [
-    { "path": "BGP_EVPN/DayNTemplates/DEFN-LOOPBACKS.j2",  "type": "blob" },
-    { "path": "BGP_EVPN/DayNTemplates/FABRIC-NVE.j2",      "type": "blob" },
-    { "path": "BGP_EVPN/DayNTemplates/BGP-EVPN-BUILD.yml",  "type": "blob" },
-    { "path": "BGP_EVPN/DayNTemplates/README.md",           "type": "blob" }
+    { "path": "BGP_EVPN/Building P0/DEFN-LOOPBACKS.j2",  "type": "blob" },
+    { "path": "BGP_EVPN/Building P0/FABRIC-NVE.j2",      "type": "blob" },
+    { "path": "BGP_EVPN/Building P0/BGP-EVPN-BUILD.yml",  "type": "blob" },
+    { "path": "BGP_EVPN/Building P0/README.md",           "type": "blob" }
   ]
 }
 ```
@@ -1010,8 +1010,8 @@ template_gitops_composite_workflow_configs[] ← one entry per .yml composite fi
 
 ```json
 {
-  "api_template_files":  ["BGP_EVPN/DayNTemplates/DEFN-LOOPBACKS.j2", "BGP_EVPN/DayNTemplates/FABRIC-NVE.j2"],
-  "api_composite_files": ["BGP_EVPN/DayNTemplates/BGP-EVPN-BUILD.yml"]
+  "api_template_files":  ["BGP_EVPN/Building P0/DEFN-LOOPBACKS.j2", "BGP_EVPN/Building P0/FABRIC-NVE.j2"],
+  "api_composite_files": ["BGP_EVPN/Building P0/BGP-EVPN-BUILD.yml"]
 }
 ```
 

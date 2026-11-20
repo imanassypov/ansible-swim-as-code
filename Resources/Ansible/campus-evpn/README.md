@@ -448,12 +448,12 @@ Data-Models/
 
 Used by: **6.0**
 
-Jinja2 template files (`.j2`) and composite definitions (`.yml`). With the lab default `template_source: local`, they are read from `Data-Models/campus-evpn/BGP_EVPN/DayNTemplates`. With `template_source: git`, they are fetched from a subfolder of the configured GitHub repository via the GitHub REST API.
+Jinja2 template files (`.j2`) and composite definitions (`.yml`). With the lab default `template_source: local`, they are read from `Data-Models/campus-evpn/BGP_EVPN/Building P0`. With `template_source: git`, they are fetched from a subfolder of the configured GitHub repository via the GitHub REST API.
 
 | Parameter | Value |
 |-----------|-------|
 | `template_source` | `local` (or `git`) |
-| `template_local_dir` | `Data-Models/campus-evpn/BGP_EVPN/DayNTemplates` |
+| `template_local_dir` | `Data-Models/campus-evpn/BGP_EVPN/Building P0` |
 | `git_repo` | `https://github.com/imanassypov/CatalystCenter-BGP-EVPN-VXLAN.git` |
 | `git_branch` | `main` (configurable via `inventories/lab/hosts.yml`) |
 | `git_repo_subfolder` | `Catalyst Center Templates/Site BGP EVPN Templates` |
