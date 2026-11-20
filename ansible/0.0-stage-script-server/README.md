@@ -20,7 +20,9 @@ project:
    installs the pre-release `cisco.nd` collection into `dc-evpn/collections/`,
    sets up the IOS-XE image server, and verifies Ansible.
 
-Staging does not prompt for or create any credentials. After staging, create
+Staging does not prompt for or create any credentials. It uses `sudo` (and so
+asks for the account password) only when one of its Ubuntu packages — `git`,
+`python3`, `python3-pip`, `python3-venv`, `nginx` — is missing. After staging, create
 the Vault password file and the encrypted vaults by following
 [Set up the vaults](../../README.md#set-up-the-vaults) in the repository
 README.

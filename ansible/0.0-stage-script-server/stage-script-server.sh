@@ -25,9 +25,19 @@ REQUIREMENTS="${ANSIBLE_ROOT}/requirements.txt"
 [[ -f "${REQUIREMENTS}" ]] || die "Missing requirements file: ${REQUIREMENTS}"
 
 printf 'Staging Ansible on %s (%s)\n' "$(hostname)" "${PRETTY_NAME}"
-sudo env DEBIAN_FRONTEND=noninteractive apt-get update
-sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-  git python3 python3-pip python3-venv nginx
+PACKAGES=(git python3 python3-pip python3-venv nginx)
+MISSING=()
+for pkg in "${PACKAGES[@]}"; do
+  dpkg -s "${pkg}" >/dev/null 2>&1 || MISSING+=("${pkg}")
+done
+# sudo (and its password prompt) only when something actually needs installing.
+if ((${#MISSING[@]})); then
+  printf 'Installing Ubuntu packages: %s\n' "${MISSING[*]}"
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get update
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${MISSING[@]}"
+else
+  printf 'Ubuntu packages already installed: %s\n' "${PACKAGES[*]}"
+fi
 
 "${PYTHON}" -m venv "${VENV}"
 "${VENV}/bin/python" -m pip install --upgrade pip
