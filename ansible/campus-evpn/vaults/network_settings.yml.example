@@ -4,6 +4,6 @@
 # Copy to campus-evpn/vaults/network_settings.yml and encrypt it; see
 # "Set up the vaults" in the repository README.
 
-# Secrets are injected at runtime; do not put them in settings.json.
+# Secrets are injected at runtime; do not put them in the Data-Models/catalyst-center/ files.
 catc_network_aaa_shared_secret: "replace_with_network_aaa_secret"
 catc_client_and_endpoint_aaa_shared_secret: "replace_with_client_aaa_secret"

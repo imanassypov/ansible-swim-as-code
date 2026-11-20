@@ -1,7 +1,7 @@
 # ============================================================================
 # roles/device_provisioning/tasks/provision_site.yml
 # ============================================================================
-# Processes one site provisioning entry from settings.json.
+# Processes one site provisioning entry from the Catalyst Center data model.
 #
 # Input variable (set by loop in this role's tasks/main.yml):
 #   site_entry.key    — full site hierarchy path (e.g. Global/PODS/POD 0/…)

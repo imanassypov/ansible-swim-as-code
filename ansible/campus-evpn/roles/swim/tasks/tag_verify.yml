@@ -11,7 +11,7 @@
 #
 # siteWiseProductNames returns one record per product, and the count sits under
 # `imageSummary.goldenImageCount`, not at the top level. `productName` is the
-# same string settings.json carries as device_image_family_name, which is how
+# same string the swim.yaml catalog carries as device_image_family_name, which is how
 # an entry is matched to its record.
 #
 # Pre:  _swim_entries, _swim_tag_site_ids (from tag_scope_check.yml)

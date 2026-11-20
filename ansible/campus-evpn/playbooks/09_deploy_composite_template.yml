@@ -8,7 +8,7 @@
 # ============================================================================
 
 ---
-- name: Deploy Composite Templates to Managed Devices from settings.json
+- name: Deploy Composite Templates to Managed Devices from the Catalyst Center data model
   hosts: catalyst_center
   gather_facts: false
   vars_files:
@@ -36,7 +36,7 @@
 
     # ── Step 2: Build composite template deploy entries ───────────────────────
     #
-    # Iterate every site entry in settings.json.  DayNTemplateNames is now
+    # Iterate every site entry in the data model.  DayNTemplateNames is now
     # nested under entry.network_profile.  The site path is reconstructed
     # from the split HierarchyParent/Area/Bldg/Floor fields.
     #

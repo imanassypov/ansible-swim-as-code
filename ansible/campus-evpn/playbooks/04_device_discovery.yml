@@ -8,7 +8,7 @@
 # ============================================================================
 
 ---
-- name: Discover Devices in Catalyst Center from settings.json
+- name: Discover Devices in Catalyst Center from the Catalyst Center data model
   hosts: catalyst_center
   gather_facts: false
   vars_files:
@@ -33,7 +33,7 @@
 
     # ── Step 2: Build discovery config list ──────────────────────────────────
     #
-    # Each entry in settings.json that has a non-null device_list produces one
+    # Each entry in the data model that has a non-null device_list produces one
     # discovery task.  The device_list is a comma-separated string of IPs that
     # is split into the module's ip_address_list.
     #

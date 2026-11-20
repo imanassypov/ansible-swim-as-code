@@ -199,7 +199,7 @@
       {{ item.item.tag_site_name }}.
       Either the image is not in the repository, or device_image_family_name
       holds an inventory family ("Switches and Hubs") instead of the SWIM
-      identifier (settings.json declares
+      identifier (swim.yaml declares
       "{{ item.item.device_image_family_name }}").
       Reported: {{ item.msg | default('no message') }}
   loop: "{{ _swim_tag.results }}"

@@ -12,16 +12,16 @@
 # 10_swim.yml  —  Stage 10.0: software image management (SWIM)
 # =============================================================================
 # Upgrades campus devices onto the IOS-XE image declared in the Catalyst Center
-# data model, Data-Models/catalyst-center/settings.json (settings_json_path).
+# data model, Data-Models/catalyst-center/*.yaml (catalyst_center_model_dir).
 #
 # Ansible never touches a switch here. It tells Catalyst Center which image
 # should be the standard for a site, and Catalyst Center does the work.
 #
-#   settings.json                  role: swim              Catalyst Center
-#   ─────────────                  ──────────              ───────────────
-#   swim_catalog.images[]  ──┐
+#   swim.yaml                      role: swim              Catalyst Center
+#   ─────────                      ──────────              ───────────────
+#   catalog.images[]       ──┐
 #     the .bin files to use  ├──►  build a job per  ──►  1 import   .bin into the
-#   project[].swim.images  ──┘     (site x image),         image repository
+#   sites[].images         ──┘     (site x image),         image repository
 #     which site wants which       then run phases    ──►  2 tag      golden for the site
 #                                  1-3 in order       ──►  3 distribute into flash
 #                                                     ──►  4 activate  = RELOAD
@@ -74,15 +74,15 @@
   pre_tasks:
     # tags: always — a tag-filtered run such as --tags swim_import would
     # otherwise skip this, leaving the settings unloaded and the role failing
-    # with "No project in settings.json has swim.enabled = true".
+    # with "No site in swim.yaml has enabled: true".
     # SWIM covers every site in the Catalyst Center data model, so the
-    # settings_buildings limit used by stages 1.0-9.0 is cleared here.
-    - name: Load the Catalyst Center settings.json
+    # settings_sites limit used by stages 1.0-9.0 is cleared here.
+    - name: Assemble the Catalyst Center data model
       ansible.builtin.import_role:
         name: catc_common
         tasks_from: load_settings
       vars:
-        settings_buildings: []
+        settings_sites: []
       tags: [always]
   roles:
     - role: swim

@@ -1,46 +1,174 @@
 ---
-- name: Require settings_json_path
+# Assembles the master data model every stage reads from the functional YAML
+# files in Data-Models/catalyst-center/ (site-hierarchy, network-settings,
+# device-credentials, discovery, network-profiles, swim).
+#
+# Each file is rooted at `catalyst_center:` and refers to sites by their full
+# floor path. The files are deep-merged, cross-checked, and rebuilt into the
+# legacy shape the stages consume:
+#   catc_common_settings_data = { swim_catalog: {...}, project: [ {Hierarchy*,
+#     network_settings, device_credentials, device_list, discovery,
+#     network_profile, swim}, ... ] }
+#
+# settings_sites (full floor paths) limits the result to a pipeline's own
+# sites; an empty list keeps them all.
+
+- name: Require catalyst_center_model_dir
   ansible.builtin.assert:
     that:
-      - settings_json_path is defined
-      - settings_json_path is string
-      - settings_json_path | length > 0
-    fail_msg: "Set settings_json_path in the stage inventory or at the command line."
+      - catalyst_center_model_dir is defined
+      - catalyst_center_model_dir is string
+      - catalyst_center_model_dir | length > 0
+    fail_msg: "Set catalyst_center_model_dir in the stage inventory or at the command line."
 
-- name: Resolve settings path
+- name: Resolve the data model directory
   ansible.builtin.set_fact:
-    catc_common_resolved_json_path: >-
-      {{ settings_json_path if settings_json_path.startswith('/')
-         else (inventory_dir + '/' + settings_json_path) }}
+    catc_common_model_dir: >-
+      {{ catalyst_center_model_dir if catalyst_center_model_dir.startswith('/')
+         else (inventory_dir + '/' + catalyst_center_model_dir) }}
 
-- name: Load settings JSON
+- name: Find the functional data model files
+  ansible.builtin.find:
+    paths: "{{ catc_common_model_dir }}"
+    patterns: ["*.yaml", "*.yml"]
+  register: _catc_common_model_files
+
+- name: Require at least one data model file
+  ansible.builtin.assert:
+    that: _catc_common_model_files.files | length > 0
+    fail_msg: "No *.yaml data model files found in {{ catc_common_model_dir }}."
+
+# Lists from different files append; mappings merge key by key.
+- name: Merge the functional data model files
   ansible.builtin.set_fact:
-    catc_common_settings_data: "{{ lookup('ansible.builtin.file', catc_common_resolved_json_path) | from_json }}"
+    catc_common_model: >-
+      {%- set ns = namespace(m={}) -%}
+      {%- for f in _catc_common_model_files.files | map(attribute='path') | sort -%}
+        {%- set ns.m = ns.m | combine(lookup('ansible.builtin.file', f) | from_yaml | default({}, true),
+                                      recursive=True, list_merge='append') -%}
+      {%- endfor -%}
+      {{ ns.m.catalyst_center | default({}) }}
 
-# Data-Models/catalyst-center/settings.json holds every Catalyst Center site.
-# settings_buildings limits a pipeline to its own sites by HierarchyBldg; an
-# empty list keeps them all.
-- name: Limit projects to settings_buildings
+- name: Index sites and per-site sections
+  ansible.builtin.set_fact:
+    _catc_common_site_keys: "{{ catc_common_model.sites | default([]) | map(attribute='site') | list }}"
+    _catc_common_sections:
+      network_settings: "{{ catc_common_model.network_settings | default([]) }}"
+      device_credentials: "{{ catc_common_model.device_credentials | default([]) }}"
+      discovery: "{{ catc_common_model.discovery | default([]) }}"
+      network_profiles: "{{ catc_common_model.network_profiles | default([]) }}"
+      swim.sites: "{{ (catc_common_model.swim | default({})).sites | default([]) }}"
+
+- name: Validate the data model cross-references
+  ansible.builtin.assert:
+    that:
+      - _catc_common_site_keys | length > 0
+      - _catc_common_site_keys | length == _catc_common_site_keys | unique | length
+      - _bad_paths | length == 0
+      - _unknown | length == 0
+      - _duplicates | length == 0
+      - _unknown_images | length == 0
+    fail_msg: >-
+      Data model errors in {{ catc_common_model_dir }}:
+      {{ 'no sites in site-hierarchy.yaml; ' if _catc_common_site_keys | length == 0 else '' }}
+      {{ ('duplicate sites in site-hierarchy.yaml; ' if _catc_common_site_keys | length != _catc_common_site_keys | unique | length else '') }}
+      {{ ('sites must be <parent>/<area>/<building>/<floor>: ' ~ (_bad_paths | join(', ')) ~ '; ') if _bad_paths else '' }}
+      {{ ('sites not in site-hierarchy.yaml: ' ~ (_unknown | join(', ')) ~ '; ') if _unknown else '' }}
+      {{ ('site listed twice: ' ~ (_duplicates | join(', ')) ~ '; ') if _duplicates else '' }}
+      {{ ('swim images not in swim.catalog: ' ~ (_unknown_images | join(', '))) if _unknown_images else '' }}
+    success_msg: "Data model validated: {{ _catc_common_site_keys | length }} site(s)."
+  vars:
+    _bad_paths: "{{ _catc_common_site_keys | reject('search', '^[^/]+(/[^/]+)*/[^/]+/[^/]+/[^/]+$') | list }}"
+    _unknown: >-
+      {%- set out = [] -%}
+      {%- for name, entries in _catc_common_sections.items() -%}
+        {%- for e in entries if e.site not in _catc_common_site_keys -%}
+          {%- set _ = out.append(name ~ ' -> ' ~ e.site) -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      {{ out }}
+    _duplicates: >-
+      {%- set out = [] -%}
+      {%- for name, entries in _catc_common_sections.items() -%}
+        {%- set keys = entries | map(attribute='site') | list -%}
+        {%- for k in keys | unique if keys | select('equalto', k) | list | length > 1 -%}
+          {%- set _ = out.append(name ~ ' -> ' ~ k) -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      {{ out }}
+    _unknown_images: >-
+      {%- set ids = ((catc_common_model.swim | default({})).catalog | default({})).images | default([]) | map(attribute='id') | list -%}
+      {{ _catc_common_sections['swim.sites'] | map(attribute='images') | flatten | reject('in', ids) | unique | list }}
+
+- name: Rebuild the master data model
   ansible.builtin.set_fact:
     catc_common_settings_data: >-
-      {{ catc_common_settings_data | combine({'project':
-           catc_common_settings_data.project | default([])
-           | selectattr('HierarchyBldg', 'defined')
-           | selectattr('HierarchyBldg', 'in', settings_buildings) | list}) }}
-  when: settings_buildings | default([]) | length > 0
+      {%- set ns = namespace(projects=[]) -%}
+      {%- for s in catc_common_model.sites -%}
+        {%- set parts = s.site.split('/') -%}
+        {%- set p = {
+              'HierarchyParent': parts[:-3] | join('/'),
+              'HierarchyArea': parts[-3],
+              'HierarchyBldg': parts[-2],
+              'HierarchyFloor': parts[-1],
+              'HierarchyBldgAddress': s.address | default(none)} -%}
+        {%- set nset = _catc_common_sections.network_settings | selectattr('site', 'equalto', s.site) | first | default({}) -%}
+        {%- if nset -%}
+          {%- set p = p | combine({'network_settings': nset | dict2items | rejectattr('key', 'equalto', 'site') | items2dict}) -%}
+        {%- endif -%}
+        {%- set cred = _catc_common_sections.device_credentials | selectattr('site', 'equalto', s.site) | first | default({}) -%}
+        {%- if cred -%}
+          {%- set p = p | combine({'device_credentials': cred | dict2items | rejectattr('key', 'equalto', 'site') | items2dict}) -%}
+        {%- endif -%}
+        {%- set disc = _catc_common_sections.discovery | selectattr('site', 'equalto', s.site) | first | default({}) -%}
+        {%- set p = p | combine({'device_list': disc.devices | default([]) | join(',')}) -%}
+        {%- set opts = disc | dict2items | rejectattr('key', 'in', ['site', 'devices']) | items2dict -%}
+        {%- if opts -%}
+          {%- set p = p | combine({'discovery': opts}) -%}
+        {%- endif -%}
+        {%- set prof = _catc_common_sections.network_profiles | selectattr('site', 'equalto', s.site) | first | default({}) -%}
+        {%- if prof -%}
+          {%- set tl = namespace(n=[], z=[]) -%}
+          {%- for t in prof.day_n_templates | default([]) -%}
+            {%- set tl.n = tl.n + [{'TemplateName': t.template, 'TemplateTag': t.tag | default(none),
+                                    'Project': t.project | default(none), 'TemplateTarget': t.targets | default([]),
+                                    'DeployTemplate': t.deploy | default(false)}] -%}
+          {%- endfor -%}
+          {%- for t in prof.day0_templates | default([]) -%}
+            {%- set tl.z = tl.z + [{'TemplateName': t.template, 'TemplateTag': t.tag | default(none),
+                                    'Project': t.project | default(none), 'TemplateTarget': t.targets | default([]),
+                                    'DeployTemplate': t.deploy | default(false)}] -%}
+          {%- endfor -%}
+          {%- set p = p | combine({'network_profile': {'profile_name': prof.profile_name,
+                                    'DayNTemplateNames': tl.n, 'Day0TemplateNames': tl.z}}) -%}
+        {%- endif -%}
+        {%- set sw = _catc_common_sections['swim.sites'] | selectattr('site', 'equalto', s.site) | first | default({}) -%}
+        {%- if sw -%}
+          {%- set p = p | combine({'swim': {'enabled': sw.enabled | default(false), 'images': sw.images | default([])}}) -%}
+        {%- endif -%}
+        {%- set ns.projects = ns.projects + [p] -%}
+      {%- endfor -%}
+      {{ {'swim_catalog': (catc_common_model.swim | default({})).catalog | default({}), 'project': ns.projects} }}
+
+- name: Limit projects to settings_sites
+  ansible.builtin.set_fact:
+    catc_common_settings_data: "{{ catc_common_settings_data | combine({'project': _kept}) }}"
+  vars:
+    _kept: >-
+      {%- set out = [] -%}
+      {%- for p in catc_common_settings_data.project -%}
+        {%- if (p.HierarchyParent ~ '/' ~ p.HierarchyArea ~ '/' ~ p.HierarchyBldg ~ '/' ~ p.HierarchyFloor) in settings_sites -%}
+          {%- set _ = out.append(p) -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{ out }}
+  when: settings_sites | default([]) | length > 0
 
 - name: Validate project settings
   ansible.builtin.assert:
     that:
-      - catc_common_settings_data.project is defined
-      - catc_common_settings_data.project is sequence
-      - catc_common_settings_data.project is not string
-      - catc_common_settings_data.project is not mapping
       - catc_common_settings_data.project | length > 0
-      - catc_common_settings_data.project | select('mapping') | list | length == catc_common_settings_data.project | length
-      - catc_common_settings_data.project | selectattr('HierarchyParent', 'defined') | list | length == catc_common_settings_data.project | length
-      - catc_common_settings_data.project | selectattr('device_list', 'defined') | list | length == catc_common_settings_data.project | length
     fail_msg: >-
-      {{ catc_common_resolved_json_path }} must contain a non-empty project list, with
-      HierarchyParent and device_list in each project entry.
+      No sites left after applying settings_sites {{ settings_sites | default([]) }};
+      every entry must be a full floor path from site-hierarchy.yaml.
     success_msg: "Loaded {{ catc_common_settings_data.project | length }} project settings entry/entries."

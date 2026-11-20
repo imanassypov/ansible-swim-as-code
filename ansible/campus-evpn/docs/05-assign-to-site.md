@@ -1,5 +1,11 @@
 # 5.0 — Cisco Catalyst Center: Assign Devices to Site Automation
 
+> **Data model:** `settings.json` in this document means the master model that
+> `catc_common` assembles at run time from the functional YAML files in
+> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
+> print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
+
 > **Playbook:** `assign_to_site.yml`  
 > **Modules:** `cisco.dnac.site_info`, `cisco.dnac.assign_device_to_site`  
 > **Minimum Catalyst Center version:** 2.3.7.6  
@@ -128,7 +134,7 @@ ansible/
 
 Input data comes from the shared `settings.json`:
 
-`Data-Models/catalyst-center/settings.json` is the single
+`Data-Models/catalyst-center/` is the single
 source of truth for site hierarchy and device list.
 
 ---
@@ -162,12 +168,12 @@ all:
       dnac_log: true
       dnac_log_level: INFO
 
-      settings_json_path: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center/settings.json"
+      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center"
 ```
 
 | Variable | Purpose |
 |----------|---------|
-| `settings_json_path` | Relative or absolute path to the `settings.json` input file |
+| `catalyst_center_model_dir` | Relative or absolute path to the `settings.json` input file |
 
 ### Credentials
 
@@ -267,11 +273,11 @@ This entry will assign all six devices to `Global/PODS/POD 0/Building P0/Floor 1
 The path is resolved to absolute, then `lookup('file', catc_common_resolved_json_path) | from_json` reads and parses the JSON in one step. An `assert` task validates the shape before any processing begins.
 
 ```yaml
-- name: Resolve settings_json_path to absolute
+- name: Resolve catalyst_center_model_dir to absolute
   set_fact:
     catc_common_resolved_json_path: >-
-      {{ settings_json_path if settings_json_path.startswith('/')
-         else (playbook_dir + '/' + settings_json_path) }}
+      {{ catalyst_center_model_dir if catalyst_center_model_dir.startswith('/')
+         else (playbook_dir + '/' + catalyst_center_model_dir) }}
 
 - name: Load settings input JSON
   set_fact:
@@ -526,7 +532,7 @@ ansible-playbook campus-evpn/playbooks/05_assign_to_site.yml --ask-vault-pass
 ```bash
 ansible-playbook campus-evpn/playbooks/05_assign_to_site.yml \
   --ask-vault-pass \
-  -e settings_json_path=/absolute/path/to/settings.json
+  -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
 ### Override the input path at runtime
@@ -534,7 +540,7 @@ ansible-playbook campus-evpn/playbooks/05_assign_to_site.yml \
 ```bash
 ansible-playbook campus-evpn/playbooks/05_assign_to_site.yml \
   --ask-vault-pass \
-  -e settings_json_path=/absolute/path/to/settings.json
+  -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
 ---

@@ -17,10 +17,10 @@
 
 ---
 
-## SHOT 2 — Source Data (settings.json)
+## SHOT 2 — Source Data (site-hierarchy.yaml)
 **⏱ 0:08 – 0:20**
 
-▶ **DO:** Open `settings.json` in the editor. Scroll to the hierarchy fields and pause. Keep only these fields visible — scroll away from or blur credentials below.
+▶ **DO:** Open `Data-Models/catalyst-center/site-hierarchy.yaml` in the editor and pause on the site paths.
 
 ✓ **ON SCREEN — hierarchy fields:**
 ```
@@ -38,7 +38,7 @@ HierarchyFloor:  Floor 1
 ## SHOT 3 — Expected Output Path
 **⏱ 0:20 – 0:30**
 
-▶ **DO:** Stay on `settings.json`. Pause or slowly scroll. The audience should mentally map the fields to the path below.
+▶ **DO:** Stay on `site-hierarchy.yaml`. Pause or slowly scroll. The audience should mentally map the fields to the path below.
 
 ✓ **ON SCREEN — path the playbook will build:**
 ```
@@ -68,7 +68,7 @@ Global/PODS/POD 0/Building P0/Floor 1
 ## SHOT 5 — Playbook Glance (site_hierarchy.yml)
 **⏱ 0:42 – 0:52**
 
-▶ **DO:** Switch to editor. Open `site_hierarchy.yml`. Slowly scroll from top — show it reads `settings.json` and builds hierarchy paths. This is a brief credibility shot, not a code walkthrough. 5–8 seconds is enough.
+▶ **DO:** Switch to editor. Open `site_hierarchy.yml`. Slowly scroll from top — show it reads the assembled data model and builds hierarchy paths. This is a brief credibility shot, not a code walkthrough. 5–8 seconds is enough.
 
 🎙 **SAY:**
 > "The playbook reads the hierarchy definition, expands every intermediate path, and prepares ordered API payloads — one per site object."
@@ -222,7 +222,7 @@ Floor    UPDATE  →  Global/PODS/POD 0/Building P0/Floor 1
 |---|---|
 | Long waits | Any pause with no output moving |
 | Debug noise | Verbose task output that does not show CREATE/UPDATE/UUID lines |
-| Credentials | Blur or crop any visible passwords in settings.json |
+| Credentials | Blur or crop any visible passwords (the data model files hold none) |
 | Setup steps | cd commands, venv activation, anything before Shot 6 |
 
 **Lower-third labels to add in Camtasia:**

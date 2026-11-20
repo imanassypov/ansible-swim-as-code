@@ -1,5 +1,11 @@
 # 2.0 — Cisco Catalyst Center: Network Settings Automation
 
+> **Data model:** `settings.json` in this document means the master model that
+> `catc_common` assembles at run time from the functional YAML files in
+> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
+> print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
+
 > **Playbook:** `playbooks/02_network_settings.yml`  
 > **Role:** `roles/network_settings/`  
 > **Per-site task:** `roles/network_settings/tasks/apply_network_settings.yml`  
@@ -173,7 +179,7 @@ ansible/
 The playbook reads from the shared `settings.json` data model:
 
 ```
-Data-Models/catalyst-center/settings.json
+Data-Models/catalyst-center/
 ```
 
 ---
@@ -205,7 +211,7 @@ all:
       catc_verify:  false
       catc_debug:   false
 
-      settings_json_path: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center/settings.json"
+      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center"
 ```
 
 | Variable | Purpose |
@@ -215,7 +221,7 @@ all:
 | `catc_version` | SDK version string — must be ≤ appliance version |
 | `catc_verify` | SSL certificate verification (`false` for self-signed certs) |
 | `catc_debug` | Enable verbose `catalystcentersdk` tracing |
-| `settings_json_path` | Path to the `settings.json` input file (relative or absolute) |
+| `catalyst_center_model_dir` | Path to the `settings.json` input file (relative or absolute) |
 
 > **Note:** `cisco.catalystcenter` does not support `dnac_log` / `dnac_log_level`. Set `catc_debug: true` for SDK-level tracing.
 
@@ -585,7 +591,7 @@ ansible-playbook campus-evpn/playbooks/02_network_settings.yml --ask-vault-pass
 ```bash
 ansible-playbook campus-evpn/playbooks/02_network_settings.yml \
   --ask-vault-pass \
-  -e settings_json_path=/absolute/path/to/settings.json
+  -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
 ### Verbose output

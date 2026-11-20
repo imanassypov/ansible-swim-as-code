@@ -9,24 +9,23 @@ with `-e swim_activate=false` to stage the image without reloading.
 
 Lifts the campus fabric onto a declared IOS-XE image through Catalyst Center.
 This is the campus half of the repository's software-image-as-code workflow:
-the target image is data in `settings.json`, reviewed and versioned like any
+the target image is data in `swim.yaml`, reviewed and versioned like any
 other intent, and the stage converges the devices onto it.
 
-The image is declared in the Catalyst Center data model,
-`Data-Models/catalyst-center/settings.json`, alongside the sites it applies to. Images live once in the top-level `swim_catalog`; each project names the
-catalog ids it wants. Nothing is passed on the command line except the safety
+The image is declared in [`Data-Models/catalyst-center/swim.yaml`](../../../Data-Models/catalyst-center/swim.yaml),
+one of the functional Catalyst Center data models. Images live once in
+`swim.catalog`; each entry in `swim.sites` names the catalog ids that site wants. Nothing is passed on the command line except the safety
 gates.
 
 ## Data read
 
-The Catalyst Center data model, [`Data-Models/catalyst-center/settings.json`](../../../Data-Models/catalyst-center/settings.json)
-(inventory variable `settings_json_path`) → `swim_catalog` — the images, declared once:
+[`swim.yaml`](../../../Data-Models/catalyst-center/swim.yaml) → `catalyst_center.swim.catalog` — the images, declared once:
 
 | Field | Purpose |
 | --- | --- |
 | `import_source` | `remote` — Catalyst Center pulls the `.bin` over HTTP from `image_base_url`. `CCO` (download from cisco.com) is also supported, but needs Cisco.com credentials and only accepts images Cisco currently suggests — see the box below |
 | `image_base_url` | Where the `.bin` files are served, e.g. `http://198.18.134.12:8080`. Used only when `import_source` is `remote` |
-| `images[].id` | The name a project refers to, e.g. `c9300-26.01.02` |
+| `images[].id` | The name a site refers to, e.g. `c9300-26.01.02` |
 | `images[].image_file` | Image filename, matching the `.bin` served at `image_base_url` |
 | `images[].image_version` | Recorded in evidence; not sent to the API |
 | `images[].rollback_image_file` | Recovery target, imported up front alongside the upgrade |
@@ -38,16 +37,17 @@ The Catalyst Center data model, [`Data-Models/catalyst-center/settings.json`](..
 | `images[].device_upgrade_mode` | `install` — the IOS-XE three-step sequence |
 | `images[].distribute_if_needed` | Fallback distribution during activation |
 
-`settings.json` → `project[].swim` — which sites want which images:
+`swim.yaml` → `catalyst_center.swim.sites[]` — which sites want which images:
 
 | Field | Purpose |
 | --- | --- |
-| `enabled` | Projects without this set to `true` are skipped entirely |
-| `images` | List of `swim_catalog` ids. Two device types at one site is two ids, not a second block |
+| `site` | Full floor path from `site-hierarchy.yaml`, e.g. `Global/PODS/POD 1/Building P1/Floor 1` |
+| `enabled` | Sites without this set to `true` are skipped entirely |
+| `images` | List of `catalog` ids. Two device types at one site is two ids, not a second block |
 
-There is no `site_name` key. Both site scopes are derived from the project's
-`HierarchyParent` / `HierarchyArea` / `HierarchyBldg` / `HierarchyFloor` fields,
-because tagging and upgrading are different questions — see the box below.
+Both site scopes are derived from `site`: the floor path is where devices are
+upgraded and its parent building is where the image is tagged golden, because
+tagging and upgrading are different questions — see the box below.
 
 > **Tag at the building, upgrade at the floor.**
 > Golden tagging is a policy statement about a *site*, and the Catalyst Center
@@ -113,8 +113,8 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   `Global/PODS/POD 1/Building P1/Floor 1` (C9300 switches) with
   `c9300-26.01.02`; that site is built by the Traditional project tooling, not
   by stages 1.0–5.0, which build the campus EVPN site.
-- `swim_catalog.images[]` has an entry whose family and series names match the
-  devices at the site, and the project's `swim.enabled` is `true`.
+- `swim.catalog.images[]` has an entry whose family and series names match the
+  devices at the site, and the site's `swim.sites[].enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects
   anything over 100 MB. With `import_source: remote`, put both `.bin` files — the
   upgrade image and the rollback image — on an HTTP server that Catalyst Center
@@ -155,9 +155,9 @@ Stage the image in flash without reloading — safe during business hours:
 ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_activate=false
 ```
 
-One device type only. `swim_images` takes `swim_catalog` ids, comma-separated,
+One device type only. `swim_images` takes `swim.catalog` ids, comma-separated,
 and is the way to upgrade the switches without touching the wireless controller
-— no edit to `settings.json` and nothing to put back afterwards:
+— no edit to `swim.yaml` and nothing to put back afterwards:
 
 ```bash
 # switches only (leaves any wireless controller and its APs alone)
@@ -193,7 +193,7 @@ ansible-playbook campus-evpn/playbooks/10_swim.yml -e catc_debug=true
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `swim_images` | `""` | Comma-separated `swim_catalog` ids. Empty runs every enabled entry; set it to limit the run to one device type |
+| `swim_images` | `""` | Comma-separated `swim.catalog` ids. Empty runs every enabled entry; set it to limit the run to one device type |
 | `swim_run_import` | `true` | Run phase 1 |
 | `swim_run_distribute` | `true` | Run phase 2 |
 | `swim_activate` | `true` | Run phase 3. **Set `false` to stage without reloading** |
@@ -212,10 +212,10 @@ ansible-playbook campus-evpn/playbooks/10_swim.yml -e catc_debug=true
 
 | Symptom | Likely cause | Resolution |
 | --- | --- | --- |
-| `No project in settings.json has swim.enabled` | No `swim` block, or `enabled: false` | Set `enabled: true` on the project you want upgraded |
-| `settings.json references SWIM catalog images that do not exist` | Typo in `project[].swim.images`, or the id is missing from `swim_catalog` | The message lists the available ids — use one of them |
-| `has swim.enabled = true but no swim.images` | A site opted in without naming an image, so the stage would upgrade nothing | Add the catalog id, or set `enabled: false` |
-| `is a floor. Golden tagging must target an area or a building` | The project's hierarchy resolves the tag scope to a floor | Tag scope comes from `HierarchyBldg`; check the project's hierarchy fields match what stage 1.0 built |
+| `No site in swim.yaml has enabled: true` | The site is missing from `swim.sites`, or `enabled: false` | Add the site with `enabled: true` |
+| `swim images not in swim.catalog` (data model check) | Typo in `swim.sites[].images`, or the id is missing from `swim.catalog` | The message lists the available ids — use one of them |
+| `has enabled: true in swim.yaml but no images` | A site opted in without naming an image, so the stage would upgrade nothing | Add the catalog id, or set `enabled: false` |
+| `is a floor. Golden tagging must target an area or a building` | The site path resolves the tag scope to a floor | Tag scope is the building in the site's floor path; check it matches what stage 1.0 built |
 | `reports no standard image for …` after tagging succeeded | The tag landed somewhere the site query cannot see, or `device_image_family_name` is not a product name Catalyst Center knows at that site | The message lists the product names the site reports — match one exactly |
 | Import fails 404 / “not found” | The `.bin` was never staged, or `image_file` does not match the staged filename | `curl -sI <image_base_url>/<image_file>` |
 | Import fails NCSW10375 “not the latest or suggested image” | `import_source` is `CCO` and the image is not on Cisco's suggested list | Set `import_source: remote` and stage the image locally |

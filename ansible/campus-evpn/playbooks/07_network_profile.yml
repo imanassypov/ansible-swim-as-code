@@ -8,7 +8,7 @@
 # ============================================================================
 
 ---
-- name: Create and Assign Network Switching Profiles from settings.json
+- name: Create and Assign Network Switching Profiles from the Catalyst Center data model
   hosts: catalyst_center
   gather_facts: false
   vars_files:
@@ -33,7 +33,7 @@
 
     # ── Step 2: Build network profile config list ─────────────────────────────
     #
-    # Each entry in settings.json that has a non-null network_profile block
+    # Each entry in the data model that has a non-null network_profile block
     # produces one profile config.
     #
     # site_names is derived from the split hierarchy fields (site_names was

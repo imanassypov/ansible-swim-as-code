@@ -6,7 +6,7 @@ flowchart TD
     S1C -->|No| FAIL_AUTH([Fail: authentication failed<br/>Check dnac_username / dnac_password])
     S1C -->|Yes| S2
 
-    S2["Step 2 — Load input data<br/>Resolve settings_json_path (relative → absolute)<br/>lookup('file') → from_json → catc_common_settings_data"]
+    S2["Step 2 — Load input data<br/>Resolve catalyst_center_model_dir (relative → absolute)<br/>merge *.yaml → rebuild project[] → catc_common_settings_data"]
     S2 --> S2C{project key<br/>exists &amp; non-empty?}
     S2C -->|No| FAIL_JSON([Fail: invalid input JSON<br/>Missing or empty 'project' list])
     S2C -->|Yes| S3

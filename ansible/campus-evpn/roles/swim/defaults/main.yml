@@ -5,7 +5,7 @@
 # Knobs for stage 10.0. Overridable with -e.
 #
 # Nothing here selects an image. Images, site and device targeting all come from
-# settings.json → project[].swim, so the data model stays the single source of
+# Data-Models/catalyst-center/swim.yaml, so the data model stays the single source of
 # truth and this file only carries operational safety and timing.
 # =============================================================================
 
@@ -18,7 +18,7 @@ swim_run_distribute: true
 
 # Limits the run to specific swim_catalog ids, comma-separated. Empty means
 # every enabled entry. Use it to upgrade one device type without touching the
-# others, rather than editing settings.json and putting it back:
+# others, rather than editing swim.yaml and putting it back:
 #   -e swim_images=c9300-26.01.02
 swim_images: ""
 

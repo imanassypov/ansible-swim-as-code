@@ -1,624 +1,145 @@
-# Catalyst Center Data Model — Settings Reference
+# Catalyst Center Data Model
 
 > **As-Built Documentation**
 > **Authors:** Keith Baldwin — Solutions Engineer — Automation HyperSpecialist (kebaldwi@cisco.com)
 > **Copyright © 2024–2026 Cisco Systems, Inc. All rights reserved.**
 
-This document describes the structure and purpose of [`settings.json`](settings.json) — the single source of truth for every site managed through Cisco Catalyst Center: the campus BGP EVPN site (`Building P0`, Cat9kv fabric) and the Traditional switching site (`Building P1`, C9300), plus the software image catalog used to keep them on a standard IOS-XE image.
+Declarative intent for every site managed through Cisco Catalyst Center: the
+campus BGP EVPN site (`Building P0`, Cat9kv fabric) and the Traditional
+switching site (`Building P1`, C9300), plus the software image catalog that
+keeps them on a standard IOS-XE image.
 
-The campus-evpn Ansible pipeline reads this file through `settings_json_path`. Stages 1.0–9.0 build only the sites listed in the inventory variable `settings_buildings` (`Building P0` in the lab); stage 10.0 (SWIM) works across every site. The campus EVPN Day-N templates live next door in [`../campus-evpn/BGP_EVPN/<site>/`](../campus-evpn/README.md).
+The model is split into one self-contained YAML file per function, in the same
+style as the [dc-evpn](../dc-evpn/README.md) Nexus as Code model. The
+[campus-evpn pipeline](../../ansible/campus-evpn/README.md) reassembles them at
+run time. Campus EVPN Day-N templates live in
+[`../campus-evpn/BGP_EVPN/<site>/`](../campus-evpn/README.md).
 
----
+## Files
 
-## Table of Contents
+| File | Holds | Stage |
+|---|---|---|
+| [`site-hierarchy.yaml`](site-hierarchy.yaml) | Every site (full floor path) and its building address | 1.0, and the site list for all stages |
+| [`network-settings.yaml`](network-settings.yaml) | DHCP, DNS, NTP, timezone, banner, SNMP/syslog/NetFlow receivers, AAA servers | 2.0 |
+| [`device-credentials.yaml`](device-credentials.yaml) | CLI, SNMP v2c and NETCONF credential descriptions, usernames and port | 3.0, 4.0 |
+| [`discovery.yaml`](discovery.yaml) | Device management IPs and discovery job options | 4.0, 5.0, 8.0 |
+| [`network-profiles.yaml`](network-profiles.yaml) | Switching network profile and Day-N/Day-0 template bindings | 7.0, 9.0 |
+| [`swim.yaml`](swim.yaml) | Image catalog and the images each site runs | 10.0 |
 
-1. [Purpose](#purpose)
-2. [Design Principle — Repeating Project Array](#design-principle--repeating-project-array)
-3. [Top-Level Structure](#top-level-structure)
-4. [Field Reference](#field-reference)
-   - [Site Hierarchy Fields](#site-hierarchy-fields)
-   - [Network Settings](#network-settings)
-   - [Device Credentials](#device-credentials)
-   - [Discovery](#discovery)
-   - [Device List](#device-list)
-   - [Network Profile](#network-profile)
-   - [Software Image Management (SWIM)](#software-image-management-swim)
-5. [How the Tooling Consumes This File](#how-the-tooling-consumes-this-file)
-6. [Adding a New Site](#adding-a-new-site)
-7. [Field Null Handling](#field-null-handling)
-8. [Full Example](#full-example)
+## Conventions
 
----
+- **One root key.** Every file is rooted at `catalyst_center:`, so the files
+  deep-merge into one model. Lists from different files are appended, so a
+  section can also be split across extra files if it grows.
+- **One site key.** Every per-site entry has `site:` set to the full floor path
+  from `site-hierarchy.yaml`, e.g. `Global/PODS/POD 0/Building P0/Floor 1`. The
+  path is split from the right into floor, building, area and parent, so it must
+  end in `<area>/<building>/<floor>`.
+- **Plain data.** No Jinja; values are read as-is.
+- **No secrets.** Passwords, enable passwords, SNMP communities and AAA shared
+  secrets live in the encrypted vaults under `ansible/campus-evpn/vaults/`,
+  matched by credential description; see
+  [Set up the vaults](../../README.md#set-up-the-vaults).
 
-## Purpose
+## How the pipeline assembles the model
 
-`settings.json` is the declarative configuration intent file for every Catalyst Center site in this repository. It defines every site-specific parameter that the automation tooling needs to:
+`catc_common/tasks/load_settings.yml` runs at the start of every campus stage:
 
-1. **Build the site hierarchy** in Catalyst Center (Area → Building → Floor)
-2. **Apply network settings** per site (DNS, DHCP, NTP, SNMP, Syslog, NetFlow, AAA, banner)
-3. **Create and assign device credentials** (CLI, SNMP v2c R/W, NETCONF)
-4. **Run device discovery** against a defined IP list
-5. **Bind templates to sites** via a named network profile, controlling which Day-N and Day-0 PnP templates are associated with which devices at which sites
+1. Reads every `*.yaml` in `catalyst_center_model_dir` (inventory variable) and
+   deep-merges them.
+2. Validates cross-references and fails with one message listing every problem:
+   each `site:` exists in `site-hierarchy.yaml`, no section lists a site twice,
+   every site path has area/building/floor, and every `swim.sites[].images` id
+   exists in `swim.catalog`.
+3. Rebuilds the master model the stages consume, one `project[]` entry per site
+   (`HierarchyParent/Area/Bldg/Floor`, `network_settings`, `device_credentials`,
+   `device_list`, `discovery`, `network_profile`, `swim`) plus `swim_catalog`.
+4. Keeps only the sites in `settings_sites` (full floor paths). Stages 1.0–9.0
+   use `Global/PODS/POD 0/Building P0/Floor 1`; stage 10.0 clears the filter and
+   covers every site.
 
-All three tooling paths — Cisco Workflows, Ansible, and Python — read this file from GitHub and use it as their sole source of configuration intent, ensuring consistency regardless of which automation path is used.
+Print the assembled model without touching Catalyst Center:
 
----
-
-## Design Principle — Repeating Project Array
-
-The `project` key is a **JSON array**. Each element in the array represents **one complete site definition** — a single Catalyst Center floor-level site with its own unique hierarchy location, network settings, credentials, discovery scope, and template profile.
-
-```json
-{
-    "project": [
-        { /* Site 1 — POD 1, Building P1, Floor 1 */ },
-        { /* Site 2 — POD 2, Building P2, Floor 1 */ },
-        { /* Site 3 — POD 3, Building P3, Floor 2 */ }
-    ]
-}
+```bash
+cd ~/ansible-swim-as-code/ansible
+ansible-playbook campus-evpn/playbooks/render_data_model.yml
+ansible-playbook campus-evpn/playbooks/render_data_model.yml -e '{"settings_sites": []}'   # every site
 ```
 
-This design enables **finite, per-site control** over every configurable dimension:
+## Field reference
 
-| Dimension | Per-Site Control |
-|-----------|----------------|
-| Hierarchy placement | Each entry targets a unique `HierarchyArea / HierarchyBldg / HierarchyFloor` path |
-| Network settings | DNS, DHCP, NTP, SNMP, Syslog, NetFlow, AAA, and banner can differ per site |
-| Device credentials | Each site can use different CLI usernames, SNMP communities, or NETCONF ports |
-| Discovery scope | `device_list` is scoped to the devices at that site only |
-| Template binding | `network_profile` independently controls which Day-N and Day-0 PnP templates are bound to which devices at that site |
-
-The automation tooling iterates over every element in the `project` array and applies each definition independently, in order. Adding a new site requires only appending a new object to the array. No changes to the tooling are needed.
-
----
-
-## Top-Level Structure
-
-```
-settings.json
-├── swim_catalog{}                     # IOS-XE images, declared once (SWIM)
-│   ├── import_source                  # remote (HTTP) or CCO
-│   ├── image_base_url                 # HTTP server hosting the .bin files
-│   └── images[]                       # One entry per image id
-└── project[]                          # Array — one element per site
-    ├── HierarchyParent                # Catalyst Center parent path
-    ├── HierarchyArea                  # Area name under parent
-    ├── HierarchyBldg                  # Building name under area
-    ├── HierarchyFloor                 # Floor name under building
-    ├── HierarchyBldgAddress           # Physical address for building geo-location
-    ├── network_settings{}             # Site-level network infrastructure settings
-    │   ├── dhcp_server[]              # DHCP server IP list
-    │   ├── dns_server{}               # Domain name and DNS server IPs
-    │   ├── ntp_server[]               # NTP server IP list
-    │   ├── timezone                   # IANA timezone string
-    │   ├── message_of_the_day{}       # Login banner text and retain flag
-    │   ├── snmp_server{}              # SNMP trap destination IPs
-    │   ├── syslog_server{}            # Syslog destination IPs
-    │   ├── netflow_server{}           # NetFlow collector IP and port
-    │   ├── network_aaa               # Network AAA (null = not configured)
-    │   └── client_and_endpoint_aaa{} # Client/endpoint AAA (ISE/RADIUS)
-    ├── device_credentials{}           # Global device credential definitions
-    │   ├── cli_credential{}           # SSH/Telnet credential
-    │   ├── snmp_v2c_read{}            # SNMP v2c read-only community
-    │   ├── snmp_v2c_write{}           # SNMP v2c read-write community
-    │   └── netconf_credential{}       # NETCONF credential and port
-    ├── discovery{}                    # Optional wired discovery options
-    ├── device_list                    # Comma-separated discovery IP string
-    ├── network_profile{}              # Template-to-site binding definition
-    │   ├── profile_name               # Switching profile name in Catalyst Center
-    │   ├── DayNTemplateNames[]        # Day-N (post-onboarding) template bindings
-    │   └── Day0TemplateNames[]        # Day-0 (PnP onboarding) template bindings
-    └── swim{}                         # Optional: images this site runs (SWIM)
-        ├── enabled                    # false skips the site
-        └── images[]                   # swim_catalog image ids
-```
-
----
-
-## Field Reference
-
-### Site Hierarchy Fields
-
-These five fields define where this site element lives in the Catalyst Center hierarchy. Together they form the full site path: `{HierarchyParent}/{HierarchyArea}/{HierarchyBldg}/{HierarchyFloor}`.
-
-| Field | Type | Description | Example |
-|-------|------|-------------|---------|
-| `HierarchyParent` | string | Full path to the parent node in Catalyst Center. Must already exist or be created by a prior site entry. | `"Global/PODS"` |
-| `HierarchyArea` | string | Area name to create or reference under the parent. | `"POD 1"` |
-| `HierarchyBldg` | string | Building name to create or reference under the area. | `"Building P1"` |
-| `HierarchyFloor` | string | Floor name to create or reference under the building. | `"Floor 1"` |
-| `HierarchyBldgAddress` | string | Physical street address for the building. Used by Catalyst Center to set geographic location metadata. | `"400 E Tasman Dr, Bldg 12, San Jose, CA 95134"` |
-
-The hierarchy is created in parent-before-child order. If multiple project entries share the same `HierarchyArea` or `HierarchyBldg`, the tooling is idempotent — it skips creation of objects that already exist and resolves their existing UUIDs for downstream use.
-
----
-
-### Network Settings
-
-The `network_settings` object defines all site-level network infrastructure services applied to the site in Catalyst Center under **Design → Network Settings**.
-
-#### `dhcp_server`
-
-Array of DHCP server IP addresses assigned to this site.
-
-```json
-"dhcp_server": ["198.18.133.1"]
-```
-
-Multiple servers are supported. Each IP is registered as a DHCP server for the site scope.
-
-#### `dns_server`
-
-Domain name and DNS resolver configuration for the site.
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `domain_name` | string | Default DNS domain appended to unqualified hostnames |
-| `primary_ip_address` | string | Primary DNS resolver IP |
-| `secondary_ip_address` | string \| null | Secondary DNS resolver IP, or `null` if not required |
-
-#### `ntp_server`
-
-Array of NTP server IP addresses. Catalyst Center pushes these to managed devices at the site.
-
-```json
-"ntp_server": ["198.18.133.1"]
-```
-
-#### `timezone`
-
-IANA timezone string applied to the site. Controls time display and log timestamps in Catalyst Center for this site scope.
-
-```json
-"timezone": "America/Toronto"
-```
-
-#### `message_of_the_day`
-
-Login banner definition applied to the site.
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `banner_message` | string | The banner text to display at device login |
-| `retain_existing_banner` | boolean | `false` = replace any existing banner; `true` = keep existing banner if one is set |
-
-#### `snmp_server`
-
-SNMP trap receiver configuration.
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `configure_dnac_ip` | boolean | `true` = automatically include the Catalyst Center IP as a trap receiver |
-| `ip_addresses` | array | Additional SNMP trap destination IPs |
-
-#### `syslog_server`
-
-Syslog message receiver configuration.
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `configure_dnac_ip` | boolean | `true` = automatically include the Catalyst Center IP as a syslog receiver |
-| `ip_addresses` | array | Additional syslog destination IPs |
-
-#### `netflow_server`
-
-NetFlow / telemetry collector configuration for streaming telemetry and flow data.
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `configure_dnac_ip` | boolean | `true` = automatically include the Catalyst Center IP as a NetFlow collector |
-| `ip_address` | string | Collector IP address |
-| `port` | integer | UDP destination port for NetFlow exports (standard: `2055`) |
-
-#### `network_aaa`
-
-Network device AAA (authentication for device management access). Set to `null` when not required for this site, or provide a structured object with `server_type`, `primary_server_address`, `protocol`, and `shared_secret` fields.
-
-```json
-"network_aaa": null
-```
-
-#### `client_and_endpoint_aaa`
-
-Client and endpoint AAA configuration (ISE/RADIUS for 802.1X and MAB). Applied to the site to configure RADIUS authentication for end-user devices.
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `server_type` | string | AAA server type: `"ISE"` or `"AAA"` |
-| `primary_server_address` | string | IP address of the primary RADIUS/ISE PSN node |
-| `pan_address` | string | IP address of the ISE Policy Administration Node (PAN). Used when `server_type` is `"ISE"`. |
-| `protocol` | string | Authentication protocol: `"RADIUS"` or `"TACACS"` |
-| `shared_secret` | string | Not stored here. RADIUS shared secrets are supplied at runtime from the encrypted Ansible Vault (`catc_client_and_endpoint_aaa_shared_secret`). |
-| `secondary_server_address` | string \| null | IP of secondary RADIUS/ISE PSN, or `null` |
-
----
-
-### Device Credentials
-
-The `device_credentials` object defines the global device credentials created in Catalyst Center under **Design → Credentials** and assigned to the site. These credentials are used by Catalyst Center for SNMP polling, SSH management access, and NETCONF operations.
-
-#### `cli_credential`
-
-SSH/Telnet access credential.
-
-| Field | Description |
-|-------|-------------|
-| `description` | Label used to identify this credential in Catalyst Center (must be unique). Used by the tooling to look up the credential UUID. |
-| `username` | SSH login username |
-| `password` | Not stored here. Supplied at runtime from the encrypted Ansible Vault (`catc_device_credential_secrets.cli_credential.password`). |
-| `enable_password` | Not stored here. Supplied at runtime from the encrypted Ansible Vault (`catc_device_credential_secrets.cli_credential.enable_password`). |
-
-#### `snmp_v2c_read`
-
-SNMP v2c read-only community string.
-
-| Field | Description |
-|-------|-------------|
-| `description` | Label used to identify this credential in Catalyst Center |
-| `read_community` | Not stored here. Supplied at runtime from the encrypted Ansible Vault (`catc_device_credential_secrets.snmp_v2c_read.read_community`). |
-
-#### `snmp_v2c_write`
-
-SNMP v2c read-write community string.
-
-| Field | Description |
-|-------|-------------|
-| `description` | Label used to identify this credential in Catalyst Center |
-| `write_community` | Not stored here. Supplied at runtime from the encrypted Ansible Vault (`catc_device_credential_secrets.snmp_v2c_write.write_community`). |
-
-#### `netconf_credential`
-
-NETCONF over SSH credential.
-
-| Field | Description |
-|-------|-------------|
-| `description` | Label used to identify this credential in Catalyst Center |
-| `netconf_port` | TCP port for NETCONF sessions (standard: `"830"`) |
-
-> **Note on credential descriptions:** The `description` field is the key the tooling uses to look up the UUID of an already-created credential. If you change a description between runs, the tooling will create a new credential rather than updating the existing one.
-
----
-
-### Discovery
-
-The optional `discovery` object controls wired Catalyst Center discovery.
-`preferred_mgmt_ip_method` accepts `None` or `UseLoopBack`. This lab uses
-`UseLoopBack` and lists the fabric nodes' Loopback0 IPs in `device_list`.
-
-| Field | Description |
-|-------|-------------|
-| `enabled` | Set to `false` to skip this project's discovery entry. |
-| `discovery_type` | Discovery type, typically `MULTI RANGE` for individual IPs. |
-| `protocol_order` | Protocol preference, such as `ssh`. |
-| `retry`, `timeout` | Connection retries and timeout values. |
-| `preferred_mgmt_ip_method` | `UseLoopBack` prefers the device loopback; `None` retains each discovery IP. |
-| `enable_netconf`, `netconf_port` | Include NETCONF discovery and configure its port. |
-
----
-
-
-### Device List
-
-`device_list` is a comma-separated string of management IP addresses for all devices at this site. It is used by the discovery and provisioning stages of the tooling.
-
-```json
-"device_list": "198.18.130.1,198.18.10.2,198.18.20.2"
-```
-
-- **Discovery:** The tooling splits this string and builds one or more Catalyst Center discovery jobs targeting these IPs.
-- **Provisioning:** The Cisco Workflow provisioning path uses this list to determine which device UUIDs to provision and deploy templates to.
-- **Network profile:** The `TemplateTarget` arrays in `network_profile` can be a subset of this list. In the TRADITIONAL project, the core/distribution switch (`198.18.130.1`) is included in `device_list` for discovery but excluded from `TemplateTarget` — only the access layer switches receive the Day-N build template.
-
-Separate site entries with non-overlapping `device_list` values ensure each device is discovered in the context of its correct site.
-
----
-
-### Network Profile
-
-The `network_profile` object binds the Catalyst Center **switching network profile** to this site's template content. This is the mechanism that connects committed templates in the Template Hub to the devices at this site for provisioning and Day-N deployment.
-
-#### `profile_name`
-
-The name of the switching network profile in Catalyst Center. If a profile with this name already exists, the tooling updates it. If it does not exist, the tooling creates it.
-
-```json
-"profile_name": "Traditional-Switching"
-```
-
-#### `DayNTemplateNames`
-
-Array of Day-N template binding objects. Each element defines one template that should be bound to the network profile and optionally deployed to a set of devices. In the TRADITIONAL project, `BUILD-MasterBuild.j2` is a **composite orchestration template** that calls the individual `BUILD-*.j2` sub-templates in sequence to build a complete device configuration.
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `TemplateName` | string | Exact name of the composite or member template in the Catalyst Center Template Hub. Must match the committed template name. |
-| `TemplateTag` | string | Tag label used by the tooling to filter and identify templates. |
-| `Project` | string | The Catalyst Center template project the template belongs to. Used to resolve the template UUID. |
-| `TemplateTarget` | array | List of device IP addresses to deploy this template to during the provisioning workflow. Must be a subset of `device_list`. |
-| `DeployTemplate` | boolean | `true` = the provisioning workflow will deploy this template to all IPs in `TemplateTarget`; `false` = profile binding only, no deployment. |
-
-Multiple Day-N template objects can be listed in the array to bind and optionally deploy more than one template to devices at this site.
-
-Available Day-N templates in this project:
-
-| Template | Role |
-|----------|------|
-| `BUILD-MasterBuild.j2` | Composite orchestrator — calls all `BUILD-*.j2` sub-templates in sequence |
-| `BUILD-SystemConfiguration.j2` | Hostname, domain, logging, and base system settings |
-| `BUILD-VlanConfiguration.j2` | VLAN database configuration |
-| `BUILD-AccessConfiguration.j2` | Access port configuration (uses `DEFN-PortInfo.j2`) |
-| `BUILD-InterfaceMacros.j2` | SmartPort macro definitions |
-| `BUILD-AutoconfConfiguration.j2` | Auto-configuration for device classification |
-| `BUILD-AutoDescriptionConfiguration.j2` | Automatic interface description generation |
-| `BUILD-IbnsConfiguration.j2` | Identity-Based Networking Services (802.1X / MAB) |
-| `BUILD-AaaConfiguration.j2` | AAA policy configuration |
-| `BUILD-AclConfiguration.j2` | Access control list configuration |
-| `BUILD-SecurityConfiguration.j2` | Security hardening configuration |
-| `BUILD-AppHostingConfiguration.j2` | Application hosting (IOx) configuration |
-| `BUILD-StackingConfiguration.j2` | Switch stacking configuration |
-
-#### `Day0TemplateNames`
-
-Array of Day-0 (PnP onboarding) template binding objects. Follows the same structure as `DayNTemplateNames`. Used to bind PnP claim templates to the network profile for zero-touch device onboarding.
-
-The TRADITIONAL project actively uses Day-0 templates — `Titanium-L2-PnP-Jinja-Template.j2` is the default Layer 2 PnP claim template used to onboard new access switches via Plug-and-Play without any manual console connection.
-
-Available Day-0 templates in this project:
-
-| Template | Use Case |
-|----------|----------|
-| `Titanium-L2-PnP-Jinja-Template.j2` | Layer 2 access switch PnP onboarding (default) |
-| `Titanium-L3-PnP-Template.j2` | Layer 3 distribution/routed switch PnP onboarding |
-| `Titanium-L3-EIGRP-PnP-Template.j2` | Layer 3 with EIGRP routing PnP onboarding |
-| `Titanium-L3-OSPF-PnP-Template.j2` | Layer 3 with OSPF routing PnP onboarding |
-| `Automation-Seed.j2` | Automation seed configuration for discovered devices |
-| `Automation-Edge.j2` | Edge device automation seed configuration |
-| `Titanium-L3-PnP-Automation-Seed.j2` | Combined L3 PnP + automation seed |
-
-Set individual fields to `null` and `TemplateTarget` to `[]` when no Day-0 template is required for a site entry.
-
----
-
-### Software Image Management (SWIM)
-
-This is the software image data model for sites managed by Catalyst Center. It
-is read by the campus-evpn SWIM stage, 10.0
-([docs](../../ansible/campus-evpn/docs/10-swim.md)), through the inventory
-variable `settings_json_path`.
-
-Images are declared once in the top-level `swim_catalog`, and each project opts
-in with a `swim` block that names catalog ids. Catalyst Center tags the image
-golden at the project's **building** and upgrades the devices on its **floor**;
-both paths come from the `Hierarchy*` fields, so there is no site key here. The
-devices must already be discovered and assigned to that floor.
-
-```json
-"swim_catalog": {
-    "import_source": "remote",
-    "image_base_url": "http://198.18.134.12:8080",
-    "images": [
-        {
-            "id": "c9300-26.01.02",
-            "image_file": "cat9k_iosxe.26.01.02.SPA.bin",
-            "image_version": "26.01.02",
-            "rollback_image_file": "cat9k_iosxe.17.12.08.SPA.bin",
-            "rollback_image_version": "17.12.08",
-            "device_role": "ALL",
-            "device_image_family_name": "Cisco Catalyst 9300 Switch",
-            "device_family_name": "Switches and Hubs",
-            "device_series_name": "Cisco Catalyst 9300 Series Switches",
-            "activate_lower_image_version": false,
-            "device_upgrade_mode": "install",
-            "distribute_if_needed": true
-        }
-    ]
-}
-```
+### `site-hierarchy.yaml` → `sites[]`
 
 | Field | Description |
 |---|---|
-| `import_source` | `remote` pulls `image_base_url/<image_file>` over HTTP; `CCO` downloads from cisco.com |
-| `image_base_url` | HTTP server hosting the `.bin` files, reachable from Catalyst Center |
-| `images[].id` | Name a project refers to in `swim.images` |
-| `images[].image_file` / `image_version` | Upgrade image file name and version |
-| `images[].rollback_image_file` / `rollback_image_version` | Previous image, imported up front for rollback |
-| `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER` |
-| `images[].device_image_family_name` | SWIM product name used for golden tagging |
-| `images[].device_family_name` / `device_series_name` | Inventory family and series used to select devices for distribute and activate |
-| `images[].activate_lower_image_version` | `false` blocks accidental downgrades |
-| `images[].device_upgrade_mode` / `distribute_if_needed` | IOS-XE install mode and fallback distribution |
+| `site` | Full floor path, e.g. `Global/PODS/POD 0/Building P0/Floor 1`. Parent = everything before the last three segments |
+| `address` | Building street address used for geolocation |
 
-Per project:
-
-```json
-"swim": {
-    "enabled": true,
-    "images": ["c9300-26.01.02"]
-}
-```
+### `network-settings.yaml` → `network_settings[]`
 
 | Field | Description |
 |---|---|
-| `enabled` | `true` includes the site when stage 10.0 runs; `false` skips it |
-| `images` | `swim_catalog` ids; two device types at one site are two ids |
+| `dhcp_server` | List of DHCP server IPs |
+| `dns_server` | `domain_name`, `primary_ip_address`, `secondary_ip_address` (or `null`) |
+| `ntp_server` | List of NTP server IPs |
+| `timezone` | IANA timezone, e.g. `America/Los_Angeles` |
+| `message_of_the_day` | `banner_message`, `retain_existing_banner` |
+| `snmp_server` / `syslog_server` | `configure_dnac_ip`, `ip_addresses` |
+| `netflow_server` | `configure_dnac_ip`, `ip_address`, `port` |
+| `network_aaa` | Device-management AAA, or `null` to leave unset |
+| `client_and_endpoint_aaa` | `server_type` (`ISE`/`AAA`), `primary_server_address`, `pan_address`, `protocol`, `secondary_server_address`. The shared secret comes from the vault |
 
-> Only devices matching an image's `device_family_name` and
-> `device_series_name` are upgraded, so the C9300 image leaves any other
-> platform at the site untouched.
+A `null` value leaves that setting untouched in Catalyst Center.
 
----
+### `device-credentials.yaml` → `device_credentials[]`
 
-## How the Tooling Consumes This File
+| Field | Description |
+|---|---|
+| `cli_credential` | `description`, `username` (`net-admin` at every site). Password and enable password come from the vault |
+| `snmp_v2c_read` / `snmp_v2c_write` | `description`. Communities come from the vault |
+| `netconf_credential` | `description`, `netconf_port` |
 
-All three automation paths read `settings.json` from GitHub and iterate over every element in the `project` array:
+Credentials are global objects in Catalyst Center and are matched by
+`description`, so a description used at several sites must carry the same
+username everywhere.
 
-| Tooling Stage | Cisco Workflow | Ansible Playbook | Python Script | Fields Used |
-|---------------|---------------|-----------------|--------------|-------------|
-| Build Hierarchy | `GitOps-BuildHierarchy-v3` | `site_hierarchy.yml` | `site_hierarchy.py` | `HierarchyParent/Area/Bldg/Floor`, `HierarchyBldgAddress` |
-| Network Settings | `GitOps-BuildSettings-v3` | `network_settings.yml` | `network_settings.py` | `network_settings.*` |
-| Device Credentials | `GitOps-BuildSettings-v3` | `credentials.yml` | `credentials.py` | `device_credentials.*` |
-| Device Discovery | `GitOps-DeviceDiscovery-v3` | `device_discovery.yml` | `device_discovery.py` | `device_list`, `device_credentials.*` |
-| Network Profile | `GitOps-BuildNetworkProfile-v3` | `network_profile.yml` | `network_profile.py` | `network_profile.*` |
-| Provisioning | `GitOps-Provisioning-v3` | `provision_devices.yml` + `deploy_composite_template.yml` | `deploy_composite.py` | `device_list`, `network_profile.DayNTemplateNames`, `network_profile.Day0TemplateNames` |
+### `discovery.yaml` → `discovery[]`
 
-Each tooling path processes one project array element per loop iteration, applying all relevant fields for that site before moving to the next element.
+| Field | Description |
+|---|---|
+| `devices` | Management IPs discovered (4.0), assigned to the site (5.0) and provisioned (8.0) |
+| `enabled` | `false` skips discovery for the site (default `true`) |
+| `discovery_type`, `protocol_order`, `retry`, `timeout` | Discovery job options (defaults: `MULTI RANGE`, `ssh`) |
+| `preferred_mgmt_ip_method` | `None` or `UseLoopBack` |
+| `enable_netconf`, `netconf_port` | Enable NETCONF on discovered devices |
 
----
+### `network-profiles.yaml` → `network_profiles[]`
 
-## Adding a New Site
+| Field | Description |
+|---|---|
+| `profile_name` | Switching network profile created and assigned to the site |
+| `day_n_templates[]` | `template`, `tag`, `project` (Catalyst Center template project), `targets` (device IPs), `deploy` (stage 9.0 pushes it when `true`) |
+| `day0_templates[]` | Same fields, bound as PnP onboarding templates. Leave `[]` when unused |
 
-To commission a new site, append a new object to the `project` array. Copy an existing entry and update all fields to reflect the new site's hierarchy placement, network addresses, credentials, discovery scope, and template profile.
+### `swim.yaml` → `swim`
 
-```json
-{
-    "project": [
-        { /* existing site 1 */ },
-        {
-            "HierarchyArea": "POD 2",
-            "HierarchyBldg": "Building P2",
-            "HierarchyFloor": "Floor 1",
-            "HierarchyParent": "Global/PODS",
-            "HierarchyBldgAddress": "400 E Tasman Dr, Bldg 13, San Jose, CA 95134",
-            "network_settings": { },
-            "device_credentials": { },
-            "device_list": "198.18.131.1,198.18.11.2,198.18.21.2",
-            "network_profile": {
-                "profile_name": "Traditional-Switching",
-                "DayNTemplateNames": [
-                    {
-                        "TemplateName": "BUILD-MasterBuild.j2",
-                        "TemplateTag": "DEMO",
-                        "Project": "Building P2",
-                        "TemplateTarget": ["198.18.11.2","198.18.21.2"],
-                        "DeployTemplate": true
-                    }
-                ],
-                "Day0TemplateNames": [
-                    {
-                        "TemplateName": "Titanium-L2-PnP-Jinja-Template.j2",
-                        "TemplateTag": "DEMO",
-                        "Project": "Building P2",
-                        "TemplateTarget": ["198.18.11.2","198.18.21.2"],
-                        "DeployTemplate": true
-                    }
-                ]
-            }
-        }
-    ]
-}
-```
+| Field | Description |
+|---|---|
+| `catalog.import_source` | `remote` (HTTP from `image_base_url`) or `CCO` |
+| `catalog.image_base_url` | HTTP server hosting the `.bin` files |
+| `catalog.images[]` | `id`, `image_file`, `image_version`, `rollback_image_file`, `rollback_image_version`, `device_role`, `device_image_family_name` (SWIM tagging name), `device_family_name` / `device_series_name` (inventory selection), `activate_lower_image_version`, `device_upgrade_mode`, `distribute_if_needed` |
+| `sites[]` | `site`, `enabled`, `images` (catalog ids) |
 
-No changes to the automation tooling are required. The next run will process the new entry, create the new hierarchy path, apply settings, run discovery against the new IP list, and bind the specified templates to the new site profile.
+The image is tagged golden at the site's building and activated on the devices
+of its floor. See [docs/10-swim.md](../../ansible/campus-evpn/docs/10-swim.md).
 
-> **Note on TemplateTarget vs device_list:** Include the core/distribution switch in `device_list` so it is discovered and added to inventory, but omit it from `TemplateTarget` if you do not want the access-layer build template deployed to it. This allows selective template deployment within a single site.
+## Adding a site
 
----
-
-## Field Null Handling
-
-Fields and nested objects set to `null` are treated as "not configured" by all three tooling paths:
-
-| Field | `null` Behavior |
-|-------|----------------|
-| `dns_server.secondary_ip_address` | No secondary DNS server configured for this site |
-| `network_aaa` | Network device AAA is not applied to this site |
-| `client_and_endpoint_aaa.secondary_server_address` | No secondary RADIUS/ISE PSN for this site |
-| `Day0TemplateNames[*].TemplateName` | No Day-0 template bound to the profile |
-| `Day0TemplateNames[*].DeployTemplate` | No PnP deployment triggered |
-
----
-
-## Full Example
-
-The following is a complete, annotated single-site `settings.json` entry:
-
-```json
-{
-    "project": [
-        {
-            "HierarchyParent": "Global/PODS",
-            "HierarchyArea":   "POD 1",
-            "HierarchyBldg":   "Building P1",
-            "HierarchyFloor":  "Floor 1",
-            "HierarchyBldgAddress": "400 E Tasman Dr, Bldg 12, San Jose, CA 95134",
-
-            "network_settings": {
-                "dhcp_server":  ["198.18.133.1"],
-                "dns_server": {
-                    "domain_name":          "dcloud.cisco.com",
-                    "primary_ip_address":   "198.18.133.1",
-                    "secondary_ip_address": null
-                },
-                "ntp_server":  ["198.18.133.1"],
-                "timezone":    "America/Toronto",
-                "message_of_the_day": {
-                    "banner_message":         "DNAC Template Lab P1!",
-                    "retain_existing_banner": false
-                },
-                "snmp_server": {
-                    "configure_dnac_ip": true,
-                    "ip_addresses": ["198.18.133.27"]
-                },
-                "syslog_server": {
-                    "configure_dnac_ip": true,
-                    "ip_addresses": ["198.18.133.27"]
-                },
-                "netflow_server": {
-                    "configure_dnac_ip": true,
-                    "ip_address": "198.18.133.27",
-                    "port": 2055
-                },
-                "network_aaa": null,
-                "client_and_endpoint_aaa": {
-                    "server_type":              "ISE",
-                    "primary_server_address":   "198.18.133.27",
-                    "pan_address":              "198.18.133.27",
-                    "protocol":                 "RADIUS",
-                    "secondary_server_address": null
-                }
-            },
-
-            "device_credentials": {
-                "cli_credential": {
-                    "description":     "CLI-net-admin",
-                    "username":        "netadmin"
-                },
-                "snmp_v2c_read": {
-                    "description":    "RO"
-                },
-                "snmp_v2c_write": {
-                    "description":     "RW"
-                },
-                "netconf_credential": {
-                    "description":  "NETCONF-netadmin",
-                    "netconf_port": "830"
-                }
-            },
-
-            "device_list": "198.18.130.1,198.18.10.2,198.18.20.2",
-
-            "network_profile": {
-                "profile_name": "Traditional-Switching",
-                "DayNTemplateNames": [
-                    {
-                        "TemplateName":   "BUILD-MasterBuild.j2",
-                        "TemplateTag":    "DEMO",
-                        "Project":        "Building P1",
-                        "TemplateTarget": ["198.18.10.2","198.18.20.2"],
-                        "DeployTemplate": true
-                    }
-                ],
-                "Day0TemplateNames": [
-                    {
-                        "TemplateName":   "Titanium-L2-PnP-Jinja-Template.j2",
-                        "TemplateTag":    "DEMO",
-                        "Project":        "Building P1",
-                        "TemplateTarget": ["198.18.10.2","198.18.20.2"],
-                        "DeployTemplate": true
-                    }
-                ]
-            }
-        }
-    ]
-}
-```
+1. Add the floor path and address to `site-hierarchy.yaml`.
+2. Add an entry with the same `site:` to each functional file the site needs
+   (network settings, credentials, discovery, network profile, swim). A missing
+   section simply means that stage has nothing to do for the site.
+3. For a campus EVPN site, add its templates under
+   `../campus-evpn/BGP_EVPN/<building>/` and add the floor path to
+   `settings_sites` in `ansible/campus-evpn/inventories/lab/hosts.yml`.
+4. Check the result with `render_data_model.yml`.

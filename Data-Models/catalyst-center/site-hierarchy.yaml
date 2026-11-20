@@ -1,0 +1,12 @@
+---
+# Site hierarchy: every Catalyst Center site this repository manages.
+# `site` is the full floor path and the key every other file uses to refer to it.
+# It is split from the right into floor, building, area and parent, so it must
+# always end in <area>/<building>/<floor>. `address` geolocates the building.
+# Stage 1.0 builds the area, building and floor. No Jinja: plain data only.
+catalyst_center:
+  sites:
+    - site: Global/PODS/POD 0/Building P0/Floor 1
+      address: 300 E Tasman Dr, Bldg 10, San Jose, CA 95134
+    - site: Global/PODS/POD 1/Building P1/Floor 1
+      address: 400 E Tasman Dr, Bldg 12, San Jose, CA 95134

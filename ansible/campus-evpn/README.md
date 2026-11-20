@@ -42,9 +42,8 @@ README. The campus pipeline uses:
 | `campus-evpn/vaults/github.yml` (optional) | GitHub token for stage 6.0 with a private repository |
 
 To change a value, run `ansible-vault edit <vault file>`. All vault files are
-git-ignored. Secrets are intentionally absent from
-`Data-Models/catalyst-center/settings.json`, which holds the site inventory and
-topology.
+git-ignored. Secrets are intentionally absent from the data models in
+`Data-Models/catalyst-center/`.
 
 ### 3. Run the pipeline
 
@@ -125,10 +124,10 @@ The following diagram shows the complete end-to-end data flow across all nine pl
 
 | Colour | Meaning |
 |--------|---------|
-| Blue | Infrastructure playbook — reads `settings.json` |
+| Blue | Infrastructure playbook — reads the Catalyst Center data model |
 | Purple | GitHub-sourced playbook — fetches templates from a git repository (6.0) |
 | Teal | Deployment playbooks — push configuration onto managed devices (8.0, 9.0) |
-| Dark grey | Input data source (`settings.json`, GitHub repo) |
+| Dark grey | Input data source (Catalyst Center data model, GitHub repo) |
 | Orange | Catalyst Center resource produced by a playbook |
 | Green | Final deployed state — devices with Day-N configuration applied |
 | White | Ordering constraint annotation |
@@ -147,11 +146,11 @@ The following diagram shows the complete end-to-end data flow across all nine pl
 
 Automates the creation, update, and deletion of the Site Hierarchy in Catalyst Center. The hierarchy is the fundamental grouping structure — Areas, Buildings, and Floors — that all subsequent playbooks depend upon for site-scoped operations.
 
-The playbook reads `settings.json`, derives all intermediate path segments from each entry's `HierarchyParent/Area/Bldg/Floor` fields, de-duplicates and depth-sorts the resulting path list, then processes each site via typed collection modules in shallow-to-deep order. New site UUIDs are captured immediately after creation and fed forward to parent resolution for the next iteration.
+The playbook reads `site-hierarchy.yaml`, derives all intermediate path segments from each site's full floor path, de-duplicates and depth-sorts the resulting path list, then processes each site via typed collection modules in shallow-to-deep order. New site UUIDs are captured immediately after creation and fed forward to parent resolution for the next iteration.
 
 #### Outcome in Catalyst Center
 
-- Site Hierarchy tree populated with all Areas, Buildings, and Floors defined in `settings.json`
+- Site Hierarchy tree populated with all Areas, Buildings, and Floors defined in `site-hierarchy.yaml`
 - Each site assigned correct metadata: building address + GPS coordinates, floor dimensions, RF model, and units of measure
 - All sites immediately addressable by UUID in subsequent playbooks
 - Deletion reverses the order (deepest first) to respect parent-child constraints
@@ -175,7 +174,7 @@ The playbook reads `settings.json`, derives all intermediate path segments from 
 
 #### Function
 
-Applies site-scoped network infrastructure settings to each site defined in `settings.json`. Settings include DNS (domain name, primary and secondary server IPs), DHCP server, NTP server list, timezone, message-of-the-day banner, SNMP server, Syslog server, and AAA (client-and-endpoint only, bypassing the RADIUS shared-secret cross-check constraint of the workflow manager module).
+Applies site-scoped network infrastructure settings to each site in `network-settings.yaml`. Settings include DNS (domain name, primary and secondary server IPs), DHCP server, NTP server list, timezone, message-of-the-day banner, SNMP server, Syslog server, and AAA (client-and-endpoint only, bypassing the RADIUS shared-secret cross-check constraint of the workflow manager module).
 
 The playbook uses a raw `ansible.builtin.uri` call to `PUT /dna/intent/api/v1/network/{siteId}` rather than the `network_settings_workflow_manager` collection module, avoiding the `NCND01243: sharedSecret cannot be different` error that arises when `network_aaa` and `clientAndEndpoint_aaa` share overlapping server entries. After each PUT, the async `executionStatusUrl` is polled until CatC reports `SUCCESS` or `FAILURE`.
 
@@ -230,7 +229,7 @@ Creates, updates, deletes, and site-assigns global device credentials — CLI (S
 
 #### Function
 
-Submits device discovery jobs to Catalyst Center using the `device_list` and optional `discovery` configuration in each `settings.json` project entry. Discovery jobs reference credentials by description (not by secret value), using the global credentials created in playbook 3.0. The `discovery_workflow_manager` module submits the job and polls until the discovery reaches a terminal state.
+Submits device discovery jobs to Catalyst Center using the `devices` and optional discovery options for each site in `discovery.yaml`. Discovery jobs reference credentials by description (not by secret value), using the global credentials created in playbook 3.0. The `discovery_workflow_manager` module submits the job and polls until the discovery reaches a terminal state.
 
 #### Outcome in Catalyst Center
 
@@ -252,7 +251,7 @@ Submits device discovery jobs to Catalyst Center using the `device_list` and opt
 
 #### Function
 
-Assigns discovered devices to their designated sites in the Catalyst Center hierarchy. The playbook reads `device_list` from the shared `settings.json`, groups device IPs by site path, resolves each site path to a UUID via a `site_info` lookup, and calls `assign_device_to_site` once per unique site with the complete IP list for that site.
+Assigns discovered devices to their designated sites in the Catalyst Center hierarchy. The playbook reads each site's `devices` from `discovery.yaml`, groups device IPs by site path, resolves each site path to a UUID via a `site_info` lookup, and calls `assign_device_to_site` once per unique site with the complete IP list for that site.
 
 #### Outcome in Catalyst Center
 
@@ -326,7 +325,7 @@ Creates Switching Network Profiles in Catalyst Center and assigns them to one or
 
 Provisions managed network devices to their designated sites in Catalyst Center using the SDA `provisionDevices` REST API (`POST /dna/intent/api/v1/sda/provisionDevices`). Provisioning is the step that pushes site-level network settings (DNS, NTP, SNMP, syslog, netflow, AAA) configured in playbook 2.0 onto the physical devices, and creates the CatC-internal provisioning record that links each `networkDeviceId` to its `siteId`. This record is required by the composite template deployment pipeline (playbook 9.0).
 
-The playbook reads `settings.json`, groups devices by site path, authenticates once to get a JWT, then for each site: resolves the site UUID, resolves device UUIDs per management IP, checks which devices are already provisioned at the site (idempotency), and submits a batched `POST` for the remaining devices. The async task returned by CatC is polled to completion per site, and a structured per-site summary is printed.
+The playbook reads each site's `devices` from `discovery.yaml`, groups devices by site path, authenticates once to get a JWT, then for each site: resolves the site UUID, resolves device UUIDs per management IP, checks which devices are already provisioned at the site (idempotency), and submits a batched `POST` for the remaining devices. The async task returned by CatC is polled to completion per site, and a structured per-site summary is printed.
 
 #### Outcome in Catalyst Center
 
@@ -386,10 +385,10 @@ Deploys composite Day-N templates to managed devices. A composite template bundl
 
 #### Function
 
-Converges each site onto the IOS-XE image declared in the Catalyst Center data
-model, `Data-Models/catalyst-center/settings.json`, across every site in it
-(the `settings_buildings` limit does not apply). Images are declared once in the top-level `swim_catalog`; each `project[].swim` names
-the catalog ids that site wants. The role builds one job per (site, image),
+Converges each site onto the IOS-XE image declared in
+`Data-Models/catalyst-center/swim.yaml`, across every site in the model (the
+`settings_sites` limit does not apply). Images are declared once in
+`swim.catalog`; each `swim.sites[]` entry names the catalog ids that site wants. The role builds one job per (site, image),
 tags the image golden at the building, and upgrades the devices on the floor:
 
 | Phase | Tag | Effect |
@@ -464,32 +463,55 @@ ansible-galaxy collection install -r requirements.yml
 
 ## Input Data Sources
 
-Every stage except 6.0 reads the single Catalyst Center data model, [`Data-Models/catalyst-center/settings.json`](../../Data-Models/catalyst-center/settings.json) (inventory variable `settings_json_path`). Stage 6.0 reads its templates from the local site folder or GitHub.
+Every stage except 6.0 reads the Catalyst Center data model: the functional YAML
+files in [`Data-Models/catalyst-center/`](../../Data-Models/catalyst-center/README.md)
+(inventory variable `catalyst_center_model_dir`). Stage 6.0 reads its templates
+from the local site folder or GitHub.
 
-### `settings.json`
+### Catalyst Center data model
 
 Used by: **1.0–5.0, 7.0–10.0**
 
-The file holds every Catalyst Center site. Stages 1.0–9.0 keep only the `project[]` entries whose `HierarchyBldg` is listed in the inventory variable `settings_buildings` (`Building P0`, the Cat9kv EVPN fabric, in the lab), so the Traditional `Building P1` entry is ignored by the campus build. Stage 10.0 clears that filter and acts on every site with `swim.enabled: true`.
+| File | Stages |
+|---|---|
+| `site-hierarchy.yaml` | 1.0, and the site list for all |
+| `network-settings.yaml` | 2.0 |
+| `device-credentials.yaml` | 3.0, 4.0 |
+| `discovery.yaml` | 4.0, 5.0, 8.0 |
+| `network-profiles.yaml` | 7.0, 9.0 |
+| `swim.yaml` | 10.0 |
 
-Each `project[]` entry describes a site hierarchy, network settings, device credential labels, comma-separated `device_list`, network profile, and wired device discovery options.
+Every file is rooted at `catalyst_center:` and refers to sites by their full
+floor path. At the start of each stage, `catc_common` merges the files,
+validates the cross-references, and rebuilds the `project[]` structure the
+stages use (one entry per site, plus `swim_catalog`). Stages 1.0–9.0 then keep
+only the sites in the inventory variable `settings_sites`
+(`Global/PODS/POD 0/Building P0/Floor 1`, the Cat9kv EVPN fabric, in the lab),
+so the Traditional `Building P1` site is ignored by the campus build. Stage 10.0
+clears that filter and acts on every site enabled in `swim.yaml`.
 
-The `discovery` object is optional; defaults preserve the existing MULTI RANGE/SSH behavior. This lab uses `preferred_mgmt_ip_method: UseLoopBack` with the six fabric nodes' Loopback0 addresses. The object supports `enabled`, `discovery_name`, `discovery_type`, `protocol_order`, `retry`, `timeout`, `preferred_mgmt_ip_method`, `enable_netconf`, and `netconf_port`.
+Print the assembled model, read-only:
 
-Credential descriptions and usernames remain in settings. Passwords, enable passwords, SNMP communities, and AAA shared secrets belong in their stage's encrypted Vault file and are merged into API payloads at runtime.
+```bash
+ansible-playbook campus-evpn/playbooks/render_data_model.yml
+```
+
+Credential descriptions and usernames live in `device-credentials.yaml`.
+Passwords, enable passwords, SNMP communities, and AAA shared secrets belong in
+their stage's encrypted Vault file and are merged into API payloads at runtime.
 
 ```
 Data-Models/
-├── catalyst-center/
-│   └── settings.json          # sites, settings, profiles, swim_catalog
+├── catalyst-center/            # functional YAML models, one per stage concern
+│   ├── site-hierarchy.yaml
+│   ├── network-settings.yaml
+│   ├── device-credentials.yaml
+│   ├── discovery.yaml
+│   ├── network-profiles.yaml
+│   └── swim.yaml
 └── campus-evpn/
     └── BGP_EVPN/<site>/        # Day-N templates per campus site
 ```
-
-The top-level `swim_catalog` declares the IOS-XE images once (file, version, rollback file,
-SWIM family and inventory family/series), and each project's `swim` block
-(`enabled`, `images`) selects catalog ids for that site; stage 10.0 reads both.
-See [docs/10-swim.md](docs/10-swim.md#data-read).
 
 ### GitHub Repository
 

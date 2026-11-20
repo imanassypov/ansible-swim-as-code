@@ -1,7 +1,7 @@
 flowchart TD
     START([Start]) --> A
 
-    A["Step 1 -- Load settings.json<br/>settings_json_path resolved to absolute<br/>lookup file -> from_json"]
+    A["Step 1 -- Load settings.json<br/>catalyst_center_model_dir resolved to absolute<br/>merge *.yaml -> rebuild project[]"]
     A --> B{project key<br/>exists and non-empty?}
     B -->|No| FAIL_A([Fail: invalid<br/>input JSON shape])
     B -->|Yes| S

@@ -1,7 +1,7 @@
 # ============================================================================
 # roles/composite_deployment/tasks/deploy_entry.yml
 # ============================================================================
-# Processes one composite template deploy entry from settings.json.
+# Processes one composite template deploy entry from the Catalyst Center data model.
 #
 # Input variable (set by loop in this role's tasks/main.yml):
 #   deploy_entry.site            — site hierarchy path (informational)

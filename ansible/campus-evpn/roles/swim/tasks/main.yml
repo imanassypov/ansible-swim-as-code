@@ -3,7 +3,7 @@
 # swim / tasks/main.yml  —  role entry point
 # =============================================================================
 # Upgrades devices through Catalyst Center. This file does no SWIM work itself:
-# it turns settings.json into a list of jobs, checks that list is sane, then
+# it turns swim.yaml (via the assembled data model) into a list of jobs, checks that list is sane, then
 # hands off to one file per phase.
 #
 #   1  01_import_and_tag  put the .bin in the repository, mark it the site
@@ -55,7 +55,7 @@
     _images: "{{ _catalog.images | default([]) | selectattr('id', 'defined') | list }}"
   tags: [always]
 
-- name: Build SWIM work list from settings.json
+- name: Build SWIM work list from swim.yaml
   ansible.builtin.set_fact:
     _swim_entries: >-
       {%- set ns = namespace(out=[]) -%}
@@ -113,7 +113,7 @@
   ansible.builtin.assert:
     that: _swim_unknown_ids | length == 0
     fail_msg: >-
-      settings.json references SWIM catalog images that do not exist:
+      swim.yaml references SWIM catalog images that do not exist:
       {{ _swim_unknown_ids | join(', ') }}.
       Available ids: {{ _swim_catalog_by_id.keys() | list | join(', ') | default('none — swim_catalog is missing or empty', true) }}
     success_msg: "All referenced catalog images resolved"
@@ -123,15 +123,15 @@
   ansible.builtin.assert:
     that: _swim_empty_refs | length == 0
     fail_msg: >-
-      {{ _swim_empty_refs | join(', ') }} has swim.enabled = true but no
-      swim.images, so this stage would silently upgrade nothing. Add the
-      catalog id(s), or set enabled to false.
+      {{ _swim_empty_refs | join(', ') }} has enabled: true in swim.yaml but no
+      images, so this stage would silently upgrade nothing. Add the catalog
+      id(s), or set enabled to false.
   tags: [always]
 
 # ── Run-time narrowing ───────────────────────────────────────────────────────
 # -e swim_images=<id>[,<id>] limits the run to those catalog entries, for when
 # one device type should be upgraded without touching the others — most often
-# the switches without reloading the wireless controller. settings.json is left
+# the switches without reloading the wireless controller. swim.yaml is left
 # alone, so nothing has to be edited back afterwards.
 - name: Narrow the work list to the requested images
   ansible.builtin.set_fact:
@@ -162,8 +162,8 @@
   ansible.builtin.assert:
     that: _swim_entries | length > 0
     fail_msg: >-
-      No project in settings.json has swim.enabled = true. Add a swim block to
-      the project you want upgraded, or skip this stage.
+      No site in swim.yaml has enabled: true. Add the site (full floor path) to
+      catalyst_center.swim.sites with enabled: true, or skip this stage.
     success_msg: "SWIM enabled for: {{ _swim_projects | join(', ') }}"
   tags: [always]
 

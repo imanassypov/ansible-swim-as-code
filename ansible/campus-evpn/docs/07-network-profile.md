@@ -1,5 +1,11 @@
 # 7.0 — Cisco Catalyst Center: Network Switching Profile Automation
 
+> **Data model:** `settings.json` in this document means the master model that
+> `catc_common` assembles at run time from the functional YAML files in
+> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
+> print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
+
 > **Playbook:** `network_profile.yml`  
 > **Module:** `cisco.dnac.network_profile_switching_workflow_manager`  
 > **Minimum Catalyst Center version:** 2.3.7.9  
@@ -112,7 +118,7 @@ ansible/
 
 The playbook references a shared `settings.json` file located in the project tree:
 
-`Data-Models/catalyst-center/settings.json` is the default
+`Data-Models/catalyst-center/` is the default
 input data file.
 
 The path is configurable at runtime (see [Running the Playbook](#running-the-playbook)).
@@ -151,7 +157,7 @@ all:
       dnac_log_level: INFO
 
       # Path to the settings.json input file
-      settings_json_path: "../../../Data-Models/catalyst-center/settings.json"
+      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center"
 ```
 
 Key variables:
@@ -164,9 +170,9 @@ Key variables:
 | `dnac_verify` | TLS certificate verification (`true` in production) | `false` |
 | `dnac_log` | Enable SDK-level logging to `dnac.log` | `true` |
 | `dnac_log_level` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) | `INFO` |
-| `settings_json_path` | Relative or absolute path to the input JSON file | see above |
+| `catalyst_center_model_dir` | Relative or absolute path to the input JSON file | see above |
 
-> **Tip:** `settings_json_path` can be a relative path. The playbook resolves it to absolute using `playbook_dir` so it works regardless of where `ansible-playbook` is invoked from.
+> **Tip:** `catalyst_center_model_dir` can be a relative path. The playbook resolves it to absolute using `playbook_dir` so it works regardless of where `ansible-playbook` is invoked from.
 
 ### Vault (Credentials)
 
@@ -298,26 +304,26 @@ To create a second profile that spans multiple sites and uses both template type
 #### Task 1.1 — Resolve the input file path
 
 ```yaml
-- name: Resolve settings_json_path to absolute
+- name: Resolve catalyst_center_model_dir to absolute
   set_fact:
     catc_common_resolved_json_path: >-
-      {{ settings_json_path if settings_json_path.startswith('/')
-         else (playbook_dir + '/' + settings_json_path) }}
+      {{ catalyst_center_model_dir if catalyst_center_model_dir.startswith('/')
+         else (playbook_dir + '/' + catalyst_center_model_dir) }}
 ```
 
-`playbook_dir` is an Ansible magic variable that holds the directory containing the playbook file. For a relative path like `../../../Data-Models/catalyst-center/settings.json`, the resolved value would be:
+`playbook_dir` is an Ansible magic variable that holds the directory containing the playbook file. For a relative path like `../../../Data-Models/catalyst-center/`, the resolved value would be:
 
 ```
 /path/to/repo/ansible/
-../../../Data-Models/catalyst-center/settings.json
-→ /path/to/repo/Data-Models/catalyst-center/settings.json
+../../../Data-Models/catalyst-center/
+→ /path/to/repo/Data-Models/catalyst-center/
 ```
 
-You can override `settings_json_path` entirely at runtime:
+You can override `catalyst_center_model_dir` entirely at runtime:
 
 ```bash
 ansible-playbook campus-evpn/playbooks/07_network_profile.yml \
-  -e settings_json_path=/absolute/path/to/my_settings.json
+  -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
 #### Task 1.2 — Load and parse
@@ -618,7 +624,7 @@ The module resolves both template names and site path strings to UUIDs internall
 
 ## Running the Playbook
 
-### Basic execution (uses `settings_json_path` from `campus-evpn/inventories/lab/hosts.yml`)
+### Basic execution (uses `catalyst_center_model_dir` from `campus-evpn/inventories/lab/hosts.yml`)
 
 ```bash
 ansible-playbook campus-evpn/playbooks/07_network_profile.yml \
@@ -630,7 +636,7 @@ ansible-playbook campus-evpn/playbooks/07_network_profile.yml \
 ```bash
 ansible-playbook campus-evpn/playbooks/07_network_profile.yml \
   --ask-vault-pass \
-  -e settings_json_path=/absolute/path/to/custom_settings.json
+  -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
 ### Run against a different Catalyst Center host
@@ -666,7 +672,7 @@ A successful run with one profile produces output similar to the following:
 ```
 PLAY [Create and Assign Network Switching Profiles from settings.json] *********
 
-TASK [Resolve settings_json_path to absolute] **********************************
+TASK [Resolve catalyst_center_model_dir to absolute] **********************************
 ok: [catalyst_center]
 
 TASK [Load settings input JSON] ************************************************
@@ -715,7 +721,7 @@ catalyst_center  : ok=7   changed=1   unreachable=0   failed=0   skipped=1
 
 ### `assert` fails: "Input JSON must contain a non-empty 'project' list"
 
-- Verify the path in `settings_json_path` (in `campus-evpn/inventories/lab/hosts.yml` or passed via `-e`) points to the correct file.
+- Verify the path in `catalyst_center_model_dir` (in `campus-evpn/inventories/lab/hosts.yml` or passed via `-e`) points to the correct file.
 - Confirm the file is valid JSON: `python3 -m json.tool settings.json`
 - Ensure the root key is `project` (not `projects` or any other name).
 

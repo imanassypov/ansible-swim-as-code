@@ -8,7 +8,7 @@
 # ============================================================================
 
 ---
-- name: Build Catalyst Center Site Hierarchy from settings.json
+- name: Build Catalyst Center Site Hierarchy from the Catalyst Center data model
   hosts: catalyst_center
   gather_facts: false
   vars_files:
@@ -38,14 +38,14 @@
     cisco.catalystcenter.buildings: *catc_auth
     cisco.catalystcenter.floors: *catc_auth
   tasks:
-    # ── Step 1: Load and synthesise settings.json → site_data ────────────────
-    # settings.json is the single source of truth for site hierarchy.
+    # ── Step 1: Load and synthesise the data model → site_data ────────────────
+    # the data model is the single source of truth for site hierarchy.
     # Each entry's HierarchyParent / HierarchyArea / HierarchyBldg /
     # HierarchyFloor / HierarchyBldgAddress fields are synthesised into a
-    # normalised site_data structure derived from settings.json so that
+    # normalised site_data structure derived from the Catalyst Center data model so that
     # Steps 2 – 4 are completely agnostic to the upstream format.
     #
-    # One settings.json entry synthesises up to three site_data entries:
+    # One the data model entry synthesises up to three site_data entries:
     #   HierarchyParent/HierarchyArea              → SiteType: area
     #   HierarchyParent/HierarchyArea/HierarchyBldg → SiteType: building
     #                                                  (address = HierarchyBldgAddress)
@@ -61,8 +61,8 @@
       ansible.builtin.import_role:
         name: catc_common
 
-    - name: Synthesise site_data from settings.json hierarchy fields
-      # Iterates every settings.json entry and emits up to three normalised
+    - name: Synthesise site_data from the Catalyst Center data model hierarchy fields
+      # Iterates every the data model entry and emits up to three normalised
       # project entries (area / building / floor) keyed by full HierarchyName.
       # Duplicate paths are skipped on a first-seen basis.
       # The resulting site_data dict uses the same schema expected by Steps 2–4.
@@ -110,7 +110,7 @@
     # building_info_map: { "Global/X/Y": { address, country, latitude, longitude } }
     # floor_info_map   : { "Global/X/Y": { rf_model, width, length, height, floor_number } }
     #
-    # Sample (Data-Models/catalyst-center/settings.json synthesised):
+    # Sample (assembled data model, synthesised):
     #
     # site_type_map:
     #   {
@@ -160,7 +160,7 @@
         # All four fields are always present; missing JSON fields fall back to inventory defaults.
         # Used in Step 4 to populate the building sub-dict passed to the module.
         #
-        # Sample (Data-Models/catalyst-center/settings.json):
+        # Sample (assembled Catalyst Center data model):
         #   {
         #     "Global/PODS/POD 0/Building P0": {
         #       "address":   "1 Cisco Way, San Jose, CA 95134",  ← entry.address (HierarchyBldgAddress) or default_building_address
@@ -188,7 +188,7 @@
         # All five fields are always present; missing JSON fields fall back to inventory defaults.
         # Used in Step 4 to populate the floor sub-dict passed to the module.
         #
-        # Sample (Data-Models/catalyst-center/settings.json):
+        # Sample (assembled Catalyst Center data model):
         #   {
         #     "Global/PODS/POD 0/Building P0/Floor 1": {
         #       "rf_model":     "Cubes And Walled Offices",  ← entry.rfModel / rf_model or default_floor_rf_model
@@ -221,7 +221,7 @@
     # then sort by path depth so parent sites are always created before children.
     # "Global" (depth 1) is skipped — it always pre-exists in CatC.
     #
-    # Sample (Data-Models/catalyst-center/settings.json synthesised):
+    # Sample (assembled data model, synthesised):
     #
     # all_site_paths:
     #   [
@@ -281,7 +281,7 @@
     #   { site_type: "area"|"building"|"floor",
     #     site: { <type>: { name, parent_name, ...type-specific fields } } }
     #
-    # Sample (Data-Models/catalyst-center/settings.json synthesised, two entries shown):
+    # Sample (assembled data model, synthesised, two entries shown):
     #
     # site_configs_list:
     #   [

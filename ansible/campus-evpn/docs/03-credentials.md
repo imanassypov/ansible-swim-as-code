@@ -1,5 +1,11 @@
 # 3.0 — Cisco Catalyst Center: Device Credentials Automation
 
+> **Data model:** `settings.json` in this document means the master model that
+> `catc_common` assembles at run time from the functional YAML files in
+> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
+> print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
+
 > **Playbook:** `playbooks/03_credentials.yml`  
 > **Modules:** `cisco.dnac.device_credential_workflow_manager`, `cisco.dnac.global_credential_info`, `cisco.dnac.global_credential_delete`, `ansible.builtin.uri` (NETCONF create/update REST calls)  
 > **Minimum Catalyst Center version:** 2.3.7.6  
@@ -144,7 +150,7 @@ ansible/
 
 The playbook uses `settings.json` from the project tree as its **single source of truth**:
 
-`Data-Models/catalyst-center/settings.json` is the project
+`Data-Models/catalyst-center/` is the project
 source of truth for `device_credentials` and `assign_credentials`.
 
 ---
@@ -183,7 +189,7 @@ all:
       catc_debug:   false
 
       # Input file path (relative or absolute) — single source of truth
-      settings_json_path: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center/settings.json"
+      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center"
 ```
 
 | Variable | Purpose |
@@ -193,7 +199,7 @@ all:
 | `catc_version` | SDK version string — must be ≤ appliance version |
 | `catc_verify` | SSL certificate verification (`false` for self-signed certs) |
 | `catc_debug` | Enable verbose SDK tracing and `config_verify` |
-| `settings_json_path` | Relative or absolute path to `settings.json` (single source of truth) |
+| `catalyst_center_model_dir` | Relative or absolute path to `settings.json` (single source of truth) |
 
 ### Vault (Credentials)
 
@@ -323,7 +329,7 @@ Multiple entries may declare the same credential set (same `description`). The p
 
 ### Step 1: Load and Validate Input Data
 
-The `settings_json_path` inventory variable is resolved to an absolute path (relative paths are expanded from `playbook_dir`). `lookup('file', catc_common_resolved_json_path) | from_json` reads and parses the JSON in one step. An `assert` task validates that the `project` key is present and non-empty before any processing begins.
+The `catalyst_center_model_dir` inventory variable is resolved to an absolute path (relative paths are expanded from `playbook_dir`). `lookup('file', catc_common_resolved_json_path) | from_json` reads and parses the JSON in one step. An `assert` task validates that the `project` key is present and non-empty before any processing begins.
 
 ### Step 2: Build Workflow Manager Config
 
@@ -579,7 +585,7 @@ ansible-playbook campus-evpn/playbooks/03_credentials.yml --ask-vault-pass
 ```bash
 ansible-playbook campus-evpn/playbooks/03_credentials.yml \
   --ask-vault-pass \
-  -e settings_json_path=/absolute/path/to/settings.json
+  -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
 ### Delete all credentials listed in settings.json

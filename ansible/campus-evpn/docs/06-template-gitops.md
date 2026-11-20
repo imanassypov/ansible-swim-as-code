@@ -1,5 +1,11 @@
 # 6.0 — Cisco Catalyst Center: Template GitHub Sync
 
+> **Data model:** `settings.json` in this document means the master model that
+> `catc_common` assembles at run time from the functional YAML files in
+> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
+> print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
+
 > **Playbook:** `playbooks/06_sync_templates.yml`  
 > **Role:** `roles/template_gitops/`  
 > **Task files:** `roles/template_gitops/tasks/process_template.yml`, `roles/template_gitops/tasks/process_composite.yml`  

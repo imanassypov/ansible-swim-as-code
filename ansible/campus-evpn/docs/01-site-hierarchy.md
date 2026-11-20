@@ -1,5 +1,11 @@
 # 1.0 - Cisco Catalyst Center Site Hierarchy Automation
 
+> **Data model:** `settings.json` in this document means the master model that
+> `catc_common` assembles at run time from the functional YAML files in
+> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
+> print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
+
 > Playbook: `playbooks/01_site_hierarchy.yml`  
 > Role: `roles/site_hierarchy/`  
 > Task files: `roles/site_hierarchy/tasks/create_or_update_site.yml`, `roles/site_hierarchy/tasks/delete_site.yml`  
@@ -11,7 +17,7 @@ This playbook builds or deletes Catalyst Center site hierarchy objects (areas, b
 
 Important behavior:
 
-1. It reads settings.json from settings_json_path (inventory default points to Data-Models/catalyst-center/settings.json).
+1. It reads settings.json from catalyst_center_model_dir (inventory default points to Data-Models/catalyst-center/).
 2. It synthesizes hierarchy paths from these fields in each project entry:
    - HierarchyParent
    - HierarchyArea
@@ -101,7 +107,7 @@ File: `campus-evpn/inventories/lab/hosts.yml`
 Key variables:
 
 - catc_host, catc_port, catc_version, catc_verify, catc_debug
-- settings_json_path
+- catalyst_center_model_dir
 - default_building_address, default_building_country, default_building_latitude, default_building_longitude
 - default_floor_rf_model, default_floor_units_of_measure, default_floor_width, default_floor_length, default_floor_height, default_floor_number
 
@@ -201,7 +207,7 @@ ansible-playbook campus-evpn/playbooks/01_site_hierarchy.yml --ask-vault-pass -e
 ```bash
 ansible-playbook campus-evpn/playbooks/01_site_hierarchy.yml \
   --ask-vault-pass \
-  -e settings_json_path=/absolute/path/to/settings.json
+  -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
 ### Verbose output

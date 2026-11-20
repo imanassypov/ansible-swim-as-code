@@ -1,0 +1,31 @@
+---
+# =============================================================================
+# render_data_model.yml  —  print the assembled Catalyst Center data model
+# =============================================================================
+# Assembles Data-Models/catalyst-center/*.yaml exactly as every stage does and
+# prints the result. Read-only: no Catalyst Center calls, no vault needed.
+#
+#   ansible-playbook campus-evpn/playbooks/render_data_model.yml
+#   ansible-playbook campus-evpn/playbooks/render_data_model.yml -e '{"settings_sites": []}'
+#   ansible-playbook campus-evpn/playbooks/render_data_model.yml -e render_to=/tmp/model.json
+# =============================================================================
+- name: Render the assembled Catalyst Center data model
+  hosts: catalyst_center
+  gather_facts: false
+  tasks:
+    - name: Assemble the data model
+      ansible.builtin.import_role:
+        name: catc_common
+        tasks_from: load_settings
+
+    - name: Show the assembled model
+      ansible.builtin.debug:
+        var: catc_common_settings_data
+      when: render_to is not defined
+
+    - name: Write the assembled model to a file
+      ansible.builtin.copy:
+        content: "{{ catc_common_settings_data | to_nice_json }}\n"
+        dest: "{{ render_to }}"
+        mode: "0644"
+      when: render_to is defined

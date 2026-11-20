@@ -6,7 +6,7 @@ Script: In Demo 2, we establish the operational baseline by applying site policy
 
 Shot 2
 Duration: 0:08 to 0:22
-Things to record: settings.json, cropped to network_settings and device_credentials blocks
+Things to record: Data-Models/catalyst-center/network-settings.yaml and device-credentials.yaml
 On-screen text: Single source of truth
 Script: Both playbooks read this same data source, so policy and credentials are aligned per site.
 Capture note: Blur secrets and passwords.
@@ -95,7 +95,7 @@ Ready for Demo 3 Discovery
 Script: Demo 2 completes the baseline needed to discover and assign devices cleanly in the next stage.
 Best capture list for Demo 2
 
-settings.json crop with only network_settings and device_credentials in settings.json
+network-settings.yaml and device-credentials.yaml in the editor
 Network Settings before and after in Catalyst Center
 2.0 run with execution-status success
 Credentials view and assignment evidence after 3.0

@@ -8,7 +8,7 @@
 # ============================================================================
 
 ---
-- name: Apply Network Settings from settings.json
+- name: Apply Network Settings from the Catalyst Center data model
   hosts: catalyst_center
   gather_facts: false
   vars_files:
@@ -54,7 +54,7 @@
 
     # ── Step 2: Derive site names from hierarchy fields ───────────────────────
     #
-    # Each settings.json entry uses four positional fields to identify the
+    # Each the data model entry uses four positional fields to identify the
     # target site.  The deepest non-null level determines the site path:
     #
     #   HierarchyFloor set  → Parent/Area/Bldg/Floor
@@ -62,7 +62,7 @@
     #   HierarchyArea set   → Parent/Area
     #   (none set)          → HierarchyParent  (e.g. "Global")
     #
-    # Sample (Data-Models/catalyst-center/settings.json):
+    # Sample (assembled Catalyst Center data model):
     #
     #   Entry 0: HierarchyParent=Global,       Area=null  → "Global"
     #   Entry 1: HierarchyParent=Global,       Area=PODS  → "Global/PODS"
@@ -186,13 +186,13 @@
 
     # ── Step 4: Build v1 network settings payload list ────────────────────────
     #
-    # Maps settings.json snake_case fields to the camelCase field names required
+    # Maps the data model snake_case fields to the camelCase field names required
     # by PUT /dna/intent/api/v1/network/{siteId}.  Null/absent fields are omitted
     # so Catalyst Center leaves those settings untouched at the target site.
     # Because fields are built selectively, only clientAndEndpoint_aaa can be
     # sent without network_aaa, avoiding the NCND01243 shared-secret conflict.
     #
-    # Field mapping (settings.json → v1 API):
+    # Field mapping (the data model → v1 API):
     #   dhcp_server                         → dhcpServer (array)
     #   dns_server.domain_name              → dnsServer.domainName
     #   dns_server.primary_ip_address       → dnsServer.primaryIpAddress

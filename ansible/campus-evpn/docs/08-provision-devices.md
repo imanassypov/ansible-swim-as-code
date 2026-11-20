@@ -1,5 +1,11 @@
 # 8.0 — Cisco Catalyst Center: Device Provisioning
 
+> **Data model:** `settings.json` in this document means the master model that
+> `catc_common` assembles at run time from the functional YAML files in
+> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
+> print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
+
 > **Playbook:** `playbooks/08_provision_devices.yml`  
 > **Role:** `roles/device_provisioning/`  
 > **Per-site task:** `roles/device_provisioning/tasks/provision_site.yml`  
@@ -190,7 +196,7 @@ standard operation.
 | `dnac_debug` | `false` | Enable SDK debug logging |
 | `dnac_log` | `true` | Enable collection-level logging |
 | `dnac_log_level` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
-| `settings_json_path` | `../../../Data-Models/catalyst-center/settings.json` | Path to the input JSON file. Relative paths are resolved from the playbook directory |
+| `catalyst_center_model_dir` | `../../../Data-Models/catalyst-center/` | Path to the input JSON file. Relative paths are resolved from the playbook directory |
 | `force_reprovision` | `false` | Re-provision devices already provisioned at the target site |
 | `task_poll_retries` | `36` | Maximum poll attempts before giving up on an async task |
 | `task_poll_delay` | `5` | Seconds between poll attempts (36 × 5 s = 3 minutes maximum) |
@@ -250,7 +256,7 @@ Global/PODS + POD 0 + Building P0 + Floor 1
 #### Step 1: Load and Validate Input Data
 
 ```yaml
-- name: Resolve settings_json_path to absolute
+- name: Resolve catalyst_center_model_dir to absolute
 - name: Load settings input JSON
 - name: Validate that project key exists in input data
 ```
@@ -525,7 +531,7 @@ ansible-playbook campus-evpn/playbooks/08_provision_devices.yml --ask-vault-pass
 ```bash
 ansible-playbook campus-evpn/playbooks/08_provision_devices.yml \
   --ask-vault-pass \
-  -e settings_json_path=/path/to/your/settings.json
+  -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
 ### Force re-provision already-provisioned devices

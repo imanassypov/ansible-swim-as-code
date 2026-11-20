@@ -1,0 +1,50 @@
+---
+# Switching network profiles per site (stage 7.0) and the Day-N templates
+# stage 9.0 deploys. `project` is the Catalyst Center template project, which
+# for campus EVPN sites matches Data-Models/campus-evpn/BGP_EVPN/<project>/.
+# `targets` are device management IPs; `deploy: true` pushes the template.
+catalyst_center:
+  network_profiles:
+    - site: Global/PODS/POD 0/Building P0/Floor 1
+      profile_name: BGP-EVPN-Switching
+      day_n_templates:
+        - template: BGP-EVPN-BUILD.j2
+          tag: DEMO
+          project: Building P0
+          targets:
+            - 198.19.1.1
+            - 198.19.1.2
+            - 198.19.1.3
+            - 198.19.1.4
+            - 198.19.1.5
+            - 198.19.1.6
+          deploy: true
+      day0_templates: []
+    - site: Global/PODS/POD 1/Building P1/Floor 1
+      profile_name: Traditional-Switching
+      day_n_templates:
+        - template: c9300-2-Setup-Configuration.j2
+          tag: DEMO
+          project: Building P1
+          targets:
+            - 198.18.20.2
+          deploy: true
+        - template: BUILD-MasterBuild.j2
+          tag: DEMO
+          project: Building P1
+          targets:
+            - 198.18.10.2
+          deploy: true
+      day0_templates:
+        - template: Titanium-L3-PnP-Template.j2
+          tag: DEMO
+          project: Building P1
+          targets:
+            - 198.18.20.2
+          deploy: true
+        - template: Titanium-L2-PnP-Jinja-Template.j2
+          tag: DEMO
+          project: Building P1
+          targets:
+            - 198.18.10.2
+          deploy: true

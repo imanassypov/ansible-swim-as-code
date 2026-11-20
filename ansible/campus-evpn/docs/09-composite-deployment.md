@@ -1,5 +1,11 @@
 # 9.0 — Cisco Catalyst Center: Composite Template Deployment
 
+> **Data model:** `settings.json` in this document means the master model that
+> `catc_common` assembles at run time from the functional YAML files in
+> [`Data-Models/catalyst-center/`](../../../Data-Models/catalyst-center/README.md)
+> (inventory variable `catalyst_center_model_dir`). Edit those files, not a JSON file;
+> print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
+
 > **Playbook:** `playbooks/09_deploy_composite_template.yml`  
 > **Role:** `roles/composite_deployment/`  
 > **Per-entry task:** `roles/composite_deployment/tasks/deploy_entry.yml`  
@@ -163,7 +169,7 @@ ansible/
 
 Input data comes from the shared `settings.json` in the project tree:
 
-`Data-Models/catalyst-center/settings.json` is the source for
+`Data-Models/catalyst-center/` is the source for
 site hierarchy, device list, and template deployment data.
 
 ---
@@ -199,7 +205,7 @@ all:
       dnac_log_level: INFO
 
       # Input file
-      settings_json_path: "../../../Data-Models/catalyst-center/settings.json"
+      catalyst_center_model_dir: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center"
 
       # Deploy behaviour
       force_push_template: false
@@ -214,7 +220,7 @@ all:
 
 | Variable | Purpose | Default |
 |----------|---------|---------|
-| `settings_json_path` | Relative or absolute path to the `settings.json` input file | `../../../Data-Models/catalyst-center/settings.json` |
+| `catalyst_center_model_dir` | Relative or absolute path to the `settings.json` input file | `../../../Data-Models/catalyst-center/` |
 | `force_push_template` | When `true`, push to devices even if they appear in-sync with the template | `false` |
 | `member_template_params` | Dict of per-member template parameter overrides keyed by template name | `{}` |
 | `task_poll_retries` | Maximum number of task status polls after submitting a deploy request | `36` |
@@ -323,7 +329,7 @@ In this example, one deployment is submitted: composite template `BGP-EVPN-BUILD
 │                                                                             │
 │  ┌──────────────────────────────────────────────────────────────────────┐   │
 │  │ Step 1 — Load Input                                                  │   │
-│  │   lookup('file') → from_json → assert                               │   │
+│  │   merge *.yaml → rebuild project[] → assert                               │   │
 │  │   settings.json → catc_common_settings_data                                      │   │
 │  └──────────────────────────────────────────────────────────────────────┘   │
 │                                  │                                          │
@@ -1078,7 +1084,7 @@ ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml --ask-va
 ```bash
 ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml \
   --ask-vault-pass \
-  -e settings_json_path=/absolute/path/to/custom_settings.json
+  -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
 **Force-push templates regardless of sync state:**
@@ -1127,7 +1133,7 @@ A successful run for one composite template across six devices looks like:
 ```
 PLAY [Deploy Composite Templates to Managed Devices from settings.json] *********
 
-TASK [Resolve settings_json_path to absolute] **********************************
+TASK [Resolve catalyst_center_model_dir to absolute] **********************************
 ok: [catalyst_center]
 
 TASK [Load settings input JSON] ************************************************
