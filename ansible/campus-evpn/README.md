@@ -20,8 +20,8 @@ git clone <ansible-swim-as-code repository URL> ansible-swim-as-code
 cd ansible-swim-as-code/ansible
 
 ./0.0-stage-script-server/stage-script-server.sh
-~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-stage-script-server/playbooks/00_preflight.yml
-~/tecops-venv/bin/ansible-playbook -i localhost, 0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml
+~/tecops-venv/bin/ansible-playbook -i localhost, -K 0.0-stage-script-server/playbooks/00_preflight.yml
+~/tecops-venv/bin/ansible-playbook -i localhost, -K 0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml
 ```
 
 The staging script supports Ubuntu 22.04/24.04 and installs a pinned toolchain

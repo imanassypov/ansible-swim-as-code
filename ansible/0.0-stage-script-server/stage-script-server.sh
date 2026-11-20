@@ -56,7 +56,7 @@ printf '\nAnsible environment staged at %s\n' "${VENV}"
 "${VENV}/bin/ansible-playbook" --version
 printf '\nFrom %s, run:\n' "${ANSIBLE_ROOT}"
 printf '  cd "%s"\n' "${ANSIBLE_ROOT}"
-printf '  %s/ansible-playbook -i localhost, "%s/playbooks/00_preflight.yml"\n' "${VENV}" "${BOOTSTRAP_DIR}"
-printf '  %s/ansible-playbook -i localhost, "%s/playbooks/01_bootstrap_script_server.yml"\n' "${VENV}" "${BOOTSTRAP_DIR}"
+printf '  %s/bin/ansible-playbook -i localhost, -K "%s/playbooks/00_preflight.yml"\n' "${VENV}" "${BOOTSTRAP_DIR}"
+printf '  %s/bin/ansible-playbook -i localhost, -K "%s/playbooks/01_bootstrap_script_server.yml"\n' "${VENV}" "${BOOTSTRAP_DIR}"
 printf 'Then create the vaults: see "Set up the vaults" in the repository README.\n'
 printf 'Open a new shell after bootstrap so the updated PATH is loaded.\n'

@@ -11,7 +11,7 @@ The script-server bootstrap publishes every `.bin` here to the nginx web root
 
 ```bash
 cd ~/ansible-swim-as-code/ansible
-~/tecops-venv/bin/ansible-playbook -i localhost, \
+~/tecops-venv/bin/ansible-playbook -i localhost, -K \
   0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml --tags image_server
 ```
 

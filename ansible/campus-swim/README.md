@@ -144,7 +144,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
       dcloud@198.18.128.50:/var/www/iosxe-images/
 
   # or drop them in ~/ansible-swim-as-code/iosxe-images/ and publish
-  ~/tecops-venv/bin/ansible-playbook -i localhost, \
+  ~/tecops-venv/bin/ansible-playbook -i localhost, -K \
     0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml --tags image_server
   ```
 
