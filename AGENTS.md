@@ -65,7 +65,9 @@ campus EVPN pipeline.
   with campus-evpn. Never part of campus-evpn's `00_site_deploy.yml`.
 - **A plain run RELOADS devices.** `-e swim_activate=false` stages to flash only;
   rollback needs `swim_rollback=true swim_rollback_confirm=YES swim_reload_ack=RELOAD_OK`.
-- Safe plan-only check: `--skip-tags swim_import,swim_distribute,swim_activate,swim_rollback`.
+- Run from `ansible/campus-swim/`: `ansible-playbook playbooks/swim.yml`.
+  Safe plan-only check (no CatC calls): add
+  `--skip-tags swim_import,swim_distribute,swim_activate,swim_rollback`.
 - Catalyst Center facts for Building P0 switches (queried): platform
   `C9KV-UADP-8P`, family `Switches and Hubs`, series
   `Cisco Catalyst 9000 Series Virtual Switches`, SWIM family identifier
@@ -102,12 +104,24 @@ campus EVPN pipeline.
   `campus-evpn/vaults/network_settings.yml`, `campus-evpn/vaults/device_credentials.yml`,
   optional `campus-evpn/vaults/github.yml`, `dc-evpn/inventory/group_vars/all/vault.yml`.
   Setup steps: root `README.md` → "Set up the vaults". Staging never prompts.
-- Agents must not commit secrets. The CML export in `data-models/cml/` embeds
-  lab credentials; the user manages committing it, not the agent.
+- Agents must not commit secrets, even when the user authorizes it; tell the
+  user and give them the command to commit it themselves.
+- The CML export `data-models/cml/ansible-swim-as-code-v12.yaml` embeds lab
+  device credentials; **the user committed it** (`71aea5e`). Agents must not
+  edit it to add credentials or commit new exports.
+- The user keeps **local, uncommitted edits** to
+  `campus-evpn/vaults/device_credentials.yml.example` and
+  `network_settings.yml.example` with lab credentials. Never stage them. Stage
+  files by explicit path (never `git add -A` / `git add .` / `git add <dir>`
+  that covers them) and check `git status` / `git diff --cached` before every
+  commit. A broad `git add` once committed them; the commit was rewritten and
+  objects purged (`git reflog expire --expire=now --all && git gc --prune=now`,
+  then `./sync-stage-server.sh` to purge the server's `.git`).
 
 ## Validation habits
 
-- `ansible-playbook --syntax-check` for changed playbooks (from `ansible/`);
+- `ansible-playbook --syntax-check` for changed playbooks (campus-evpn from
+  `ansible/`, campus-swim from `ansible/campus-swim/`);
   four dc-evpn playbooks need the vendored pre-release `cisco.nd`.
 - `ansible-lint` (production profile) on changed roles/playbooks.
 - Check Markdown links resolve; verify on the server with read-only runs.
