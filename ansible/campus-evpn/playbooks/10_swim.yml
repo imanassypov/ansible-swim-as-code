@@ -11,7 +11,8 @@
 # =============================================================================
 # 10_swim.yml  —  Stage 10.0: software image management (SWIM)
 # =============================================================================
-# Upgrades the campus devices onto the IOS-XE image declared in settings.json.
+# Upgrades campus devices onto the IOS-XE image declared in the Catalyst Center
+# data model, Data-Models/catalyst-center/settings.json (swim_settings_json_path).
 #
 # Ansible never touches a switch here. It tells Catalyst Center which image
 # should be the standard for a site, and Catalyst Center does the work.
@@ -74,10 +75,14 @@
     # tags: always — a tag-filtered run such as --tags swim_import would
     # otherwise skip this, leaving the settings unloaded and the role failing
     # with "No project in settings.json has swim.enabled = true".
-    - name: Load settings.json
+    # SWIM intent lives in the Catalyst Center data model
+    # (Data-Models/catalyst-center/settings.json), not the campus EVPN one.
+    - name: Load the Catalyst Center settings.json
       ansible.builtin.import_role:
         name: catc_common
         tasks_from: load_settings
+      vars:
+        settings_json_path: "{{ swim_settings_json_path }}"
       tags: [always]
   roles:
     - role: swim

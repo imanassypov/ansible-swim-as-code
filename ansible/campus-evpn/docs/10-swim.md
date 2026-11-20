@@ -12,14 +12,15 @@ This is the campus half of the repository's software-image-as-code workflow:
 the target image is data in `settings.json`, reviewed and versioned like any
 other intent, and the stage converges the devices onto it.
 
-The image is declared in `settings.json` alongside everything else the pipeline
-builds. Images live once in the top-level `swim_catalog`; each project names the
+The image is declared in the Catalyst Center data model,
+`Data-Models/catalyst-center/settings.json`, alongside the sites it applies to. Images live once in the top-level `swim_catalog`; each project names the
 catalog ids it wants. Nothing is passed on the command line except the safety
 gates.
 
 ## Data read
 
-[`Data-Models/campus-evpn/settings.json`](../../../Data-Models/campus-evpn/settings.json) → `swim_catalog` — the images, declared once:
+The Catalyst Center data model, [`Data-Models/catalyst-center/settings.json`](../../../Data-Models/catalyst-center/settings.json)
+(inventory variable `swim_settings_json_path`) → `swim_catalog` — the images, declared once:
 
 | Field | Purpose |
 | --- | --- |
@@ -107,13 +108,13 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
 ## Prerequisites
 
-- Stages 1.0–5.0 have run: the site hierarchy exists and the devices are
-  discovered and assigned to their floor.
+- The sites in the Catalyst Center data model exist and their devices are
+  discovered and assigned to the floor. The shipped model targets
+  `Global/PODS/POD 1/Building P1/Floor 1` (C9300 switches) with
+  `c9300-26.01.02`; that site is built by the Traditional project tooling, not
+  by stages 1.0–5.0, which build the campus EVPN site.
 - `swim_catalog.images[]` has an entry whose family and series names match the
-  devices at the site, and the project's `swim.enabled` is `true`. The lab
-  `Building P0` fabric is Catalyst 9000V (`C9KV-UADP-8P`), which the shipped
-  `c9300-26.01.02` entry does not match, so `swim.enabled` ships `false`. Add a
-  catalog entry for your platform before enabling it.
+  devices at the site, and the project's `swim.enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects
   anything over 100 MB. With `import_source: remote`, put both `.bin` files — the
   upgrade image and the rollback image — on an HTTP server that Catalyst Center
@@ -211,7 +212,7 @@ ansible-playbook campus-evpn/playbooks/10_swim.yml -e catc_debug=true
 
 | Symptom | Likely cause | Resolution |
 | --- | --- | --- |
-| `No project in settings.json has swim.enabled` | No `swim` block, or `enabled: false` (the shipped default) | Set `enabled: true` on the project you want upgraded |
+| `No project in settings.json has swim.enabled` | No `swim` block, or `enabled: false` | Set `enabled: true` on the project you want upgraded |
 | `settings.json references SWIM catalog images that do not exist` | Typo in `project[].swim.images`, or the id is missing from `swim_catalog` | The message lists the available ids — use one of them |
 | `has swim.enabled = true but no swim.images` | A site opted in without naming an image, so the stage would upgrade nothing | Add the catalog id, or set `enabled: false` |
 | `is a floor. Golden tagging must target an area or a building` | The project's hierarchy resolves the tag scope to a floor | Tag scope comes from `HierarchyBldg`; check the project's hierarchy fields match what stage 1.0 built |

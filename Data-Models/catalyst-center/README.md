@@ -19,6 +19,7 @@ This document describes the structure and purpose of [`settings.json`](settings.
    - [Device Credentials](#device-credentials)
    - [Device List](#device-list)
    - [Network Profile](#network-profile)
+   - [Software Image Management (SWIM)](#software-image-management-swim)
 5. [How the Tooling Consumes This File](#how-the-tooling-consumes-this-file)
 6. [Adding a New Site](#adding-a-new-site)
 7. [Field Null Handling](#field-null-handling)
@@ -72,6 +73,10 @@ The automation tooling iterates over every element in the `project` array and ap
 
 ```
 settings.json
+├── swim_catalog{}                     # IOS-XE images, declared once (SWIM)
+│   ├── import_source                  # remote (HTTP) or CCO
+│   ├── image_base_url                 # HTTP server hosting the .bin files
+│   └── images[]                       # One entry per image id
 └── project[]                          # Array — one element per site
     ├── HierarchyParent                # Catalyst Center parent path
     ├── HierarchyArea                  # Area name under parent
@@ -95,10 +100,13 @@ settings.json
     │   ├── snmp_v2c_write{}           # SNMP v2c read-write community
     │   └── netconf_credential{}       # NETCONF credential and port
     ├── device_list                    # Comma-separated discovery IP string
-    └── network_profile{}              # Template-to-site binding definition
-        ├── profile_name               # Switching profile name in Catalyst Center
-        ├── DayNTemplateNames[]        # Day-N (post-onboarding) template bindings
-        └── Day0TemplateNames[]        # Day-0 (PnP onboarding) template bindings
+    ├── network_profile{}              # Template-to-site binding definition
+    │   ├── profile_name               # Switching profile name in Catalyst Center
+    │   ├── DayNTemplateNames[]        # Day-N (post-onboarding) template bindings
+    │   └── Day0TemplateNames[]        # Day-0 (PnP onboarding) template bindings
+    └── swim{}                         # Optional: images this site runs (SWIM)
+        ├── enabled                    # false skips the site
+        └── images[]                   # swim_catalog image ids
 ```
 
 ---
@@ -346,6 +354,75 @@ Available Day-0 templates in this project:
 | `Titanium-L3-PnP-Automation-Seed.j2` | Combined L3 PnP + automation seed |
 
 Set individual fields to `null` and `TemplateTarget` to `[]` when no Day-0 template is required for a site entry.
+
+---
+
+### Software Image Management (SWIM)
+
+This is the software image data model for sites managed by Catalyst Center. It
+is read by the campus-evpn SWIM stage, 10.0
+([docs](../../ansible/campus-evpn/docs/10-swim.md)), through the inventory
+variable `swim_settings_json_path`.
+
+Images are declared once in the top-level `swim_catalog`, and each project opts
+in with a `swim` block that names catalog ids. Catalyst Center tags the image
+golden at the project's **building** and upgrades the devices on its **floor**;
+both paths come from the `Hierarchy*` fields, so there is no site key here. The
+devices must already be discovered and assigned to that floor.
+
+```json
+"swim_catalog": {
+    "import_source": "remote",
+    "image_base_url": "http://198.18.134.12:8080",
+    "images": [
+        {
+            "id": "c9300-26.01.02",
+            "image_file": "cat9k_iosxe.26.01.02.SPA.bin",
+            "image_version": "26.01.02",
+            "rollback_image_file": "cat9k_iosxe.17.12.08.SPA.bin",
+            "rollback_image_version": "17.12.08",
+            "device_role": "ALL",
+            "device_image_family_name": "Cisco Catalyst 9300 Switch",
+            "device_family_name": "Switches and Hubs",
+            "device_series_name": "Cisco Catalyst 9300 Series Switches",
+            "activate_lower_image_version": false,
+            "device_upgrade_mode": "install",
+            "distribute_if_needed": true
+        }
+    ]
+}
+```
+
+| Field | Description |
+|---|---|
+| `import_source` | `remote` pulls `image_base_url/<image_file>` over HTTP; `CCO` downloads from cisco.com |
+| `image_base_url` | HTTP server hosting the `.bin` files, reachable from Catalyst Center |
+| `images[].id` | Name a project refers to in `swim.images` |
+| `images[].image_file` / `image_version` | Upgrade image file name and version |
+| `images[].rollback_image_file` / `rollback_image_version` | Previous image, imported up front for rollback |
+| `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER` |
+| `images[].device_image_family_name` | SWIM product name used for golden tagging |
+| `images[].device_family_name` / `device_series_name` | Inventory family and series used to select devices for distribute and activate |
+| `images[].activate_lower_image_version` | `false` blocks accidental downgrades |
+| `images[].device_upgrade_mode` / `distribute_if_needed` | IOS-XE install mode and fallback distribution |
+
+Per project:
+
+```json
+"swim": {
+    "enabled": true,
+    "images": ["c9300-26.01.02"]
+}
+```
+
+| Field | Description |
+|---|---|
+| `enabled` | `true` includes the site when stage 10.0 runs; `false` skips it |
+| `images` | `swim_catalog` ids; two device types at one site are two ids |
+
+> Only devices matching an image's `device_family_name` and
+> `device_series_name` are upgraded, so the C9300 image leaves any other
+> platform at the site untouched.
 
 ---
 
