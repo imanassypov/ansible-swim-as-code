@@ -25,6 +25,18 @@ Data-Models/         Declarative intent consumed by the pipelines
 2. [Set up the vaults](#set-up-the-vaults) below.
 3. Follow the [Ansible README](Resources/Ansible/README.md) to run a pipeline.
 
+To push local changes to the stage script server, run
+[`./sync-stage-server.sh`](sync-stage-server.sh) from the repository root. It
+mirrors the working tree and git history to
+`dcloud@198.18.128.50:~/ansible-swim-as-code` and keeps the server's vaults and
+generated lab files. Override `STAGE_HOST`, `STAGE_SSH_KEY` or `STAGE_DIR` as
+needed. To run it after every commit, install the hook once:
+
+```bash
+printf '#!/usr/bin/env bash\n"$(git rev-parse --show-toplevel)/sync-stage-server.sh"\n' > .git/hooks/post-commit
+chmod +x .git/hooks/post-commit
+```
+
 ### Set up the vaults
 
 Credentials are never stored in this repository. Each pipeline reads them from
