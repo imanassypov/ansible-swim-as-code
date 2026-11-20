@@ -19,7 +19,7 @@ swim_run_distribute: true
 # Limits the run to specific swim_catalog ids, comma-separated. Empty means
 # every enabled entry. Use it to upgrade one device type without touching the
 # others, rather than editing swim.yaml and putting it back:
-#   -e swim_images=c9300-26.01.02
+#   -e swim_images=cat9kv-26.01.02
 swim_images: ""
 
 # Activation reloads every targeted device, and it is ON by default so a bare

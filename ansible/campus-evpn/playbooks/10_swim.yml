@@ -38,7 +38,7 @@
 # Run it from the ansible/ directory:
 #   ansible-playbook campus-evpn/playbooks/10_swim.yml                         # upgrade, RELOADS
 #   ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_activate=false  # stage only, safe
-#   ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=c9300-26.01.02
+#   ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=cat9kv-26.01.02
 #
 # Prerequisites, rollback, every knob and what each failure means:
 # campus-evpn/docs/10-swim.md.

@@ -25,14 +25,14 @@ gates.
 | --- | --- |
 | `import_source` | `remote` — Catalyst Center pulls the `.bin` over HTTP from `image_base_url`. `CCO` (download from cisco.com) is also supported, but needs Cisco.com credentials and only accepts images Cisco currently suggests — see the box below |
 | `image_base_url` | Where the `.bin` files are served: the script server's nginx, `http://198.18.128.50:8080`. Used only when `import_source` is `remote` |
-| `images[].id` | The name a site refers to, e.g. `c9300-26.01.02` |
+| `images[].id` | The name a site refers to, e.g. `cat9kv-26.01.02` |
 | `images[].image_file` | Image filename, matching the `.bin` served at `image_base_url` |
 | `images[].image_version` | Recorded in evidence; not sent to the API |
 | `images[].rollback_image_file` | Recovery target, imported up front alongside the upgrade |
 | `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER` |
-| `images[].device_image_family_name` | **SWIM identifier** for tagging, e.g. `Cisco Catalyst 9300 Switch` |
+| `images[].device_image_family_name` | **SWIM identifier** for tagging, e.g. `Cisco Catalyst 9000 UADP 8 Port Virtual Switch` |
 | `images[].device_family_name` | **Inventory family** for distribute/activate, e.g. `Switches and Hubs` |
-| `images[].device_series_name` | **Inventory series**, e.g. `Cisco Catalyst 9300 Series Switches` |
+| `images[].device_series_name` | **Inventory series**, e.g. `Cisco Catalyst 9000 Series Virtual Switches` |
 | `images[].activate_lower_image_version` | `false` blocks accidental downgrades |
 | `images[].device_upgrade_mode` | `install` — the IOS-XE three-step sequence |
 | `images[].distribute_if_needed` | Fallback distribution during activation |
@@ -105,11 +105,13 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
 - Stages 1.0–5.0 have run: the site exists and its devices are discovered and
   assigned to the floor.
-- The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is Catalyst 9000V
-  (`C9KV-UADP-8P`). The shipped catalog has only a C9300 entry,
-  `c9300-26.01.02`, which does not match it, so the site's `swim` entry ships
-  `enabled: false` and the stage stops at "No site in swim.yaml has enabled:
-  true". Add a Cat9kv catalog entry, reference it, and enable the site.
+- The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is six Catalyst
+  9000V switches (`C9KV-UADP-8P`) running IOS-XE 17.18.2. `swim.yaml` enables it
+  with catalog entry `cat9kv-26.01.02`, whose family and series names are the
+  ones Catalyst Center reports for these switches: SWIM family `Cisco Catalyst
+  9000 UADP 8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco
+  Catalyst 9000 Series Virtual Switches`. The rollback image is the running
+  17.18.2.
 - `swim.catalog.images[]` has an entry whose family and series names match the
   devices at the site, and the site's `swim.sites[].enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects
@@ -122,7 +124,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
   ```bash
   # straight into the web root
-  scp cat9k_iosxe.26.01.02.SPA.bin cat9k_iosxe.17.12.08.SPA.bin \
+  scp cat9kv_iosxe.26.01.02.SPA.bin cat9kv_iosxe.17.18.02.SPA.bin \
       dcloud@198.18.128.50:/var/www/iosxe-images/
 
   # or drop them in ~/ansible-swim-as-code/iosxe-images/ and publish
@@ -133,7 +135,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   Confirm Catalyst Center can fetch them before running:
 
   ```bash
-  curl -sI http://198.18.128.50:8080/cat9k_iosxe.26.01.02.SPA.bin | head -1
+  curl -sI http://198.18.128.50:8080/cat9kv_iosxe.26.01.02.SPA.bin | head -1
   # HTTP/1.1 200 OK
   ```
 
@@ -172,7 +174,7 @@ and limits the run to those images — no edit to `swim.yaml` and nothing to put
 back afterwards:
 
 ```bash
-ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=c9300-26.01.02
+ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=cat9kv-26.01.02
 ```
 
 A typo there fails the stage rather than quietly upgrading nothing.

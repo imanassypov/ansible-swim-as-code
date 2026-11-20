@@ -9,23 +9,23 @@ catalyst_center:
       import_source: remote
       image_base_url: http://198.18.128.50:8080
       images:
-        - id: c9300-26.01.02
-          image_file: cat9k_iosxe.26.01.02.SPA.bin
+        # Names below are what Catalyst Center reports for the Building P0 switches
+        # (platform C9KV-UADP-8P). Confirm image_file / rollback_image_file match
+        # the .bin files placed in /var/www/iosxe-images on the script server.
+        - id: cat9kv-26.01.02
+          image_file: cat9kv_iosxe.26.01.02.SPA.bin
           image_version: 26.01.02
-          rollback_image_file: cat9k_iosxe.17.12.08.SPA.bin
-          rollback_image_version: 17.12.08
+          rollback_image_file: cat9kv_iosxe.17.18.02.SPA.bin
+          rollback_image_version: 17.18.02
           device_role: ALL
-          device_image_family_name: Cisco Catalyst 9300 Switch
+          device_image_family_name: Cisco Catalyst 9000 UADP 8 Port Virtual Switch
           device_family_name: Switches and Hubs
-          device_series_name: Cisco Catalyst 9300 Series Switches
+          device_series_name: Cisco Catalyst 9000 Series Virtual Switches
           activate_lower_image_version: false
           device_upgrade_mode: install
           distribute_if_needed: true
-    # Building P0 is Catalyst 9000V (C9KV-UADP-8P), which the C9300 entry above
-    # does not match. Add a catalog entry for the Cat9kv image, reference it
-    # here and set enabled: true to let stage 10.0 upgrade the fabric.
     sites:
       - site: Global/PODS/POD 0/Building P0/Floor 1
-        enabled: false
+        enabled: true
         images:
-          - c9300-26.01.02
+          - cat9kv-26.01.02

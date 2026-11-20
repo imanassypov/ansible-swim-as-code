@@ -27,8 +27,8 @@
           image_name: "{{ item.image_file }}"
           site_name: "{{ item.site_name }}"
           device_role: "{{ item.device_role | default('ALL') }}"
-          # Inventory fields — "Switches and Hubs" / "Cisco Catalyst 9300
-          # Series Switches", NOT the SWIM identifier.
+          # Inventory fields — "Switches and Hubs" / "Cisco Catalyst 9000 Series
+          # Virtual Switches", NOT the SWIM identifier.
           device_family_name: "{{ item.device_family_name }}"
           device_series_name: "{{ item.device_series_name }}"
   loop: "{{ _swim_entries }}"

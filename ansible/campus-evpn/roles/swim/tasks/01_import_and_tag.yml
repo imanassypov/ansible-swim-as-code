@@ -10,7 +10,7 @@
 #
 # Two "family" names are in play and they are NOT interchangeable:
 #   device_image_family_name  the SWIM identifier, for TAGGING
-#                             ("Cisco Catalyst 9300 Switch")
+#                             ("Cisco Catalyst 9000 UADP 8 Port Virtual Switch")
 #   device_family_name        the inventory family, for distribute/activate
 #                             ("Switches and Hubs")
 # Swapping them yields "no eligible devices found" and no other explanation.

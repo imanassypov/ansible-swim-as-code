@@ -18,7 +18,7 @@ cd ~/ansible-swim-as-code/ansible
 You can also copy images straight into the web root, skipping this folder:
 
 ```bash
-scp cat9k_iosxe.26.01.02.SPA.bin cat9k_iosxe.17.12.08.SPA.bin \
+scp cat9kv_iosxe.26.01.02.SPA.bin cat9kv_iosxe.17.18.02.SPA.bin \
     dcloud@198.18.128.50:/var/www/iosxe-images/
-curl -sI http://198.18.128.50:8080/cat9k_iosxe.26.01.02.SPA.bin | head -1   # HTTP/1.1 200 OK
+curl -sI http://198.18.128.50:8080/cat9kv_iosxe.26.01.02.SPA.bin | head -1   # HTTP/1.1 200 OK
 ```
