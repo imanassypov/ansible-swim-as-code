@@ -1,0 +1,279 @@
+---
+# =============================================================================
+# swim / tasks/main.yml  —  role entry point
+# =============================================================================
+# Upgrades devices through Catalyst Center. This file does no SWIM work itself:
+# it turns settings.json into a list of jobs, checks that list is sane, then
+# hands off to one file per phase.
+#
+#   1  01_import_and_tag  put the .bin in the repository, mark it the site
+#                          standard                             (CatC only)
+#   2  02_distribute      copy it into device flash, no reload       (safe)
+#   3  03_activate        reload onto the new image            (DISRUPTIVE)
+#   4  04_rollback        put the previous image back          (DISRUPTIVE)
+#
+# Phases 1-3 run by default. Phase 4 REPLACES them and is gated — see
+# defaults/main.yml. tag_scope_check.yml, tag_verify.yml and image_state.yml
+# are helpers a phase pulls in, not phases of their own.
+#
+# Numbering is role-local: tasks are "1.1", "1.2" by position, and a helper's
+# tasks nest under the step that includes them ("1.7.1"). The role never names
+# its position in any pipeline, so it reads correctly if reused elsewhere.
+#
+# Reads   catc_common_settings_data.swim_catalog and catc_common_settings_data.project[].swim
+# Needs   devices already discovered and assigned to their site
+# Leaves  the image imported, tagged, in flash, and optionally running
+# =============================================================================
+
+# ── Build the work list ──────────────────────────────────────────────────────
+# One _swim_entries row per (project x image id it names), so two device types
+# at one site are two rows rather than a second swim block.
+#
+# Each row carries TWO site paths, both derived from the project's Hierarchy*
+# fields, because tagging and upgrading ask different questions:
+#   tag_site_name  the BUILDING — where the image is marked the site standard.
+#                  The Catalyst Center Images tab cannot address a floor, so a
+#                  floor-scoped tag is invisible there. See tag_scope_check.yml.
+#   site_name      the FLOOR — where the devices to upgrade actually sit.
+#
+# Example: project Building P0 naming image id "c9300-26.01.02" gives one row
+# with tag_site_name "Global/PODS/POD 0/Building P0" and site_name the same
+# path plus "/Floor 1".
+# tags: always on everything up to the phases. Every phase depends on
+# _swim_entries, so a tag-filtered run like --tags swim_distribute would
+# otherwise skip the setup and die on "'_swim_entries' is undefined". The reload
+# gates must be unskippable for the same reason they exist at all.
+- name: Index the SWIM catalog by image id
+  ansible.builtin.set_fact:
+    _swim_catalog_by_id: "{{ dict(_images | map(attribute='id') | zip(_images)) }}"
+    # import_source and image_base_url are catalog-wide; an image may override.
+    _swim_catalog_defaults:
+      import_source: "{{ _catalog.import_source | default('CCO') }}"
+      image_base_url: "{{ _catalog.image_base_url | default('') }}"
+  vars:
+    _catalog: "{{ catc_common_settings_data.swim_catalog | default({}) }}"
+    _images: "{{ _catalog.images | default([]) | selectattr('id', 'defined') | list }}"
+  tags: [always]
+
+- name: Build SWIM work list from settings.json
+  ansible.builtin.set_fact:
+    _swim_entries: >-
+      {%- set ns = namespace(out=[]) -%}
+      {%- for p in _enabled -%}
+      {%- set bldg = p.HierarchyParent ~ '/' ~ p.HierarchyArea ~ '/' ~ p.HierarchyBldg -%}
+      {%- set floor = bldg ~ '/' ~ p.HierarchyFloor if p.HierarchyFloor else bldg -%}
+      {%- for image_id in p.swim.images | default([]) -%}
+      {%- if image_id in _swim_catalog_by_id -%}
+      {%- set ns.out = ns.out + [
+            _swim_catalog_defaults
+            | combine(_swim_catalog_by_id[image_id])
+            | combine({'project': p.HierarchyBldg,
+                       'tag_site_name': bldg,
+                       'site_name': floor})
+          ] -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {{ ns.out }}
+    _swim_projects: "{{ _enabled | map(attribute='HierarchyBldg') | list }}"
+    # Named but absent from the catalog — a typo here would otherwise just
+    # upgrade nothing and report success.
+    _swim_unknown_ids: >-
+      {%- set ns = namespace(out=[]) -%}
+      {%- for p in _enabled -%}
+      {%- for image_id in p.swim.images | default([]) -%}
+      {%- if image_id not in _swim_catalog_by_id -%}
+      {%- set ns.out = ns.out + [p.HierarchyBldg ~ ' -> ' ~ image_id] -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {{ ns.out }}
+    _swim_empty_refs: "{{ _enabled | rejectattr('swim.images', 'defined') | map(attribute='HierarchyBldg') | list
+                          + (_enabled | selectattr('swim.images', 'defined')
+                             | rejectattr('swim.images') | map(attribute='HierarchyBldg') | list) }}"
+  vars:
+    _enabled: >-
+      {{
+        catc_common_settings_data.project
+        | default([])
+        | selectattr('swim', 'defined')
+        | selectattr('swim.enabled', 'defined')
+        | selectattr('swim.enabled')
+        | list
+      }}
+  tags: [always]
+
+- name: "--DEBUG-- SWIM work list"
+  ansible.builtin.debug:
+    var: _swim_entries
+  when: catc_debug | default(false) | bool
+  tags: [always]
+
+- name: Assert every referenced catalog image exists
+  ansible.builtin.assert:
+    that: _swim_unknown_ids | length == 0
+    fail_msg: >-
+      settings.json references SWIM catalog images that do not exist:
+      {{ _swim_unknown_ids | join(', ') }}.
+      Available ids: {{ _swim_catalog_by_id.keys() | list | join(', ') | default('none — swim_catalog is missing or empty', true) }}
+    success_msg: "All referenced catalog images resolved"
+  tags: [always]
+
+- name: Assert every swim-enabled project names at least one image
+  ansible.builtin.assert:
+    that: _swim_empty_refs | length == 0
+    fail_msg: >-
+      {{ _swim_empty_refs | join(', ') }} has swim.enabled = true but no
+      swim.images, so this stage would silently upgrade nothing. Add the
+      catalog id(s), or set enabled to false.
+  tags: [always]
+
+# ── Run-time narrowing ───────────────────────────────────────────────────────
+# -e swim_images=<id>[,<id>] limits the run to those catalog entries, for when
+# one device type should be upgraded without touching the others — most often
+# the switches without reloading the wireless controller. settings.json is left
+# alone, so nothing has to be edited back afterwards.
+- name: Narrow the work list to the requested images
+  ansible.builtin.set_fact:
+    _swim_entries: "{{ _wanted_entries }}"
+    _swim_projects: "{{ _wanted_entries | map(attribute='project') | unique | list }}"
+  vars:
+    _wanted: "{{ swim_images | split(',') | map('trim') | reject('equalto', '') | list }}"
+    _wanted_entries: "{{ _swim_entries | selectattr('id', 'in', _wanted) | list }}"
+  when: swim_images | length > 0
+  tags: [always]
+
+# Without this a typo in the filter is a silent no-op, which is the failure this
+# role exists to prevent.
+- name: Assert the image filter matched something
+  ansible.builtin.assert:
+    that: _swim_entries | length > 0
+    fail_msg: >-
+      -e swim_images='{{ swim_images }}' matched no enabled catalog entry.
+      In scope today: {{ _swim_catalog_by_id.keys() | list | join(', ') }}
+    success_msg: "Limited to: {{ _swim_entries | map(attribute='id') | join(', ') }}"
+  when: swim_images | length > 0
+  tags: [always]
+
+# A stage that silently does nothing is worse than one that fails: a later
+# verification stage would report the old version with no clue why. Fail loudly
+# instead.
+- name: Assert at least one project declares swim
+  ansible.builtin.assert:
+    that: _swim_entries | length > 0
+    fail_msg: >-
+      No project in settings.json has swim.enabled = true. Add a swim block to
+      the project you want upgraded, or skip this stage.
+    success_msg: "SWIM enabled for: {{ _swim_projects | join(', ') }}"
+  tags: [always]
+
+# image_state.yml keys its up-to-date verdict by image_file, so two entries
+# sharing one .bin would overwrite each other's answer.
+- name: Assert each image file appears once
+  ansible.builtin.assert:
+    that: _files | length == _files | unique | length
+    fail_msg: >-
+      The same image file is referenced by more than one catalog entry
+      ({{ _files | join(', ') }}). Give each entry its own image_file.
+  vars:
+    _files: "{{ _swim_entries | map(attribute='image_file') | list }}"
+  tags: [always]
+
+# ── Reload gates ─────────────────────────────────────────────────────────────
+# Activation is default-on and deliberately ungated, so stage 10.0 runs the whole
+# upgrade in one command. The announcement below is the only warning an operator
+# gets; `-e swim_activate=false` is the opt-out.
+#
+# Rollback stays gated. Making a downgrade as easy as an upgrade is how a fabric
+# gets reverted by a stray --extra-var.
+- name: Warn that a default run reloads the fabric
+  ansible.builtin.debug:
+    msg: "Stage 10.0 will ACTIVATE {{ item.image_file }} at {{ item.site_name }} — those devices WILL RELOAD."
+  loop: "{{ _swim_entries }}"
+  loop_control:
+    label: "{{ item.site_name }}"
+  when:
+    - swim_activate | bool
+    - not (swim_rollback | bool)
+  tags: [always]
+
+- name: Warn that a wireless controller is in scope
+  ansible.builtin.debug:
+    msg:
+      - "A wireless controller is in scope. Every access point it manages drops and rejoins."
+      - "To stage the images without reloading anything: -e swim_activate=false"
+  when:
+    - swim_activate | bool
+    - not (swim_rollback | bool)
+    - _swim_entries | selectattr('device_family_name', 'equalto', 'Wireless Controller') | list | length > 0
+  tags: [always]
+
+- name: Enforce rollback gates
+  ansible.builtin.assert:
+    that:
+      - swim_rollback_confirm == "YES"
+      - swim_reload_ack == "RELOAD_OK"
+    fail_msg: >-
+      Rollback re-tags the previous image and reloads every device. Re-run with
+      all three flags if that is intended:
+        -e swim_rollback=true -e swim_rollback_confirm=YES -e swim_reload_ack=RELOAD_OK
+  when: swim_rollback | bool
+  tags: [always]
+
+# ── Phases ───────────────────────────────────────────────────────────────────
+# Rollback REPLACES the forward phases rather than following them. If phases 1-3
+# ran first they would import, tag and activate the image being backed away
+# from: distributing it into flash, where Catalyst Center's auto-clean can evict
+# the rollback target, and reloading the fabric twice. Rollback needs nothing
+# from them — phase 1 imports the rollback image during the upgrade that preceded.
+# apply: is required on every include below. A tag on include_tasks selects the
+# include itself but not the tasks it pulls in, so --tags swim_import would run
+# the include and nothing else.
+- name: "Phase 4 | Rollback to the previous image"
+  ansible.builtin.include_tasks:
+    file: 04_rollback.yml
+    apply:
+      tags: [swim_rollback]
+  when: swim_rollback | bool
+  tags: [swim_rollback]
+
+- name: Run the forward upgrade phases
+  when: not (swim_rollback | bool)
+  block:
+    - name: "Phase 1 | Import and tag golden"
+      ansible.builtin.include_tasks:
+        file: 01_import_and_tag.yml
+        apply:
+          tags: [swim_import]
+      when: swim_run_import | bool
+      tags: [swim_import]
+
+    - name: "Phase 2 | Distribute image to device flash"
+      ansible.builtin.include_tasks:
+        file: 02_distribute.yml
+        apply:
+          tags: [swim_distribute]
+      when: swim_run_distribute | bool
+      tags: [swim_distribute]
+
+    - name: "Phase 3 | Activate image (reloads devices)"
+      ansible.builtin.include_tasks:
+        file: 03_activate.yml
+        apply:
+          tags: [swim_activate]
+      when: swim_activate | bool
+      tags: [swim_activate]
+
+- name: SWIM summary
+  ansible.builtin.debug:
+    msg: >-
+      {{
+        ['SWIM complete for: ' ~ (_swim_projects | join(', ')),
+         'Mode          : ' ~ ('ROLLBACK' if swim_rollback | bool else 'upgrade'),
+         'Activated     : ' ~ ('yes — devices reloaded' if swim_activate | bool or swim_rollback | bool
+                               else 'no — image staged in flash only')]
+        + (['Next          : confirm the running image in Catalyst Center > Provision > Inventory']
+           if swim_activate | bool or swim_rollback | bool
+           else ['Next          : re-run without -e swim_activate=false '
+                 ~ 'during a maintenance window to reload onto the new image'])
+      }}

@@ -1,0 +1,109 @@
+---
+# =============================================================================
+# swim / tasks/03_activate.yml  —  Phase 3
+# =============================================================================
+# DISRUPTIVE. Reloads every targeted device onto the distributed image.
+#
+# Runs by default. `-e swim_activate=false` stops after phase 2 instead.
+#
+# Catalyst Center drives the IOS-XE install sequence: `install add` (already
+# done by phase 2), `install activate` — THE RELOAD — then `install commit` to
+# survive the next one.
+#
+# A site's fabric switches reload together, so with no redundancy the overlay is
+# down for the length of the reload until BGP and NVE reconverge.
+#
+# Pre:  image in flash from phase 2
+# Post: devices running the new image
+# =============================================================================
+
+- name: "3.1 | Announce the reload"
+  ansible.builtin.debug:
+    msg:
+      - "ACTIVATING {{ item.image_file }} at {{ item.site_name }}"
+      - "Devices WILL reload. Overlay connectivity drops until they return."
+      - "Timeout {{ swim_task_timeout }}s, polled every {{ swim_task_poll_interval }}s."
+  loop: "{{ _swim_entries }}"
+  loop_control:
+    label: "{{ item.site_name }}"
+
+- name: "3.2 | Activate the golden image"
+  cisco.catalystcenter.swim_workflow_manager:
+    state: merged
+    # Must outlast the reload. Timing out here would not stop the upgrade — it
+    # would only stop Ansible watching it, leaving the fabric mid-activation
+    # with no record of the outcome.
+    catalystcenter_api_task_timeout: "{{ swim_task_timeout }}"
+    catalystcenter_task_poll_interval: "{{ swim_task_poll_interval }}"
+    config:
+      - image_activation_details:
+          image_name: "{{ item.image_file }}"
+          site_name: "{{ item.site_name }}"
+          device_role: "{{ item.device_role | default('ALL') }}"
+          device_family_name: "{{ item.device_family_name }}"
+          device_series_name: "{{ item.device_series_name }}"
+          activate_lower_image_version: "{{ item.activate_lower_image_version | default(false) }}"
+          device_upgrade_mode: "{{ item.device_upgrade_mode | default('install') }}"
+          # Safety net only: phase 2 should already have staged the image, and it
+          # asserts on failure. This covers a device that joined the site since.
+          distribute_if_needed: "{{ item.distribute_if_needed | default(true) }}"
+          # false = perform the activation. true would silently dry-run.
+          schedule_validate: false
+  loop: "{{ _swim_entries }}"
+  loop_control:
+    label: "{{ item.image_file }} @ {{ item.site_name }}"
+  register: _swim_activate
+  failed_when: false
+
+- name: "--DEBUG-- Activation detail"
+  ansible.builtin.debug:
+    var: _swim_activate
+  when: catc_debug | default(false) | bool
+
+- name: "3.3 | Report activation outcome"
+  ansible.builtin.debug:
+    msg: >-
+      {{ item.item.image_file }} @ {{ item.item.site_name }}:
+      {{ 'activated' if not (item.failed | default(false))
+         else 'ACTIVATION FAILED — ' ~ (item.msg | default('no message')) }}
+  loop: "{{ _swim_activate.results }}"
+  loop_control:
+    label: "{{ item.item.site_name }}"
+
+- name: "3.4 | Establish whether the image is already everywhere"
+  ansible.builtin.include_tasks:
+    file: image_state.yml
+    apply:
+      tags: [swim_activate]
+  vars:
+    _swim_step: "3.4"
+
+- name: "3.5 | Fail if activation did not complete"
+  ansible.builtin.assert:
+    that:
+      - not (item.failed | default(false))
+      - _hits | length == 0 or (_only_no_eligible and _already_running)
+    fail_msg: >-
+      Activation of {{ item.item.image_file }} at {{ item.item.site_name }} did
+      not complete. "No eligible devices" means nothing reloaded — the image is
+      most likely missing from the repository or not staged in flash, so check
+      phases 2 and 3 rather than the devices.
+      This is NOT the harmless re-run case: Catalyst Center still reports at
+      least one golden-tagged device that is not DEVICE_UP_TO_DATE, or no device
+      is tagged golden for this image at all.
+      If devices DID begin upgrading, check `show version` and
+      `show install summary` before re-running.
+      Rollback: -e swim_rollback=true -e swim_rollback_confirm=YES -e swim_reload_ack=RELOAD_OK
+      Reported: {{ item.msg | default('no message') }}
+    success_msg: >-
+      {{ item.item.image_file }} @ {{ item.item.site_name }}:
+      {{ 'already running everywhere it is golden — nothing to activate'
+         if (_hits | length > 0) else 'activated' }}
+  loop: "{{ _swim_activate.results }}"
+  loop_control:
+    label: "{{ item.item.site_name }}"
+  vars:
+    _msg: "{{ item.msg | default('') | string | lower }}"
+    _hits: "{{ swim_failure_signatures | select('in', _msg) | list }}"
+    _only_no_eligible: "{{ _hits | reject('equalto', 'no eligible devices') | list | length == 0 }}"
+    _already_running: "{{ swim_image_up_to_date[item.item.image_file] | default(false) }}"

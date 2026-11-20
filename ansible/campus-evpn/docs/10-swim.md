@@ -1,0 +1,259 @@
+# 10.0 — Software Image Management (SWIM)
+
+**Playbook:** [`playbooks/10_swim.yml`](../playbooks/10_swim.yml)  
+**Role:** [`roles/swim/`](../roles/swim/)  
+**Safety:** **Disruptive by default — a plain run reloads the switches.** Opt out
+with `-e swim_activate=false` to stage the image without reloading.
+
+## What it accomplishes
+
+Lifts the campus fabric onto a declared IOS-XE image through Catalyst Center.
+This is the campus half of the repository's software-image-as-code workflow:
+the target image is data in `settings.json`, reviewed and versioned like any
+other intent, and the stage converges the devices onto it.
+
+The image is declared in `settings.json` alongside everything else the pipeline
+builds. Images live once in the top-level `swim_catalog`; each project names the
+catalog ids it wants. Nothing is passed on the command line except the safety
+gates.
+
+## Data read
+
+[`Data-Models/campus-evpn/settings.json`](../../../Data-Models/campus-evpn/settings.json) → `swim_catalog` — the images, declared once:
+
+| Field | Purpose |
+| --- | --- |
+| `import_source` | `remote` — Catalyst Center pulls the `.bin` over HTTP from `image_base_url`. `CCO` (download from cisco.com) is also supported, but needs Cisco.com credentials and only accepts images Cisco currently suggests — see the box below |
+| `image_base_url` | Where the `.bin` files are served, e.g. `http://198.18.134.12:8080`. Used only when `import_source` is `remote` |
+| `images[].id` | The name a project refers to, e.g. `c9300-26.01.02` |
+| `images[].image_file` | Image filename, matching the `.bin` served at `image_base_url` |
+| `images[].image_version` | Recorded in evidence; not sent to the API |
+| `images[].rollback_image_file` | Recovery target, imported up front alongside the upgrade |
+| `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER` |
+| `images[].device_image_family_name` | **SWIM identifier** for tagging, e.g. `Cisco Catalyst 9300 Switch` |
+| `images[].device_family_name` | **Inventory family** for distribute/activate, e.g. `Switches and Hubs` |
+| `images[].device_series_name` | **Inventory series**, e.g. `Cisco Catalyst 9300 Series Switches` |
+| `images[].activate_lower_image_version` | `false` blocks accidental downgrades |
+| `images[].device_upgrade_mode` | `install` — the IOS-XE three-step sequence |
+| `images[].distribute_if_needed` | Fallback distribution during activation |
+
+`settings.json` → `project[].swim` — which sites want which images:
+
+| Field | Purpose |
+| --- | --- |
+| `enabled` | Projects without this set to `true` are skipped entirely |
+| `images` | List of `swim_catalog` ids. Two device types at one site is two ids, not a second block |
+
+There is no `site_name` key. Both site scopes are derived from the project's
+`HierarchyParent` / `HierarchyArea` / `HierarchyBldg` / `HierarchyFloor` fields,
+because tagging and upgrading are different questions — see the box below.
+
+> **Tag at the building, upgrade at the floor.**
+> Golden tagging is a policy statement about a *site*, and the Catalyst Center
+> Images tab can only navigate to areas and buildings. The tagging API will
+> nonetheless accept a **floor** and report success — and the tag is then
+> invisible: the family reads “missing standard image” at every scope you can
+> select, and there is nowhere to click to remove it. Worse, the per-device view
+> still shows the image as golden, so the stage passes its own checks.
+> Phase 1 now refuses a floor scope outright and re-reads the site afterwards
+> to confirm the tag is visible where an operator would look.
+> Re-tagging at the parent **moves** the tag rather than adding a second one:
+> the building then owns it and the floor reports it as inherited.
+
+> **Three “family” names, and they are not interchangeable.**
+> `device_image_family_name` is the SWIM identifier used for *tagging*;
+> `device_family_name` and `device_series_name` are *inventory* fields used for
+> *distribute* and *activate*. Swapping them fails with “no eligible devices
+> found” and no further explanation. Discover the SWIM identifier with
+> `GET /dna/intent/api/v1/image/importation/device-family-identifiers`
+> (note: that endpoint answers **202**, not 200).
+
+> **🛑 Wireless controllers.** If a catalog entry targets a wireless
+> controller, activating it is a wireless outage: every AP drops and rejoins.
+> Use `-e swim_images=<switch image id>` to upgrade the switches alone, or
+> `-e swim_activate=false` to stage without reloading.
+
+## Phases
+
+| Phase | Tag | Effect |
+| --- | --- | --- |
+| 1 import_and_tag | `swim_import` | Pull the image into the repository, mark golden — Catalyst Center only |
+| 2 distribute | `swim_distribute` | Copy into device flash — **no reload** |
+| 3 activate | `swim_activate` | Reload onto the new image — **disruptive** |
+| 4 rollback | `swim_rollback` | Re-tag previous image and activate it — **disruptive** |
+
+Phase numbers are local to the `swim` role, not the pipeline — the role carries
+no assumption that it is stage 10.0, so it reads correctly if reused elsewhere.
+Tasks are numbered by their position in the phase — `1.1`, `1.2`, … — and tasks
+contributed by a guard file nest under the step that pulls them in, so `1.7.3`
+is the third check inside step `1.7`.
+
+A default run executes phases 1–3, **including the reload in phase 3**, so a
+single command performs the whole upgrade. Add `-e swim_activate=false` to stop
+after phase 2: the image lands in flash, the devices keep running their current
+version, and the fabric is untouched — the safe business-hours run.
+
+> 🛑 **Stage 10.0 reloads the fabric by default.** It is not part of
+> `00_site_deploy.yml` and is not safe to run casually: the fabric switches at a
+> site reload together, so the overlay drops for the length of the reload. Use
+> `-e swim_activate=false` when you only mean to stage the image.
+
+The stage no longer resyncs the inventory or runs IMAGE compliance. The resync
+was measured doing nothing — the module returned "No inventory actions were
+performed" while the role reported success — and neither compliance run gated
+anything. What actually proves the upgrade landed is the `DEVICE_UP_TO_DATE`
+check inside phases 2/3. Catalyst Center re-collects each device
+itself as it completes an activation, so there is nothing to refresh afterwards.
+
+## Prerequisites
+
+- Stages 1.0–5.0 have run: the site hierarchy exists and the devices are
+  discovered and assigned to their floor.
+- `swim_catalog.images[]` has an entry whose family and series names match the
+  devices at the site, and the project's `swim.enabled` is `true`. The lab
+  `Building P0` fabric is Catalyst 9000V (`C9KV-UADP-8P`), which the shipped
+  `c9300-26.01.02` entry does not match, so `swim.enabled` ships `false`. Add a
+  catalog entry for your platform before enabling it.
+- **The image files are not in git.** They are hundreds of MB and GitHub rejects
+  anything over 100 MB. With `import_source: remote`, put both `.bin` files — the
+  upgrade image and the rollback image — on an HTTP server that Catalyst Center
+  can reach, and set `image_base_url` to it. Confirm before running:
+
+  ```bash
+  curl -sI http://198.18.134.12:8080/cat9k_iosxe.26.01.02.SPA.bin | head -1
+  # HTTP/1.1 200 OK
+  ```
+
+  The filenames must match `image_file` and `rollback_image_file` exactly.
+
+> **Why the images are served locally rather than pulled from cisco.com.**
+> In the lab, CCO import is refused: Catalyst Center rejects images with
+> NCSW10375 *“not the latest or suggested image from cisco”* — including builds
+> its own catalogue flags `ciscoLatest` / `recommended=CISCO` — and
+> software.cisco.com answers HTTP 403 from here. Serving the `.bin` from a
+> local HTTP server bypasses the CCO catalogue entirely, which also means any image
+> can be used, not only the handful Cisco currently suggests. If you do switch
+> `import_source` back to `CCO`, it additionally needs Cisco.com credentials
+> under **System > Settings > Cisco.com Credentials**.
+
+## Running it
+
+Run from the `ansible/` directory with the virtual environment active.
+
+
+Full upgrade. **This reloads every device** and drops the overlay until they
+return:
+
+```bash
+ansible-playbook campus-evpn/playbooks/10_swim.yml
+```
+
+Stage the image in flash without reloading — safe during business hours:
+
+```bash
+ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_activate=false
+```
+
+One device type only. `swim_images` takes `swim_catalog` ids, comma-separated,
+and is the way to upgrade the switches without touching the wireless controller
+— no edit to `settings.json` and nothing to put back afterwards:
+
+```bash
+# switches only (leaves any wireless controller and its APs alone)
+ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=c9300-26.01.02
+
+# the wireless controller only
+ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=c9800-26.02.01
+```
+
+A typo there fails the stage rather than quietly upgrading nothing.
+
+Emergency rollback to the previous image. **Also reloads every device:**
+
+```bash
+ansible-playbook campus-evpn/playbooks/10_swim.yml \
+  -e swim_rollback=true -e swim_rollback_confirm=YES -e swim_reload_ack=RELOAD_OK
+```
+
+A single phase, or with debug output:
+
+```bash
+ansible-playbook campus-evpn/playbooks/10_swim.yml --tags swim_distribute
+ansible-playbook campus-evpn/playbooks/10_swim.yml -e catc_debug=true
+```
+
+> **Why rollback is gated but activation is not.** Activation is the point of
+> the stage, so it runs on a bare command. A downgrade is an exceptional act,
+> and making it as easy as an upgrade is how a fabric gets reverted by a stray
+> `--extra-var`. Its gates are asserted before any phase runs, so wrong flags
+> fail immediately rather than after a twenty-minute distribute.
+
+## Knobs
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `swim_images` | `""` | Comma-separated `swim_catalog` ids. Empty runs every enabled entry; set it to limit the run to one device type |
+| `swim_run_import` | `true` | Run phase 1 |
+| `swim_run_distribute` | `true` | Run phase 2 |
+| `swim_activate` | `true` | Run phase 3. **Set `false` to stage without reloading** |
+| `swim_rollback` | `false` | Run phase 4 instead of the forward phases |
+| `swim_rollback_confirm` | `""` | Must be `YES` to roll back |
+| `swim_reload_ack` | `""` | Must be `RELOAD_OK` to roll back |
+| `swim_task_timeout` | `7200` | Seconds; must outlast a reload |
+| `swim_task_poll_interval` | `60` | Seconds between task polls |
+| `swim_import_timeout` | `3600` | Seconds; a ~1.2 GB image import |
+
+> **The timeout must outlast the reload.** Timing out would not stop the
+> upgrade — it would only stop Ansible watching it, leaving the fabric
+> mid-activation with no record of the outcome.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Resolution |
+| --- | --- | --- |
+| `No project in settings.json has swim.enabled` | No `swim` block, or `enabled: false` (the shipped default) | Set `enabled: true` on the project you want upgraded |
+| `settings.json references SWIM catalog images that do not exist` | Typo in `project[].swim.images`, or the id is missing from `swim_catalog` | The message lists the available ids — use one of them |
+| `has swim.enabled = true but no swim.images` | A site opted in without naming an image, so the stage would upgrade nothing | Add the catalog id, or set `enabled: false` |
+| `is a floor. Golden tagging must target an area or a building` | The project's hierarchy resolves the tag scope to a floor | Tag scope comes from `HierarchyBldg`; check the project's hierarchy fields match what stage 1.0 built |
+| `reports no standard image for …` after tagging succeeded | The tag landed somewhere the site query cannot see, or `device_image_family_name` is not a product name Catalyst Center knows at that site | The message lists the product names the site reports — match one exactly |
+| Import fails 404 / “not found” | The `.bin` was never staged, or `image_file` does not match the staged filename | `curl -sI <image_base_url>/<image_file>` |
+| Import fails NCSW10375 “not the latest or suggested image” | `import_source` is `CCO` and the image is not on Cisco's suggested list | Set `import_source: remote` and stage the image locally |
+| Import fails with a credentials error | `import_source: CCO` without Cisco.com credentials | System > Settings > Cisco.com Credentials, or use `remote` |
+| Tagging fails | `device_image_family_name` holds an inventory family | Use the SWIM identifier — see the box above |
+| “No eligible devices found” on distribute | `device_family_name` / `device_series_name` wrong, or inventory stale | Confirm both against the Catalyst Center inventory record for the device |
+| “No eligible devices” on a fabric that is already upgraded | Nothing to do — this is the idempotent case | Not a failure. Phases 2/3 pass it once Catalyst Center reports every golden-tagged device `DEVICE_UP_TO_DATE` |
+| Distribute fails on flash space | Older images filling flash | Catalyst Center auto-cleans; check the device manually if it persists |
+| Activation “succeeds” but version unchanged | On Catalyst Center ≥ 3.1.3.0 `schedule_validate` is never sent, so a dry run is not the cause — check `networkDeviceImageUpdates` for the real per-device status | See the activation note below |
+| Rollback refused | `activate_lower_image_version` not true | The rollback phase sets this automatically, **but see the note below — the flag is not sent on Catalyst Center ≥ 3.1.3.0** |
+
+> **Activation looks dead for ~12 minutes, and that is normal.**
+> On a verified run, three C9300 switches took **16.4 minutes**
+> end to end: boot options are written at T+0, then nothing visible happens
+> until the reload (~T+12), `install commit` lands ~4 minutes later, and only
+> then do the Catalyst Center tasks flip to SUCCESS. During the window the
+> devices show as `Unreachable` with
+> `reachabilityFailureReason: "In Service Maintenace"` — that is maintenance
+> mode, not a fault. Do not abort an activation that merely looks stuck; check
+> per-device progress instead:
+>
+> ```bash
+> GET /dna/intent/api/v1/networkDeviceImageUpdates?parentId=<taskId>   # order=DESC, uppercase
+> GET /dna/intent/api/v1/networkDeviceImages                           # networkDeviceUpdateStatus
+> ```
+
+> **`device_upgrade_mode`, `activate_lower_image_version`, `distribute_if_needed`
+> and `schedule_validate` are silently ignored on this cluster.**
+> `swim_workflow_manager` branches on the Catalyst Center version. Below
+> 3.1.3.0 it calls `trigger_software_image_activation` and those four options
+> travel in the payload. At 3.1.3.0 and above — which is this lab — it calls
+> `bulk_update_images_on_network_devices`
+> (`POST /dna/intent/api/v1/networkDeviceImages/activate/bulk`), whose body
+> carries only `id`, `installedImages`, `compatibleFeatures` and
+> `networkValidationIds`. The options are still accepted by the argument spec,
+> so nothing warns you. Catalyst Center chose install mode by itself on the
+> verified run, so the upgrade was unaffected — but do not rely on those knobs,
+> and treat the rollback phase as unproven until it is tested on hardware.
+
+After activation, confirm the running image in **Catalyst Center > Provision >
+Inventory** (Software Image column and Image Update Status), and that the
+fabric reconverged (BGP EVPN peers and NVE up on every switch).
