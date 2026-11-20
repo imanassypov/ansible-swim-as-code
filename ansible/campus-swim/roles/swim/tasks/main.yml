@@ -180,7 +180,7 @@
   tags: [always]
 
 # ── Reload gates ─────────────────────────────────────────────────────────────
-# Activation is default-on and deliberately ungated, so stage 10.0 runs the whole
+# Activation is default-on and deliberately ungated, so the SWIM pipeline runs the whole
 # upgrade in one command. The announcement below is the only warning an operator
 # gets; `-e swim_activate=false` is the opt-out.
 #
@@ -188,7 +188,7 @@
 # gets reverted by a stray --extra-var.
 - name: Warn that a default run reloads the fabric
   ansible.builtin.debug:
-    msg: "Stage 10.0 will ACTIVATE {{ item.image_file }} at {{ item.site_name }} — those devices WILL RELOAD."
+    msg: "SWIM will ACTIVATE {{ item.image_file }} at {{ item.site_name }} — those devices WILL RELOAD."
   loop: "{{ _swim_entries }}"
   loop_control:
     label: "{{ item.site_name }}"

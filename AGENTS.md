@@ -10,7 +10,7 @@ two environments, each driven from declarative data models by Ansible:
 
 | Environment | Controller | Pipeline | Data model |
 |---|---|---|---|
-| Campus BGP EVPN (Cat9kv) | Cisco Catalyst Center 3.1.6 (`198.18.129.100`, API profile `3.1.6.0`) | `ansible/campus-evpn/` | `data-models/catalyst-center/` + templates in `data-models/campus-evpn/BGP_EVPN/<building>/` |
+| Campus BGP EVPN (Cat9kv) | Cisco Catalyst Center 3.1.6 (`198.18.129.100`, API profile `3.1.6.0`) | `ansible/campus-evpn/` (build, stages 1.0–9.0) and `ansible/campus-swim/` (SWIM) | `data-models/catalyst-center/` + templates in `data-models/campus-evpn/BGP_EVPN/<building>/` |
 | DC VXLAN EVPN | Cisco Nexus Dashboard 4.3.1 (`198.18.133.101`) | `ansible/dc-evpn/` | `data-models/dc-evpn/host_vars/TECOPS-DC1/*.nac.yaml` |
 
 Seeded from TECOPS-2599 (Cisco Live 2026, branch `cl27-feat-evpn-rebase`);
@@ -23,10 +23,12 @@ campus EVPN pipeline.
   (`Resources/Ansible` became `ansible/`; `Data-Models` became `data-models/`.)
 - `ansible/` holds the shared `ansible.cfg`, `requirements.txt`/`.yml`
   (keep them here, not at repo root), the `0.0-stage-script-server/` bootstrap
-  and the two pipelines. Run campus stages from `ansible/`; run dc-evpn from
-  `ansible/dc-evpn/` (it has its own `ansible.cfg`).
-- Roles live with their code: `campus-evpn/roles/` (incl. shared `catc_common`)
-  and `0.0-stage-script-server/roles/`. There is no root `roles/` folder.
+  and the pipelines. Run campus-evpn from `ansible/`; run campus-swim from
+  `ansible/campus-swim/` and dc-evpn from `ansible/dc-evpn/` (each has its own
+  `ansible.cfg`).
+- Roles live with their code: `campus-evpn/roles/` (incl. `catc_common`, also
+  used by campus-swim via its `roles_path`), `campus-swim/roles/swim/` and
+  `0.0-stage-script-server/roles/`. There is no root `roles/` folder.
 - `ansible/dc-evpn/playbooks/host_vars` is a symlink to
   `../../../data-models/dc-evpn/host_vars`.
 - `data-models/cml/` holds the CML topology export, managed by the user.
@@ -46,7 +48,7 @@ campus EVPN pipeline.
   that every stage consumes. Stages were deliberately left unchanged.
 - Inventory (`campus-evpn/inventories/lab/hosts.yml`):
   `catalyst_center_model_dir` and `settings_sites` (full floor paths; stages
-  1.0–9.0 use `Building P0` only). Stage 10.0 clears `settings_sites`.
+  1.0–9.0 use `Building P0` only). campus-swim's own inventory sets `settings_sites: []`.
 - `campus-evpn/playbooks/render_data_model.yml` prints the assembled model
   (read-only; `-e '{"settings_sites": []}'` for all sites — pass lists as JSON).
 - The lab has **one site only: `Building P0`** (six Cat9kv fabric switches,
@@ -55,10 +57,12 @@ campus EVPN pipeline.
 - CLI username is `net-admin` everywhere. Campus EVPN templates for a site live
   in `data-models/campus-evpn/BGP_EVPN/<building>/` (template project of the same name).
 
-## SWIM (campus stage 10.0)
+## SWIM (campus-swim pipeline)
 
-- `ansible/campus-evpn/playbooks/10_swim.yml` + role `swim`; docs
-  `ansible/campus-evpn/docs/10-swim.md`. Not in `00_site_deploy.yml`.
+- Functionally separate pipeline `ansible/campus-swim/`: `playbooks/swim.yml`,
+  role `roles/swim`, own `ansible.cfg` and inventory, docs in its `README.md`.
+  Shares `catc_common` and the CatC vault (`campus-evpn/group_vars/all/vault.yml`)
+  with campus-evpn. Never part of campus-evpn's `00_site_deploy.yml`.
 - **A plain run RELOADS devices.** `-e swim_activate=false` stages to flash only;
   rollback needs `swim_rollback=true swim_rollback_confirm=YES swim_reload_ack=RELOAD_OK`.
 - Safe plan-only check: `--skip-tags swim_import,swim_distribute,swim_activate,swim_rollback`.

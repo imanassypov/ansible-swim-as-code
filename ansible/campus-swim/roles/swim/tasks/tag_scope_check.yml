@@ -51,7 +51,7 @@
       '{{ item.path }}' does not resolve to exactly one Catalyst Center site
       ({{ item.matches }} matches). The golden-tag scope is derived from the
       site's full floor path in site-hierarchy.yaml, so that path does not
-      match the hierarchy stage 1.0 built.
+      match the hierarchy campus-evpn stage 1.0 built.
   loop: "{{ _swim_tag_sites }}"
   loop_control:
     label: "{{ item.path }}"

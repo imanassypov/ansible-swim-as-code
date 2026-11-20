@@ -98,5 +98,5 @@
       - "Image is staged in flash. Nothing has reloaded and the fabric is unchanged."
       - "Activation was skipped because -e swim_activate=false was supplied."
       - "To activate, re-run without that flag:"
-      - "  ansible-playbook campus-evpn/playbooks/10_swim.yml"
+      - "  ansible-playbook playbooks/swim.yml"
   when: not (swim_activate | bool)

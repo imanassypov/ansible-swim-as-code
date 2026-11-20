@@ -1,8 +1,8 @@
 ---
-# Software image management (stage 10.0).
+# Software image management, read by the campus-swim pipeline (ansible/campus-swim).
 # `catalog` declares each IOS-XE image once; `sites` says which images each site
 # (full floor path) runs. Images are tagged golden at the site's building and
-# activated on the devices of its floor. A default stage 10.0 run RELOADS them.
+# activated on the devices of its floor. A default SWIM run RELOADS them.
 catalyst_center:
   swim:
     catalog:

@@ -8,7 +8,7 @@ script_server_bootstrap_shell_profiles:
   - "{{ ansible_user_dir }}/.profile"
   - "{{ ansible_user_dir }}/.bashrc"
 
-# ── IOS-XE image HTTP server (campus-evpn stage 10.0 SWIM) ──────────────────
+# ── IOS-XE image HTTP server (campus-swim pipeline) ──────────────────
 # Catalyst Center pulls software images from this server instead of cisco.com.
 # swim.yaml catalog.image_base_url must be http://<script server>:<port>.
 script_server_bootstrap_image_http_enabled: true

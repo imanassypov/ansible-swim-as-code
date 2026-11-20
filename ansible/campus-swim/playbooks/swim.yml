@@ -9,7 +9,7 @@
 
 ---
 # =============================================================================
-# 10_swim.yml  —  Stage 10.0: software image management (SWIM)
+# swim.yml  —  Campus software image management (SWIM)
 # =============================================================================
 # Upgrades campus devices onto the IOS-XE image declared in the Catalyst Center
 # data model, data-models/catalyst-center/*.yaml (catalyst_center_model_dir).
@@ -32,16 +32,16 @@
 #
 # *** A PLAIN RUN RELOADS EVERY DEVICE IT UPGRADES. ***
 # `-e swim_activate=false` stops after the flash copy: nothing on a device
-# changes, so it is safe to run at any time. This stage is not part of
-# 00_site_deploy.yml; run it on its own.
+# changes, so it is safe to run at any time. This pipeline is separate from
+# campus-evpn and never runs as part of its 00_site_deploy.yml.
 #
-# Run it from the ansible/ directory:
-#   ansible-playbook campus-evpn/playbooks/10_swim.yml                         # upgrade, RELOADS
-#   ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_activate=false  # stage only, safe
-#   ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=cat9kv-26.01.02
+# Run it from ansible/campus-swim/ (its own ansible.cfg and inventory):
+#   ansible-playbook playbooks/swim.yml                         # upgrade, RELOADS
+#   ansible-playbook playbooks/swim.yml -e swim_activate=false  # stage only, safe
+#   ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.01.02
 #
 # Prerequisites, rollback, every knob and what each failure means:
-# campus-evpn/docs/10-swim.md.
+# campus-swim/README.md.
 #
 # Uses cisco.catalystcenter rather than the cisco.dnac the other stages use:
 # dnac 6.46.0 crashes golden tagging when a config has no device_tags.
@@ -50,7 +50,8 @@
   hosts: catalyst_center
   gather_facts: false
   vars_files:
-    - ../group_vars/all/vault.yml
+    # Catalyst Center API credentials, shared with the campus-evpn pipeline.
+    - ../../campus-evpn/group_vars/all/vault.yml
   module_defaults:
     # Read-only lookups the role asserts on. This collection ships no
     # module_defaults action group, so each one has to be named — and the
@@ -75,14 +76,11 @@
     # tags: always — a tag-filtered run such as --tags swim_import would
     # otherwise skip this, leaving the settings unloaded and the role failing
     # with "No site in swim.yaml has enabled: true".
-    # SWIM covers every site in the Catalyst Center data model, so the
-    # settings_sites limit used by stages 1.0-9.0 is cleared here.
+    # The inventory leaves settings_sites empty, so every site is loaded.
     - name: Assemble the Catalyst Center data model
       ansible.builtin.import_role:
         name: catc_common
         tasks_from: load_settings
-      vars:
-        settings_sites: []
       tags: [always]
   roles:
     - role: swim

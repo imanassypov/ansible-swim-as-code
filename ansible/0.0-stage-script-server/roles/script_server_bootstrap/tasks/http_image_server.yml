@@ -1,6 +1,6 @@
 ---
 # Serves IOS-XE images over HTTP so Catalyst Center can import them for SWIM
-# (campus-evpn stage 10.0, swim.yaml import_source: remote).
+# (campus-swim pipeline, swim.yaml import_source: remote).
 #
 # The .bin files are not in git (hundreds of MB; GitHub rejects >100 MB). Either
 # scp them straight into the web root, or drop them in iosxe-images/ in the

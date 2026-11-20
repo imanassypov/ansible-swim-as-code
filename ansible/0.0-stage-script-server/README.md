@@ -31,7 +31,7 @@ install wireless components.
 ### IOS-XE image server
 
 The script server also serves software images to Catalyst Center for SWIM
-(campus-evpn stage 10.0). Staging installs `nginx`; the bootstrap role
+(campus-swim pipeline). Staging installs `nginx`; the bootstrap role
 (tag `image_server`) then:
 
 - creates the web root `/var/www/iosxe-images`, owned by the login user so

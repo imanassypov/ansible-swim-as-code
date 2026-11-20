@@ -6,13 +6,13 @@ pipeline:
 
 | Environment | Controller | Pipeline | Data model |
 |---|---|---|---|
-| Campus (Catalyst 9000 BGP EVPN) | Cisco Catalyst Center | [ansible/campus-evpn](ansible/campus-evpn/README.md) | [data-models/catalyst-center](data-models/catalyst-center/README.md) (functional YAML models), [data-models/campus-evpn](data-models/campus-evpn/README.md) (templates) |
+| Campus (Catalyst 9000 BGP EVPN) | Cisco Catalyst Center | [ansible/campus-evpn](ansible/campus-evpn/README.md) (build), [ansible/campus-swim](ansible/campus-swim/README.md) (SWIM) | [data-models/catalyst-center](data-models/catalyst-center/README.md) (functional YAML models), [data-models/campus-evpn](data-models/campus-evpn/README.md) (templates) |
 | Data center (VXLAN EVPN) | Cisco Nexus Dashboard | [ansible/dc-evpn](ansible/dc-evpn/README.md) | [data-models/dc-evpn](data-models/dc-evpn/README.md) |
 
 Campus images are declared in the Catalyst Center data model,
 [data-models/catalyst-center/swim.yaml](data-models/catalyst-center/swim.yaml),
-and rolled out by campus-evpn stage
-[10.0 — SWIM](ansible/campus-evpn/docs/10-swim.md).
+and rolled out by the
+[campus-swim](ansible/campus-swim/README.md) pipeline.
 
 ## Layout
 

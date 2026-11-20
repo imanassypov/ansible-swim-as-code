@@ -4,7 +4,7 @@
 > **Authors:** Igor Manassypov — Systems Engineer (imanassy@cisco.com)
 > **Copyright © 2024–2026 Cisco Systems, Inc. All rights reserved.**
 
-This document describes the Ansible automation suite for provisioning the Cat9kv BGP EVPN lab through Cisco Catalyst Center. Stages `1.0`–`9.0` are flat playbooks in `playbooks/` and can run individually or through the ordered `00_site_deploy.yml` playbook. Stage `10.0` (software image management) runs on its own because it reloads devices. Run all commands from `ansible` so the shared `ansible.cfg` is used.
+This document describes the Ansible automation suite for provisioning the Cat9kv BGP EVPN lab through Cisco Catalyst Center. Stages `1.0`–`9.0` are flat playbooks in `playbooks/` and can run individually or through the ordered `00_site_deploy.yml` playbook. Software image management lives in the separate [campus-swim](../campus-swim/README.md) pipeline. Run all commands from `ansible` so the shared `ansible.cfg` is used.
 
 ---
 
@@ -77,7 +77,6 @@ See
    - [7.0 — Network Profile](#70--network-profile)
    - [8.0 — Provision Devices](#80--provision-devices)
    - [9.0 — Composite Template Deployment](#90--composite-template-deployment)
-   - [10.0 — Software Image Management (SWIM)](#100--software-image-management-swim)
 4. [Ansible Module Reference](#ansible-module-reference)
 5. [Input Data Sources](#input-data-sources)
 6. [Compatibility Matrix](#compatibility-matrix)
@@ -98,7 +97,6 @@ See
 | 7.0 | [Network Profile](docs/07-network-profile.md) | `playbooks/07_network_profile.yml` | Switching Network Profile created and assigned to sites with Day-N templates bound |
 | 8.0 | [Provision Devices](docs/08-provision-devices.md) | `playbooks/08_provision_devices.yml` | Devices provisioned to their site via SDA provisionDevices API; site-level settings pushed; idempotent skip for already-provisioned devices |
 | 9.0 | [Composite Deployment](docs/09-composite-deployment.md) | `playbooks/09_deploy_composite_template.yml` | Composite Day-N templates deployed to managed devices; verification via async task poll |
-| 10.0 | [Software Image Management](docs/10-swim.md) | `playbooks/10_swim.yml` | Golden image imported and tagged per building, distributed to flash and (by default) activated on the site's devices. **Reloads devices**; not part of `00_site_deploy.yml` |
 
 ---
 
@@ -373,46 +371,6 @@ Deploys composite Day-N templates to managed devices. A composite template bundl
 
 ---
 
-### 10.0 — Software Image Management (SWIM)
-
-**Playbook:** [`playbooks/10_swim.yml`](playbooks/10_swim.yml)
-**Full README:** [docs/10-swim.md](docs/10-swim.md)
-**Collection:** `cisco.catalystcenter 2.14.0`
-
-> 🛑 **A plain run reloads every device it upgrades.** Add `-e swim_activate=false`
-> to stop after the image is in flash. Rollback needs
-> `-e swim_rollback=true -e swim_rollback_confirm=YES -e swim_reload_ack=RELOAD_OK`.
-
-#### Function
-
-Converges each site onto the IOS-XE image declared in
-`data-models/catalyst-center/swim.yaml`, across every site in the model (the
-`settings_sites` limit does not apply). Images are declared once in
-`swim.catalog`; each `swim.sites[]` entry names the catalog ids that site wants. The role builds one job per (site, image),
-tags the image golden at the building, and upgrades the devices on the floor:
-
-| Phase | Tag | Effect |
-|---|---|---|
-| 1 Import and tag golden | `swim_import` | Image (and rollback image) imported into the repository and tagged golden for the building — Catalyst Center only |
-| 2 Distribute | `swim_distribute` | Image copied into device flash — no reload |
-| 3 Activate | `swim_activate` | Devices reload onto the new image — **disruptive** |
-| 4 Rollback | `swim_rollback` | Previous image re-tagged and activated — gated, **disruptive** |
-
-#### Outcome in Catalyst Center
-
-- Golden image visible for the device family under **Design → Image Repository**
-  at the building
-- Devices report `DEVICE_UP_TO_DATE` against the golden image; running version
-  updated in **Provision → Inventory**
-
-| Action | Module |
-|--------|--------|
-| Resolve site and golden-tag scope | `cisco.catalystcenter.sites_info`, `site_wise_product_names_info` |
-| Import, tag, distribute, activate | `cisco.catalystcenter.swim_workflow_manager` |
-| Verify image and per-device status | `cisco.catalystcenter.swim_image_details_info`, `network_device_images_info` |
-
----
-
 ---
 
 ## Ansible Module Reference
@@ -424,7 +382,7 @@ The following table lists every Ansible module used across the suite, the collec
 | `areas` | `cisco.catalystcenter` | 1.0 Site Hierarchy | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/areas/) |
 | `buildings` | `cisco.catalystcenter` | 1.0 Site Hierarchy | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/buildings/) |
 | `floors` | `cisco.catalystcenter` | 1.0 Site Hierarchy | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/floors/) |
-| `sites_info` | `cisco.catalystcenter` | 1.0 Site Hierarchy, 2.0 Settings, 10.0 SWIM | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/sites_info/) |
+| `sites_info` | `cisco.catalystcenter` | 1.0 Site Hierarchy, 2.0 Settings | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/sites_info/) |
 | `device_credential_workflow_manager` | `cisco.dnac` | 3.0 Credentials | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/device_credential_workflow_manager/) |
 | `global_credential_info` | `cisco.dnac` | 3.0 Credentials | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/global_credential_info/) |
 | `netconf_credential` | `cisco.dnac` | 3.0 Credentials | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/netconf_credential/) |
@@ -435,10 +393,6 @@ The following table lists every Ansible module used across the suite, the collec
 | `template_workflow_manager` | `cisco.dnac` | 6.0 Template GitOps | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/template_workflow_manager/) |
 | `network_profile_switching_workflow_manager` | `cisco.dnac` | 7.0 Network Profile | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/network_profile_switching_workflow_manager/) |
 | `configuration_template_deploy_v2` | `cisco.dnac` | 9.0 Composite Deployment | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/configuration_template_deploy_v2/) |
-| `swim_workflow_manager` | `cisco.catalystcenter` | 10.0 SWIM | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/swim_workflow_manager/) |
-| `site_wise_product_names_info` | `cisco.catalystcenter` | 10.0 SWIM | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/site_wise_product_names_info/) |
-| `swim_image_details_info` | `cisco.catalystcenter` | 10.0 SWIM | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/swim_image_details_info/) |
-| `network_device_images_info` | `cisco.catalystcenter` | 10.0 SWIM | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/network_device_images_info/) |
 | `ansible.builtin.uri` | Ansible Core | 2.0, 6.0, 8.0, 9.0 | [docs](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/uri_module.html) |
 
 ### Collection Installation
@@ -470,7 +424,7 @@ from the local site folder or GitHub.
 
 ### Catalyst Center data model
 
-Used by: **1.0–5.0, 7.0–10.0**
+Used by: **1.0–5.0, 7.0–9.0**
 
 | File | Stages |
 |---|---|
@@ -479,7 +433,7 @@ Used by: **1.0–5.0, 7.0–10.0**
 | `device-credentials.yaml` | 3.0, 4.0 |
 | `discovery.yaml` | 4.0, 5.0, 8.0 |
 | `network-profiles.yaml` | 7.0, 9.0 |
-| `swim.yaml` | 10.0 |
+| `swim.yaml` | not used here; read by [campus-swim](../campus-swim/README.md) |
 
 Every file is rooted at `catalyst_center:` and refers to sites by their full
 floor path. At the start of each stage, `catc_common` merges the files,
@@ -487,7 +441,8 @@ validates the cross-references, and rebuilds the `project[]` structure the
 stages use (one entry per site, plus `swim_catalog`). Stages 1.0–9.0 then keep
 only the sites in the inventory variable `settings_sites`
 (`Global/PODS/POD 0/Building P0/Floor 1`, the Cat9kv EVPN fabric, in the lab).
-Stage 10.0 clears that filter and acts on every site enabled in `swim.yaml`.
+The separate [campus-swim](../campus-swim/README.md) pipeline reads the same
+model without that filter.
 
 Print the assembled model, read-only:
 
@@ -582,9 +537,6 @@ playbooks can also be run from the common Ansible root.
                                                templates in CatC (6.0)
                                                profile bound to sites (7.0)
 
-             10.0 SWIM  (run on its own; not in 00_site_deploy.yml)
-                   Requires: devices discovered and assigned (4.0, 5.0)
-                   Reloads the devices it upgrades unless -e swim_activate=false
 
 ```
 

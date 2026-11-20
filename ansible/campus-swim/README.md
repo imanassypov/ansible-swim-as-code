@@ -1,25 +1,41 @@
-# 10.0 — Software Image Management (SWIM)
+# Campus SWIM — Software Image Management
 
-**Playbook:** [`playbooks/10_swim.yml`](../playbooks/10_swim.yml)  
-**Role:** [`roles/swim/`](../roles/swim/)  
+**Playbook:** [`playbooks/swim.yml`](playbooks/swim.yml)  
+**Role:** [`roles/swim/`](roles/swim/)  
 **Safety:** **Disruptive by default — a plain run reloads the switches.** Opt out
 with `-e swim_activate=false` to stage the image without reloading.
+
+## Pipeline layout
+
+A self-contained pipeline, separate from the campus build in
+[campus-evpn](../campus-evpn/README.md). Run it from `ansible/campus-swim/`.
+
+| Path | Purpose |
+|---|---|
+| `ansible.cfg` | Selects this inventory; `roles_path` adds `../campus-evpn/roles` for the shared `catc_common` data model loader |
+| `inventories/lab/hosts.yml` | Catalyst Center connection, `catalyst_center_model_dir`, `settings_sites: []` (every site) |
+| `playbooks/swim.yml` | Entry point |
+| `roles/swim/` | The four SWIM phases |
+
+Catalyst Center API credentials come from the shared vault
+`../campus-evpn/group_vars/all/vault.yml`; see
+[Set up the vaults](../../README.md#set-up-the-vaults).
 
 ## What it accomplishes
 
 Lifts the campus fabric onto a declared IOS-XE image through Catalyst Center.
 This is the campus half of the repository's software-image-as-code workflow:
 the target image is data in `swim.yaml`, reviewed and versioned like any
-other intent, and the stage converges the devices onto it.
+other intent, and the pipeline converges the devices onto it.
 
-The image is declared in [`data-models/catalyst-center/swim.yaml`](../../../data-models/catalyst-center/swim.yaml),
+The image is declared in [`data-models/catalyst-center/swim.yaml`](../../data-models/catalyst-center/swim.yaml),
 one of the functional Catalyst Center data models. Images live once in
 `swim.catalog`; each entry in `swim.sites` names the catalog ids that site wants. Nothing is passed on the command line except the safety
 gates.
 
 ## Data read
 
-[`swim.yaml`](../../../data-models/catalyst-center/swim.yaml) → `catalyst_center.swim.catalog` — the images, declared once:
+[`swim.yaml`](../../data-models/catalyst-center/swim.yaml) → `catalyst_center.swim.catalog` — the images, declared once:
 
 | Field | Purpose |
 | --- | --- |
@@ -79,7 +95,7 @@ tagging and upgrading are different questions — see the box below.
 | 4 rollback | `swim_rollback` | Re-tag previous image and activate it — **disruptive** |
 
 Phase numbers are local to the `swim` role, not the pipeline — the role carries
-no assumption that it is stage 10.0, so it reads correctly if reused elsewhere.
+no assumption about where it runs, so it reads correctly if reused elsewhere.
 Tasks are numbered by their position in the phase — `1.1`, `1.2`, … — and tasks
 contributed by a guard file nest under the step that pulls them in, so `1.7.3`
 is the third check inside step `1.7`.
@@ -89,8 +105,8 @@ single command performs the whole upgrade. Add `-e swim_activate=false` to stop
 after phase 2: the image lands in flash, the devices keep running their current
 version, and the fabric is untouched — the safe business-hours run.
 
-> 🛑 **Stage 10.0 reloads the fabric by default.** It is not part of
-> `00_site_deploy.yml` and is not safe to run casually: the fabric switches at a
+> 🛑 **Campus SWIM reloads the fabric by default.** It is a separate pipeline
+> from campus-evpn, never part of its `00_site_deploy.yml`, and is not safe to run casually: the fabric switches at a
 > site reload together, so the overlay drops for the length of the reload. Use
 > `-e swim_activate=false` when you only mean to stage the image.
 
@@ -103,7 +119,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
 ## Prerequisites
 
-- Stages 1.0–5.0 have run: the site exists and its devices are discovered and
+- campus-evpn stages 1.0–5.0 have run: the site exists and its devices are discovered and
   assigned to the floor.
 - The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is six Catalyst
   9000V switches (`C9KV-UADP-8P`) running IOS-XE 17.18.2. `swim.yaml` enables it
@@ -120,7 +136,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   which is the `catalog.image_base_url` in `swim.yaml`
   (`http://198.18.128.50:8080`). Put both `.bin` files — the upgrade image and
   the rollback image — there, either directly or through the `iosxe-images/`
-  drop folder in the checkout ([details](../../../iosxe-images/README.md)):
+  drop folder in the checkout ([details](../../iosxe-images/README.md)):
 
   ```bash
   # straight into the web root
@@ -153,20 +169,21 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
 ## Running it
 
-Run from the `ansible/` directory with the virtual environment active.
+Run from `ansible/campus-swim/` with the virtual environment active; its
+`ansible.cfg` selects the SWIM inventory (`inventories/lab/hosts.yml`).
 
 
 Full upgrade. **This reloads every device** and drops the overlay until they
 return:
 
 ```bash
-ansible-playbook campus-evpn/playbooks/10_swim.yml
+ansible-playbook playbooks/swim.yml
 ```
 
 Stage the image in flash without reloading — safe during business hours:
 
 ```bash
-ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_activate=false
+ansible-playbook playbooks/swim.yml -e swim_activate=false
 ```
 
 One device type only. `swim_images` takes `swim.catalog` ids, comma-separated,
@@ -174,7 +191,7 @@ and limits the run to those images — no edit to `swim.yaml` and nothing to put
 back afterwards:
 
 ```bash
-ansible-playbook campus-evpn/playbooks/10_swim.yml -e swim_images=cat9kv-26.01.02
+ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.01.02
 ```
 
 A typo there fails the stage rather than quietly upgrading nothing.
@@ -182,15 +199,15 @@ A typo there fails the stage rather than quietly upgrading nothing.
 Emergency rollback to the previous image. **Also reloads every device:**
 
 ```bash
-ansible-playbook campus-evpn/playbooks/10_swim.yml \
+ansible-playbook playbooks/swim.yml \
   -e swim_rollback=true -e swim_rollback_confirm=YES -e swim_reload_ack=RELOAD_OK
 ```
 
 A single phase, or with debug output:
 
 ```bash
-ansible-playbook campus-evpn/playbooks/10_swim.yml --tags swim_distribute
-ansible-playbook campus-evpn/playbooks/10_swim.yml -e catc_debug=true
+ansible-playbook playbooks/swim.yml --tags swim_distribute
+ansible-playbook playbooks/swim.yml -e catc_debug=true
 ```
 
 > **Why rollback is gated but activation is not.** Activation is the point of
@@ -225,7 +242,7 @@ ansible-playbook campus-evpn/playbooks/10_swim.yml -e catc_debug=true
 | `No site in swim.yaml has enabled: true` | The site is missing from `swim.sites`, or `enabled: false` | Add the site with `enabled: true` |
 | `swim images not in swim.catalog` (data model check) | Typo in `swim.sites[].images`, or the id is missing from `swim.catalog` | The message lists the available ids — use one of them |
 | `has enabled: true in swim.yaml but no images` | A site opted in without naming an image, so the stage would upgrade nothing | Add the catalog id, or set `enabled: false` |
-| `is a floor. Golden tagging must target an area or a building` | The site path resolves the tag scope to a floor | Tag scope is the building in the site's floor path; check it matches what stage 1.0 built |
+| `is a floor. Golden tagging must target an area or a building` | The site path resolves the tag scope to a floor | Tag scope is the building in the site's floor path; check it matches what campus-evpn stage 1.0 built |
 | `reports no standard image for …` after tagging succeeded | The tag landed somewhere the site query cannot see, or `device_image_family_name` is not a product name Catalyst Center knows at that site | The message lists the product names the site reports — match one exactly |
 | Import fails 404 / “not found” | The `.bin` was never staged, or `image_file` does not match the staged filename | `ls /var/www/iosxe-images/`, then `curl -sI <image_base_url>/<image_file>` |
 | Import fails NCSW10375 “not the latest or suggested image” | `import_source` is `CCO` and the image is not on Cisco's suggested list | Set `import_source: remote` and stage the image locally |

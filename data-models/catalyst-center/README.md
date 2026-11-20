@@ -10,8 +10,9 @@ software image catalog that keeps sites on a standard IOS-XE image.
 
 The model is split into one self-contained YAML file per function, in the same
 style as the [dc-evpn](../dc-evpn/README.md) Nexus as Code model. The
-[campus-evpn pipeline](../../ansible/campus-evpn/README.md) reassembles them at
-run time. Campus EVPN Day-N templates live in
+[campus-evpn](../../ansible/campus-evpn/README.md) and
+[campus-swim](../../ansible/campus-swim/README.md) pipelines reassemble them at
+run time with the shared `catc_common` loader. Campus EVPN Day-N templates live in
 [`../campus-evpn/BGP_EVPN/<site>/`](../campus-evpn/README.md).
 
 ## Files
@@ -23,7 +24,7 @@ run time. Campus EVPN Day-N templates live in
 | [`device-credentials.yaml`](device-credentials.yaml) | CLI, SNMP v2c and NETCONF credential descriptions, usernames and port | 3.0, 4.0 |
 | [`discovery.yaml`](discovery.yaml) | Device management IPs and discovery job options | 4.0, 5.0, 8.0 |
 | [`network-profiles.yaml`](network-profiles.yaml) | Switching network profile and Day-N/Day-0 template bindings | 7.0, 9.0 |
-| [`swim.yaml`](swim.yaml) | Image catalog and the images each site runs | 10.0 |
+| [`swim.yaml`](swim.yaml) | Image catalog and the images each site runs | campus-swim |
 
 ## Conventions
 
@@ -54,8 +55,8 @@ run time. Campus EVPN Day-N templates live in
    (`HierarchyParent/Area/Bldg/Floor`, `network_settings`, `device_credentials`,
    `device_list`, `discovery`, `network_profile`, `swim`) plus `swim_catalog`.
 4. Keeps only the sites in `settings_sites` (full floor paths). Stages 1.0–9.0
-   use `Global/PODS/POD 0/Building P0/Floor 1`; stage 10.0 clears the filter and
-   covers every site.
+   use `Global/PODS/POD 0/Building P0/Floor 1`; the campus-swim pipeline leaves
+   it empty and covers every site.
 
 Print the assembled model without touching Catalyst Center:
 
@@ -130,7 +131,7 @@ username everywhere.
 | `sites[]` | `site`, `enabled`, `images` (catalog ids) |
 
 The image is tagged golden at the site's building and activated on the devices
-of its floor. See [docs/10-swim.md](../../ansible/campus-evpn/docs/10-swim.md).
+of its floor. See [campus-swim](../../ansible/campus-swim/README.md).
 
 ## Adding a site
 
