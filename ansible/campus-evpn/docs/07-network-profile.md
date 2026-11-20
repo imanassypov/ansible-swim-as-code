@@ -112,7 +112,7 @@ ansible/
 
 The playbook references a shared `settings.json` file located in the project tree:
 
-`Data-Models/campus-evpn/settings.json` is the default
+`Data-Models/catalyst-center/settings.json` is the default
 input data file.
 
 The path is configurable at runtime (see [Running the Playbook](#running-the-playbook)).
@@ -151,7 +151,7 @@ all:
       dnac_log_level: INFO
 
       # Path to the settings.json input file
-      settings_json_path: "../../../Data-Models/campus-evpn/settings.json"
+      settings_json_path: "../../../Data-Models/catalyst-center/settings.json"
 ```
 
 Key variables:
@@ -305,12 +305,12 @@ To create a second profile that spans multiple sites and uses both template type
          else (playbook_dir + '/' + settings_json_path) }}
 ```
 
-`playbook_dir` is an Ansible magic variable that holds the directory containing the playbook file. For a relative path like `../../../Data-Models/campus-evpn/settings.json`, the resolved value would be:
+`playbook_dir` is an Ansible magic variable that holds the directory containing the playbook file. For a relative path like `../../../Data-Models/catalyst-center/settings.json`, the resolved value would be:
 
 ```
 /path/to/repo/ansible/
-../../../Data-Models/campus-evpn/settings.json
-→ /path/to/repo/Data-Models/campus-evpn/settings.json
+../../../Data-Models/catalyst-center/settings.json
+→ /path/to/repo/Data-Models/catalyst-center/settings.json
 ```
 
 You can override `settings_json_path` entirely at runtime:

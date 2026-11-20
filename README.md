@@ -6,7 +6,7 @@ pipeline:
 
 | Environment | Controller | Pipeline | Data model |
 |---|---|---|---|
-| Campus (Catalyst 9000 BGP EVPN) | Cisco Catalyst Center | [ansible/campus-evpn](ansible/campus-evpn/README.md) | [Data-Models/campus-evpn](Data-Models/campus-evpn/README.md), [Data-Models/catalyst-center](Data-Models/catalyst-center/README.md) |
+| Campus (Catalyst 9000 BGP EVPN) | Cisco Catalyst Center | [ansible/campus-evpn](ansible/campus-evpn/README.md) | [Data-Models/catalyst-center](Data-Models/catalyst-center/README.md) (`settings.json`), [Data-Models/campus-evpn](Data-Models/campus-evpn/README.md) (templates) |
 | Data center (VXLAN EVPN) | Cisco Nexus Dashboard | [ansible/dc-evpn](ansible/dc-evpn/README.md) | [Data-Models/dc-evpn](Data-Models/dc-evpn/README.md) |
 
 Campus images are declared in the `swim_catalog` of the Catalyst Center data

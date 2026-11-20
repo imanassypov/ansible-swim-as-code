@@ -43,7 +43,7 @@ README. The campus pipeline uses:
 
 To change a value, run `ansible-vault edit <vault file>`. All vault files are
 git-ignored. Secrets are intentionally absent from
-`Data-Models/campus-evpn/settings.json`, which retains the Cat9kv inventory and
+`Data-Models/catalyst-center/settings.json`, which holds the site inventory and
 topology.
 
 ### 3. Run the pipeline
@@ -387,8 +387,8 @@ Deploys composite Day-N templates to managed devices. A composite template bundl
 #### Function
 
 Converges each site onto the IOS-XE image declared in the Catalyst Center data
-model, `Data-Models/catalyst-center/settings.json` (inventory variable
-`swim_settings_json_path`). Images are declared once in the top-level `swim_catalog`; each `project[].swim` names
+model, `Data-Models/catalyst-center/settings.json`, across every site in it
+(the `settings_buildings` limit does not apply). Images are declared once in the top-level `swim_catalog`; each `project[].swim` names
 the catalog ids that site wants. The role builds one job per (site, image),
 tags the image golden at the building, and upgrades the devices on the floor:
 
@@ -464,13 +464,15 @@ ansible-galaxy collection install -r requirements.yml
 
 ## Input Data Sources
 
-Stages 1.0–5.0 and 7.0–9.0 read the same project `settings.json`; stage 6.0 reads its template source from GitHub; stage 10.0 reads the Catalyst Center data model.
+Every stage except 6.0 reads the single Catalyst Center data model, [`Data-Models/catalyst-center/settings.json`](../../Data-Models/catalyst-center/settings.json) (inventory variable `settings_json_path`). Stage 6.0 reads its templates from the local site folder or GitHub.
 
 ### `settings.json`
 
-Used by: **1.0–5.0, 7.0–9.0**
+Used by: **1.0–5.0, 7.0–10.0**
 
-Each `project[]` entry describes a site hierarchy, network settings, device credential labels, comma-separated `device_list`, network profile, and wired device discovery options. The Cat9kv device list and topology remain in this file. It has no `lab` or wireless/WLC configuration.
+The file holds every Catalyst Center site. Stages 1.0–9.0 keep only the `project[]` entries whose `HierarchyBldg` is listed in the inventory variable `settings_buildings` (`Building P0`, the Cat9kv EVPN fabric, in the lab), so the Traditional `Building P1` entry is ignored by the campus build. Stage 10.0 clears that filter and acts on every site with `swim.enabled: true`.
+
+Each `project[]` entry describes a site hierarchy, network settings, device credential labels, comma-separated `device_list`, network profile, and wired device discovery options.
 
 The `discovery` object is optional; defaults preserve the existing MULTI RANGE/SSH behavior. This lab uses `preferred_mgmt_ip_method: UseLoopBack` with the six fabric nodes' Loopback0 addresses. The object supports `enabled`, `discovery_name`, `discovery_type`, `protocol_order`, `retry`, `timeout`, `preferred_mgmt_ip_method`, `enable_netconf`, and `netconf_port`.
 
@@ -478,20 +480,16 @@ Credential descriptions and usernames remain in settings. Passwords, enable pass
 
 ```
 Data-Models/
+├── catalyst-center/
+│   └── settings.json          # sites, settings, profiles, swim_catalog
 └── campus-evpn/
-    └── settings.json
+    └── BGP_EVPN/<site>/        # Day-N templates per campus site
 ```
 
-### Catalyst Center data model (`swim_catalog`)
-
-Used by: **10.0**
-
-Stage 10.0 reads [`Data-Models/catalyst-center/settings.json`](../../Data-Models/catalyst-center/settings.json),
-set by the inventory variable `swim_settings_json_path`. Its top-level
-`swim_catalog` declares the IOS-XE images once (file, version, rollback file,
+The top-level `swim_catalog` declares the IOS-XE images once (file, version, rollback file,
 SWIM family and inventory family/series), and each project's `swim` block
-(`enabled`, `images`) selects catalog ids for that site. See
-[docs/10-swim.md](docs/10-swim.md#data-read).
+(`enabled`, `images`) selects catalog ids for that site; stage 10.0 reads both.
+See [docs/10-swim.md](docs/10-swim.md#data-read).
 
 ### GitHub Repository
 

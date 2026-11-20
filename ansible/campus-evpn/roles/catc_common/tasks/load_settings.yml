@@ -17,6 +17,18 @@
   ansible.builtin.set_fact:
     catc_common_settings_data: "{{ lookup('ansible.builtin.file', catc_common_resolved_json_path) | from_json }}"
 
+# Data-Models/catalyst-center/settings.json holds every Catalyst Center site.
+# settings_buildings limits a pipeline to its own sites by HierarchyBldg; an
+# empty list keeps them all.
+- name: Limit projects to settings_buildings
+  ansible.builtin.set_fact:
+    catc_common_settings_data: >-
+      {{ catc_common_settings_data | combine({'project':
+           catc_common_settings_data.project | default([])
+           | selectattr('HierarchyBldg', 'defined')
+           | selectattr('HierarchyBldg', 'in', settings_buildings) | list}) }}
+  when: settings_buildings | default([]) | length > 0
+
 - name: Validate project settings
   ansible.builtin.assert:
     that:

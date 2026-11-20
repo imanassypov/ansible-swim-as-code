@@ -1,10 +1,12 @@
-# TRADITIONAL Project — Settings Reference
+# Catalyst Center Data Model — Settings Reference
 
 > **As-Built Documentation**
 > **Authors:** Keith Baldwin — Solutions Engineer — Automation HyperSpecialist (kebaldwi@cisco.com)
 > **Copyright © 2024–2026 Cisco Systems, Inc. All rights reserved.**
 
-This document describes the structure and purpose of [`settings.json`](settings.json) — the single source of truth that drives the entire Traditional switching automation lifecycle across Cisco Workflows, Ansible, and Python tooling paths.
+This document describes the structure and purpose of [`settings.json`](settings.json) — the single source of truth for every site managed through Cisco Catalyst Center: the campus BGP EVPN site (`Building P0`, Cat9kv fabric) and the Traditional switching site (`Building P1`, C9300), plus the software image catalog used to keep them on a standard IOS-XE image.
+
+The campus-evpn Ansible pipeline reads this file through `settings_json_path`. Stages 1.0–9.0 build only the sites listed in the inventory variable `settings_buildings` (`Building P0` in the lab); stage 10.0 (SWIM) works across every site. The campus EVPN Day-N templates live next door in [`../campus-evpn/BGP_EVPN/<site>/`](../campus-evpn/README.md).
 
 ---
 
@@ -17,6 +19,7 @@ This document describes the structure and purpose of [`settings.json`](settings.
    - [Site Hierarchy Fields](#site-hierarchy-fields)
    - [Network Settings](#network-settings)
    - [Device Credentials](#device-credentials)
+   - [Discovery](#discovery)
    - [Device List](#device-list)
    - [Network Profile](#network-profile)
    - [Software Image Management (SWIM)](#software-image-management-swim)
@@ -29,7 +32,7 @@ This document describes the structure and purpose of [`settings.json`](settings.
 
 ## Purpose
 
-`settings.json` is the declarative configuration intent file for the TRADITIONAL project. It defines every site-specific parameter that the automation tooling needs to:
+`settings.json` is the declarative configuration intent file for every Catalyst Center site in this repository. It defines every site-specific parameter that the automation tooling needs to:
 
 1. **Build the site hierarchy** in Catalyst Center (Area → Building → Floor)
 2. **Apply network settings** per site (DNS, DHCP, NTP, SNMP, Syslog, NetFlow, AAA, banner)
@@ -99,6 +102,7 @@ settings.json
     │   ├── snmp_v2c_read{}            # SNMP v2c read-only community
     │   ├── snmp_v2c_write{}           # SNMP v2c read-write community
     │   └── netconf_credential{}       # NETCONF credential and port
+    ├── discovery{}                    # Optional wired discovery options
     ├── device_list                    # Comma-separated discovery IP string
     ├── network_profile{}              # Template-to-site binding definition
     │   ├── profile_name               # Switching profile name in Catalyst Center
@@ -275,6 +279,24 @@ NETCONF over SSH credential.
 
 ---
 
+### Discovery
+
+The optional `discovery` object controls wired Catalyst Center discovery.
+`preferred_mgmt_ip_method` accepts `None` or `UseLoopBack`. This lab uses
+`UseLoopBack` and lists the fabric nodes' Loopback0 IPs in `device_list`.
+
+| Field | Description |
+|-------|-------------|
+| `enabled` | Set to `false` to skip this project's discovery entry. |
+| `discovery_type` | Discovery type, typically `MULTI RANGE` for individual IPs. |
+| `protocol_order` | Protocol preference, such as `ssh`. |
+| `retry`, `timeout` | Connection retries and timeout values. |
+| `preferred_mgmt_ip_method` | `UseLoopBack` prefers the device loopback; `None` retains each discovery IP. |
+| `enable_netconf`, `netconf_port` | Include NETCONF discovery and configure its port. |
+
+---
+
+
 ### Device List
 
 `device_list` is a comma-separated string of management IP addresses for all devices at this site. It is used by the discovery and provisioning stages of the tooling.
@@ -362,7 +384,7 @@ Set individual fields to `null` and `TemplateTarget` to `[]` when no Day-0 templ
 This is the software image data model for sites managed by Catalyst Center. It
 is read by the campus-evpn SWIM stage, 10.0
 ([docs](../../ansible/campus-evpn/docs/10-swim.md)), through the inventory
-variable `swim_settings_json_path`.
+variable `settings_json_path`.
 
 Images are declared once in the top-level `swim_catalog`, and each project opts
 in with a `swim` block that names catalog ids. Catalyst Center tags the image

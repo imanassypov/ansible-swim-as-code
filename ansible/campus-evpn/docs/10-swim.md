@@ -20,7 +20,7 @@ gates.
 ## Data read
 
 The Catalyst Center data model, [`Data-Models/catalyst-center/settings.json`](../../../Data-Models/catalyst-center/settings.json)
-(inventory variable `swim_settings_json_path`) → `swim_catalog` — the images, declared once:
+(inventory variable `settings_json_path`) → `swim_catalog` — the images, declared once:
 
 | Field | Purpose |
 | --- | --- |

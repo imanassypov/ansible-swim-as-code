@@ -173,7 +173,7 @@ ansible/
 The playbook reads from the shared `settings.json` data model:
 
 ```
-Data-Models/campus-evpn/settings.json
+Data-Models/catalyst-center/settings.json
 ```
 
 ---
@@ -205,7 +205,7 @@ all:
       catc_verify:  false
       catc_debug:   false
 
-      settings_json_path: "{{ inventory_dir }}/../../../../Data-Models/campus-evpn/settings.json"
+      settings_json_path: "{{ inventory_dir }}/../../../../Data-Models/catalyst-center/settings.json"
 ```
 
 | Variable | Purpose |
