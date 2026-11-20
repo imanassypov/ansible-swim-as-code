@@ -82,9 +82,3 @@ tracked `*.example` template. The real vault files are git-ignored.
    ansible-vault view campus-evpn/group_vars/all/vault.yml
    ansible-vault edit campus-evpn/group_vars/all/vault.yml
    ```
-
-## Origin
-
-Seeded from the `cl27-feat-evpn-rebase` branch of TECOPS-2599 (Cisco Live 2026),
-limited to the Ansible pipelines and data models. CML topologies, Cisco
-Workflows, Python examples and lab guides remain in that repository.
