@@ -5,5 +5,5 @@
 # "Set up the vaults" in the repository README.
 
 # Secrets are injected at runtime; do not put them in the data-models/catalyst-center/ files.
-catc_network_aaa_shared_secret: "replace_with_network_aaa_secret"
-catc_client_and_endpoint_aaa_shared_secret: "replace_with_client_aaa_secret"
+catc_network_aaa_shared_secret: "C1sco12345"
+catc_client_and_endpoint_aaa_shared_secret: "C1sco12345"
