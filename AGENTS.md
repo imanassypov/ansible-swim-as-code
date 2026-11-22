@@ -96,6 +96,22 @@ campus EVPN pipeline.
   `cat9kv-27.1-dev`; rollback image for both is 17.15.03 (older than the running
   17.18.2, so rollback = downgrade; no 17.18.2 image was staged).
 - Uses `cisco.catalystcenter` (2.14.0) modules; other stages use `cisco.dnac` 6.46.0.
+- **Known issue, 26.2 throttle build only** (verified 2026-11-22): on
+  `BLD_V262_THROTTLE_LATEST_20260529_003538`, `write memory` prints
+  `% Error using the collection` before `[OK]` (Border-01/02). 17.18.02
+  (Spine-01) prints a clean `Building configuration... [OK]`. Meaning unknown,
+  nothing in `show logging`; whether the save completes is unproven. Effects:
+  - Catalyst Center's post-activation commit failed on Border-02 with NCSW10328
+    (timeout on `write mem`) and on Border-01 with "Sync device failed", leaving
+    the image Activated & Uncommitted (`U`, auto-abort ~2 h rollback).
+  - Ansible `cisco.ios` treats the `% Error` line as a command failure, so a
+    `write memory` + `install commit` batch stops before the commit.
+  - Fix used: `install commit` on its own over SSH. Both borders are now `C` and
+    `DEVICE_UP_TO_DATE` on 26.2.
+  - Decision: an automated commit-recovery step was added to campus-swim and then
+    reverted (`1b1cf09`, reverted by `c854add`): the problem is specific to this
+    pre-release build, not to released IOS-XE. Do not reintroduce it; if a device
+    is left `U`, run `install commit` by hand before the auto-abort timer expires.
 
 ## DC SWIM (dc-swim pipeline)
 
