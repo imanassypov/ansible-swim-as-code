@@ -109,7 +109,7 @@
                 'protocol_order': disc.protocol_order | default('ssh'),
                 'retry': disc.retry | default(5) | int,
                 'timeout': disc.timeout | default(3) | int,
-                'preferred_mgmt_ip_method': disc.preferred_mgmt_ip_method | default('UseLoopBack'),
+                'preferred_mgmt_ip_method': disc.preferred_mgmt_ip_method | default('None'),
                 'global_credentials': global_credentials
               } -%}
               {%- if enable_netconf and netconf -%}

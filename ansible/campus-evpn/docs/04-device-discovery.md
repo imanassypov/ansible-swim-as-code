@@ -205,19 +205,19 @@ and NETCONF port. Omitting it preserves the defaults shown below.
 `device_list` is a **comma-separated string** of management IP addresses (not a JSON array). The playbook splits and trims the string into an `ip_address_list` for the discovery module.
 
 ```json
-"device_list": "198.19.1.1,198.19.1.2,198.19.1.3,198.19.1.4,198.19.1.5,198.19.1.6"
+"device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
 ```
 
 **After splitting:**
 
 ```yaml
 ip_address_list:
-  - 198.19.1.1
-  - 198.19.1.2
-  - 198.19.1.3
-  - 198.19.1.4
-  - 198.19.1.5
-  - 198.19.1.6
+  - 198.18.1.101
+  - 198.18.1.102
+  - 198.18.1.103
+  - 198.18.1.104
+  - 198.18.1.105
+  - 198.18.1.106
 ```
 
 > Entries where `device_list` is `null` (e.g., area or building nodes that have no directly managed devices) are automatically skipped.
@@ -261,7 +261,7 @@ This reconstructed path is used as the `discovery_name` passed to the module, so
       "HierarchyBldg":   "Building P0",
       "HierarchyFloor":  "Floor 1",
       "HierarchyBldgAddress": "300 E Tasman Dr, San Jose, CA",
-      "device_list": "198.19.1.1,198.19.1.2,198.19.1.3,198.19.1.4,198.19.1.5,198.19.1.6",
+      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106",
       "device_credentials": {
         "cli_credential":     { "description": "CLI-net-admin", "username": "net-admin" },
         "snmp_v2c_read":      { "description": "RO" },
@@ -275,7 +275,7 @@ This reconstructed path is used as the `discovery_name` passed to the module, so
             "TemplateName":   "BGP-EVPN-BUILD.j2",
             "TemplateTag":    "DEMO",
             "Project":        "Building P0",
-            "TemplateTarget": ["198.19.1.1","198.19.1.2","198.19.1.3","198.19.1.4","198.19.1.5","198.19.1.6"],
+            "TemplateTarget": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104","198.18.1.105","198.18.1.106"],
             "DeployTemplate": true
           }
         ]
@@ -345,7 +345,7 @@ The path is resolved to absolute, then `lookup('file', catc_common_resolved_json
             'protocol_order': 'ssh',
             'retry': 5,
             'timeout': 3,
-            'preferred_mgmt_ip_method': 'UseLoopBack',
+            'preferred_mgmt_ip_method': 'None',
             'discovery_specific_credentials': {'net_conf_port': '830'},
             'global_credentials': {
               'cli_credentials_list':          [{'description': 'CLI-net-admin', 'username': 'net-admin'}],
@@ -368,23 +368,23 @@ Input entry:
   HierarchyArea:   "POD 0"
   HierarchyBldg:   "Building P0"
   HierarchyFloor:  "Floor 1"
-  device_list:     "198.19.1.1,198.19.1.2,198.19.1.3"
+  device_list:     "198.18.1.101,198.18.1.102,198.18.1.103"
 
 Processing:
   1. entry.device_list is truthy → enter block
   2. site_path = "Global/PODS/POD 0/Building P0/Floor 1"
-  3. ips = ["198.19.1.1", "198.19.1.2", "198.19.1.3"]
+  3. ips = ["198.18.1.101", "198.18.1.102", "198.18.1.103"]
   4. Build disc dict with site_path as discovery_name
 
 Output discovery_list[0]:
   {
     "discovery_name":           "Global/PODS/POD 0/Building P0/Floor 1",
     "discovery_type":           "MULTI RANGE",
-    "ip_address_list":          ["198.19.1.1", "198.19.1.2", "198.19.1.3"],
+    "ip_address_list":          ["198.18.1.101", "198.18.1.102", "198.18.1.103"],
     "protocol_order":           "ssh",
     "retry":                    5,
     "timeout":                  3,
-    "preferred_mgmt_ip_method": "UseLoopBack",
+    "preferred_mgmt_ip_method": "None",
     "discovery_specific_credentials": { "net_conf_port": "830" },
     "global_credentials": {
       "cli_credentials_list":          [{"description": "CLI-net-admin", "username": "net-admin"}],
@@ -448,7 +448,7 @@ The `global_credentials` block contains **description + username** pairs only, n
 | `retry` | `5` | Number of connection retry attempts per device. |
 | `timeout` | `3` | Seconds to wait for each connection attempt. |
 | `discovery_specific_credentials.net_conf_port` | `830` | NETCONF port passed to the discovery job. Must be placed under `discovery_specific_credentials` — the module reads it from there only. A top-level `netconf_port` field is silently ignored. |
-| `preferred_mgmt_ip_method` | `UseLoopBack` for this lab | Prefers device loopback interfaces as the management IP. Use `None` to retain the discovery IP. |
+| `preferred_mgmt_ip_method` | `None` for this lab (default) | Keeps the discovered IP — the out-of-band Gi0/0 address in `Mgmt-vrf` — as the management IP. `UseLoopBack` would switch management to a loopback. |
 
 ---
 
@@ -458,11 +458,11 @@ The `global_credentials` block contains **description + username** pairs only, n
 settings.json
 └── project[]
     └── [n].device_list  (non-null entries only)
-        "198.19.1.1,198.19.1.2, 198.19.1.3"
+        "198.18.1.101,198.18.1.102, 198.18.1.103"
               │
               ▼ Step 2 — reconstruct site path + split(',') | map('trim') | list
         site_path       = "Global/PODS/POD 0/Building P0/Floor 1"
-        ip_address_list = ["198.19.1.1", "198.19.1.2", "198.19.1.3"]
+        ip_address_list = ["198.18.1.101", "198.18.1.102", "198.18.1.103"]
               │
               ▼ Build disc dict
         discovery_list[n] = {
@@ -490,13 +490,13 @@ settings.json
   "HierarchyArea": "POD 0",
   "HierarchyBldg": "Building P0",
   "HierarchyFloor": "Floor 1",
-  "device_list": "198.19.1.1,198.19.1.2,198.19.1.3,198.19.1.4,198.19.1.5,198.19.1.6",
+  "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106",
   "discovery": {
     "discovery_type": "MULTI RANGE",
     "protocol_order": "ssh",
     "retry": 5,
     "timeout": 3,
-    "preferred_mgmt_ip_method": "UseLoopBack",
+    "preferred_mgmt_ip_method": "None",
     "enable_netconf": true,
     "netconf_port": "830"
   }
@@ -513,11 +513,11 @@ payload.
 {
   "discovery_name":              "Global/PODS/POD 0/Building P0/Floor 1",
   "discovery_type":              "MULTI RANGE",
-  "ip_address_list":             ["198.19.1.1", "198.19.1.2", "198.19.1.3", "198.19.1.4", "198.19.1.5", "198.19.1.6"],
+  "ip_address_list":             ["198.18.1.101", "198.18.1.102", "198.18.1.103", "198.18.1.104", "198.18.1.105", "198.18.1.106"],
   "protocol_order":              "ssh",
   "retry":                       5,
   "timeout":                     3,
-  "preferred_mgmt_ip_method":    "UseLoopBack",
+  "preferred_mgmt_ip_method":    "None",
   "discovery_specific_credentials": { "net_conf_port": "830" },
   "global_credentials": {
     "cli_credentials_list":          [{ "description": "CLI-net-admin", "username": "net-admin" }],
@@ -587,7 +587,7 @@ ok: [catalyst_center] => {
     "msg": [
         "Device discovery submitted successfully",
         "Discovery tasks run: 1",
-        "Devices targeted: 198.19.1.1, 198.19.1.2, 198.19.1.3, 198.19.1.4, 198.19.1.5, 198.19.1.6"
+        "Devices targeted: 198.18.1.101, 198.18.1.102, 198.18.1.103, 198.18.1.104, 198.18.1.105, 198.18.1.106"
     ]
 }
 

@@ -207,13 +207,14 @@ reconstructed site path from each entry becomes the target site for its IPs.
 
 ### The `device_list` Field
 
-`device_list` is a **comma-separated string** of management IP addresses matching the addresses used during discovery. These must be the management IPs as CatC resolved them — if `preferred_mgmt_ip_method: UseLoopBack` was used in playbook 4.0, these must be the loopback addresses.
+`device_list` is a **comma-separated string** of management IP addresses matching the addresses used during discovery. These must be the management IPs as CatC resolved them — if `preferred_mgmt_ip_method: None` was used in playbook 4.0, these must be the loopback addresses.
 
-This lab sets `preferred_mgmt_ip_method` to `UseLoopBack`; `device_list`
-contains those six loopback addresses.
+This lab discovers the switches on their out-of-band GigabitEthernet0/0
+addresses in `Mgmt-vrf` (`preferred_mgmt_ip_method: None`); `device_list`
+contains those six addresses.
 
 ```json
-"device_list": "198.19.1.1,198.19.1.2,198.19.1.3,198.19.1.4,198.19.1.5,198.19.1.6"
+"device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
 ```
 
 ### Site Path Reconstruction
@@ -256,7 +257,7 @@ HierarchyFloor:  "Floor 1"
       "HierarchyArea":   "POD 0",
       "HierarchyBldg":   "Building P0",
       "HierarchyFloor":  "Floor 1",
-      "device_list": "198.19.1.1,198.19.1.2,198.19.1.3,198.19.1.4,198.19.1.5,198.19.1.6"
+      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
     }
   ]
 }
@@ -330,13 +331,13 @@ The path is resolved to absolute, then `lookup('file', catc_common_resolved_json
 ```
 Input (1 entry with device_list):
   HierarchyParent/Area/Bldg/Floor → "Global/PODS/POD 0/Building P0/Floor 1"
-  device_list: "198.19.1.1,198.19.1.2,198.19.1.3,198.19.1.4,198.19.1.5,198.19.1.6"
+  device_list: "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
 
 Output site_device_map:
   {
     "Global/PODS/POD 0/Building P0/Floor 1": [
-      "198.19.1.1", "198.19.1.2", "198.19.1.3",
-      "198.19.1.4", "198.19.1.5", "198.19.1.6"
+      "198.18.1.101", "198.18.1.102", "198.18.1.103",
+      "198.18.1.104", "198.18.1.105", "198.18.1.106"
     ]
   }
 ```
@@ -408,20 +409,20 @@ The `assign_device_to_site` module expects the `device` parameter as a **list of
 ```yaml
 # Correct format
 device:
-  - ip: "198.19.1.1"
-  - ip: "198.19.1.2"
-  - ip: "198.19.1.3"
+  - ip: "198.18.1.101"
+  - ip: "198.18.1.102"
+  - ip: "198.18.1.103"
 
 # Incorrect — will fail
 device:
-  - "198.19.1.1"
-  - "198.19.1.2"
+  - "198.18.1.101"
+  - "198.18.1.102"
 ```
 
 **Complete transformation example:**
 
 ```
-site_device_map["Global/.../Floor 1"] = ["198.19.1.1", "198.19.1.2"]
+site_device_map["Global/.../Floor 1"] = ["198.18.1.101", "198.18.1.102"]
 
 site_info result for "Global/.../Floor 1":
   → id = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
@@ -429,8 +430,8 @@ site_info result for "Global/.../Floor 1":
 assign_device_to_site call:
   siteId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
   device:
-    - ip: "198.19.1.1"
-    - ip: "198.19.1.2"
+    - ip: "198.18.1.101"
+    - ip: "198.18.1.102"
 
 API endpoint: POST /dna/intent/api/v1/assign-device-to-site/{siteId}/device
 ```
@@ -460,8 +461,8 @@ settings.json
               ▼ Step 2 — reconstruct site path + dict accumulation
     site_device_map = {
       "Global/PODS/POD 0/Building P0/Floor 1": [
-        "198.19.1.1", "198.19.1.2", "198.19.1.3",
-        "198.19.1.4", "198.19.1.5", "198.19.1.6"
+        "198.18.1.101", "198.18.1.102", "198.18.1.103",
+        "198.18.1.104", "198.18.1.105", "198.18.1.106"
       ]
     }
               │
@@ -472,7 +473,7 @@ settings.json
               ▼ Step 4 — IP list → [{ip: ...}] objects + assign
     cisco.dnac.assign_device_to_site:
       siteId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      device: [{ip: "198.19.1.1"}, {ip: "198.19.1.2"}, ...]
+      device: [{ip: "198.18.1.101"}, {ip: "198.18.1.102"}, ...]
 
     → POST /dna/intent/api/v1/assign-device-to-site/{siteId}/device
 ```
@@ -485,7 +486,7 @@ settings.json
   "HierarchyArea": "POD 0",
   "HierarchyBldg": "Building P0",
   "HierarchyFloor": "Floor 1",
-  "device_list": "198.19.1.1,198.19.1.2,198.19.1.3,198.19.1.4,198.19.1.5,198.19.1.6"
+  "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
 }
 ```
 
@@ -497,8 +498,8 @@ path from the hierarchy fields, and merges devices assigned to the same path.
 ```json
 {
   "Global/PODS/POD 0/Building P0/Floor 1": [
-    "198.19.1.1", "198.19.1.2", "198.19.1.3",
-    "198.19.1.4", "198.19.1.5", "198.19.1.6"
+    "198.18.1.101", "198.18.1.102", "198.18.1.103",
+    "198.18.1.104", "198.18.1.105", "198.18.1.106"
   ]
 }
 ```
@@ -509,8 +510,8 @@ path from the hierarchy fields, and merges devices assigned to the same path.
 {
   "siteId": "5b689937-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
   "device": [
-    { "ip": "198.19.1.1" }, { "ip": "198.19.1.2" }, { "ip": "198.19.1.3" },
-    { "ip": "198.19.1.4" }, { "ip": "198.19.1.5" }, { "ip": "198.19.1.6" }
+    { "ip": "198.18.1.101" }, { "ip": "198.18.1.102" }, { "ip": "198.18.1.103" },
+    { "ip": "198.18.1.104" }, { "ip": "198.18.1.105" }, { "ip": "198.18.1.106" }
   ]
 }
 ```
@@ -598,7 +599,7 @@ After assignment, devices appear under the correct site in **CatC → Provision 
 | `Device not found` | Device IP not in the CatC inventory | Run playbook 4.0 first to discover the devices |
 | `Device already assigned` | Device already in the correct site | Idempotent — the module will not error, it confirms the existing assignment |
 | `response[0].id` KeyError | `site_info` returned empty `response` | Verify the reconstructed site path matches exactly what was created in 1.0 (case-sensitive, spaces included) |
-| `IP must match management IP` | CatC resolved to loopback but input has interface IP | Use the loopback IP (same address used as `preferred_mgmt_ip_method: UseLoopBack` in 4.0) |
+| `IP must match management IP` | The management IP Catalyst Center recorded differs from the input | Use the address Catalyst Center lists as management IP — the out-of-band Gi0/0 address discovered in 4.0 (`preferred_mgmt_ip_method: None`) |
 | `dnac_version mismatch` | SDK version exceeds appliance version | Set `dnac_version: "3.1.6.0"` for the CatC 3.1.6 appliance |
 | TLS errors | Self-signed certificate | Set `dnac_verify: false` for lab environments |
 | Assignment succeeds but device not in site | CatC propagation delay | Wait 30–60 seconds and refresh the CatC inventory view |
