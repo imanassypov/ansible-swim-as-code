@@ -90,13 +90,14 @@ campus EVPN pipeline.
   `http://198.18.128.50:8080/`, all HTTP 200): Cat9kv naming is
   `cat9kv-universalk9.<version>.bin`:
   `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin` (26.2 throttle),
-  `cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin` (27.1 dev),
+  `cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin` (27.1 dev, staged but not in the catalog),
   `cat9kv-universalk9.17.15.03.SPA.bin`.
 - `swim.yaml` catalog: `cat9kv-26.2-throttle` (Building P0 spines and leafs,
   `device_role: [DISTRIBUTION, ACCESS]`), `cat9kv-17.15.03` (Building P0 borders,
-  `BORDER ROUTER`, `activate_lower_image_version: true`, no rollback image) and
-  `cat9kv-27.1-dev` (unused). A catalog `device_role` may be a list; the role
-  expands it to one work-list row per role. Rollback image for 26.2 and 27.1 is 17.15.03 (older than the running
+  `BORDER ROUTER`, `activate_lower_image_version: true`, no rollback image). The
+  27.1 dev entry was removed (testing uses 26.2 and 17.15 only). A catalog
+  `device_role` may be a list; the role expands it to one work-list row per
+  role. Rollback image for 26.2 is 17.15.03 (older than the running
   17.18.2, so rollback = downgrade; no 17.18.2 image was staged).
 - Uses `cisco.catalystcenter` (2.14.0) modules; other stages use `cisco.dnac` 6.46.0.
 - **Q200 variant (CML `cat9000v-q200`)**: CML topology v13

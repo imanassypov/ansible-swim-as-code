@@ -122,15 +122,18 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 - campus-evpn stages 1.0–5.0 have run: the site exists and its devices are discovered and
   assigned to the floor.
 - The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is six Catalyst
-  9000V switches (`C9KV-UADP-8P`) running IOS-XE 17.18.2. `swim.yaml` enables it
-  with catalog entry `cat9kv-26.2-throttle`, whose family and series names are the
-  ones Catalyst Center reports for these switches: SWIM family `Cisco Catalyst
-  9000 UADP 8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco
-  Catalyst 9000 Series Virtual Switches`. Its image is the 26.2 throttle build
-  `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin`; a second entry,
-  `cat9kv-27.1-dev`, holds the 27.1.0.8 Polaris dev build. The rollback image
-  for both is `cat9kv-universalk9.17.15.03.SPA.bin`, older than the running 17.18.2, so a
-  rollback is a downgrade.
+  9000V Q200 switches (`C9KV-Q200-8P`) running IOS-XE 17.18.2. `swim.yaml`
+  enables two catalog entries, both with the family and series names Catalyst
+  Center reports for these switches: SWIM family `Cisco Catalyst 9000 SiliconOne
+  8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco Catalyst 9000
+  Series Virtual Switches`.
+  - `cat9kv-26.2-throttle`, the 26.2 throttle build
+    `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin`, for the
+    spines and leafs (`[DISTRIBUTION, ACCESS]`). Its rollback image is
+    `cat9kv-universalk9.17.15.03.SPA.bin`, older than the running 17.18.2, so a
+    rollback is a downgrade.
+  - `cat9kv-17.15.03`, `cat9kv-universalk9.17.15.03.SPA.bin`, for the borders
+    (`BORDER ROUTER`, `activate_lower_image_version: true`, no rollback image).
 - `swim.catalog.images[]` has an entry whose family and series names match the
   devices at the site, and the site's `swim.sites[].enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects

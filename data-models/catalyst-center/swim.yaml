@@ -44,18 +44,6 @@ catalyst_center:
           activate_lower_image_version: true
           device_upgrade_mode: install
           distribute_if_needed: true
-        - id: cat9kv-27.1-dev
-          image_file: cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin
-          image_version: "27.1.0.8 Polaris dev build 20260617"
-          rollback_image_file: cat9kv-universalk9.17.15.03.SPA.bin
-          rollback_image_version: "17.15.03"
-          device_role: ALL
-          device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch
-          device_family_name: Switches and Hubs
-          device_series_name: Cisco Catalyst 9000 Series Virtual Switches
-          activate_lower_image_version: false
-          device_upgrade_mode: install
-          distribute_if_needed: true
     sites:
       - site: Global/PODS/POD 0/Building P0/Floor 1
         enabled: true
