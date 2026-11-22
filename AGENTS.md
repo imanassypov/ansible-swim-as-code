@@ -165,4 +165,6 @@ campus EVPN pipeline.
 - `ansible-lint` (production profile) on changed roles/playbooks.
 - Check Markdown links resolve; verify on the server with read-only runs.
 - macOS filesystem is case-insensitive: case-only renames need a two-step `git mv`.
-- Commits include the `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer.
+- **Never** add a `Co-authored-by: Copilot` (or any Copilot attribution) trailer
+  to commit messages — the user's standing preference, also set globally in
+  `~/.copilot/copilot-instructions.md`. Earlier commits in history still carry it.
