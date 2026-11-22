@@ -1,0 +1,161 @@
+---
+# =============================================================================
+# swim / tasks/commit_recovery.yml  —  helper for phase 3
+# =============================================================================
+# Finishes an activation Catalyst Center gave up on after the reload.
+#
+# Catalyst Center reloads the device, waits a fixed time, then runs
+# `write memory` and `install commit`. A slow-booting device (Cat9kv in CML
+# takes minutes) is often not ready yet, so the commit fails with NCSW10328
+# ("Connection timed-out while executing the command write mem") or the
+# post-reload inventory sync fails. The device is then running the new image
+# but Activated & Uncommitted (`U`), and the install auto-abort timer reloads
+# it back onto the old image when it expires.
+#
+# For every device in the activation's failed list this helper waits for SSH,
+# runs `install commit` if anything is still `U`, verifies the commit, and
+# resyncs the device in Catalyst Center. Devices it cannot
+# commit are left out of swim_recovered_ips, so phase 3 still fails for them.
+#
+# Pre:  _swim_activate (phase 3 results), device CLI credentials from
+#       swim_device_credentials_vault, CLI username from
+#       device-credentials.yaml
+# Post: swim_recovered_ips — management IPs committed by this helper
+# =============================================================================
+
+- name: "3.4.1 | List devices whose activation did not finish"
+  ansible.builtin.set_fact:
+    _swim_recover_ips: >-
+      {{ _swim_activate.results
+         | map(attribute='response') | map('default', {}, true)
+         | map(attribute='failed') | map('default', [], true) | flatten
+         | map(attribute='devices') | map('default', [], true) | flatten
+         | unique | list }}
+    _swim_cli_username: >-
+      {{ catc_common_settings_data.project
+         | map(attribute='device_credentials') | map('default', {}, true)
+         | map(attribute='cli_credential') | map('default', {}, true)
+         | map(attribute='username') | select('defined') | first | default('') }}
+    swim_recovered_ips: []
+    # `show install summary` package lines, e.g. "IMG   U    26.02.01.0.901".
+    _swim_uncommitted: '(?m)^\S+\s+U\s'
+    _swim_committed: '(?m)^\S+\s+C\s'
+
+- name: "3.4.2 | Load the device CLI credentials"
+  ansible.builtin.include_vars:
+    file: "{{ swim_device_credentials_vault }}"
+  when:
+    - _swim_recover_ips | length > 0
+    - catc_device_credential_secrets is not defined
+    - swim_device_credentials_vault is file
+
+- name: "3.4.3 | Recovery needs the device CLI credentials"
+  ansible.builtin.assert:
+    that:
+      - _swim_cli_username | length > 0
+      - (catc_device_credential_secrets.cli_credential.password | default('')) | length > 0
+    fail_msg: >-
+      Cannot finish the activation on {{ _swim_recover_ips | join(', ') }}: no CLI
+      username in device-credentials.yaml or no cli_credential.password in
+      {{ swim_device_credentials_vault }}. Commit by hand on each
+      device (`install commit`) before the auto-abort timer rolls it back.
+  when: _swim_recover_ips | length > 0
+
+- name: "3.4.4 | Recover each device"
+  when: _swim_recover_ips | length > 0
+  block:
+    - name: "3.4.4.1 | Wait for SSH after the reload"
+      ansible.builtin.wait_for:
+        host: "{{ item }}"
+        port: 22
+        timeout: "{{ swim_commit_wait_timeout }}"
+      loop: "{{ _swim_recover_ips }}"
+
+    # Delegated tasks take their connection settings from the target host, not
+    # from this play's host, so each device becomes an in-memory host carrying
+    # its own CLI credentials.
+    - name: "3.4.4.2 | Register the devices for SSH"
+      ansible.builtin.add_host:
+        name: "{{ item }}"
+        groups: [swim_commit_recovery]
+        ansible_connection: ansible.netcommon.network_cli
+        ansible_network_os: cisco.ios.ios
+        ansible_user: "{{ _swim_cli_username }}"
+        ansible_password: "{{ catc_device_credential_secrets.cli_credential.password }}"
+        ansible_become: true
+        ansible_become_method: enable
+        ansible_become_password: "{{ catc_device_credential_secrets.cli_credential.enable_password | default('') }}"
+        ansible_command_timeout: "{{ swim_commit_command_timeout }}"
+        ansible_host_key_checking: false
+      loop: "{{ _swim_recover_ips }}"
+      changed_when: false
+      no_log: true
+
+    # SSH answers before IOSd is ready for CLI sessions, so retry.
+    - name: "3.4.4.3 | Read the install state"
+      cisco.ios.ios_command:
+        commands: [show install summary]
+      loop: "{{ _swim_recover_ips }}"
+      delegate_to: "{{ item }}"
+      register: _swim_install_before
+      retries: "{{ (swim_commit_wait_timeout | int / 30) | int }}"
+      delay: 30
+      until: _swim_install_before is succeeded
+
+    # `install commit` alone. A reload leaves the running config unchanged, so
+    # there is nothing to save, and `write memory` on IOS-XE 26.2 prints
+    # "% Error using the collection" before "[OK]", which ios_command treats
+    # as a failure and stops before the commit.
+    - name: "3.4.4.4 | Commit the activated image"
+      cisco.ios.ios_command:
+        commands: [install commit]
+      loop: "{{ _swim_install_before.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      delegate_to: "{{ item.item }}"
+      when: item.stdout[0] is search(_swim_uncommitted)
+      register: _swim_commit
+      failed_when: false
+
+    - name: "3.4.4.5 | Read the install state after the commit"
+      cisco.ios.ios_command:
+        commands: [show install summary]
+      loop: "{{ _swim_recover_ips }}"
+      delegate_to: "{{ item }}"
+      register: _swim_install_after
+      failed_when: false
+
+    - name: "3.4.4.6 | Record the devices now committed"
+      ansible.builtin.set_fact:
+        swim_recovered_ips: >-
+          {{ _swim_install_after.results
+             | selectattr('stdout', 'defined')
+             | rejectattr('stdout.0', 'search', _swim_uncommitted)
+             | selectattr('stdout.0', 'search', _swim_committed)
+             | map(attribute='item') | list }}
+
+    - name: "3.4.4.7 | Report recovery outcome"
+      ansible.builtin.debug:
+        msg: >-
+          {{ item }}:
+          {{ 'committed, will survive the next reload' if item in swim_recovered_ips
+             else 'NOT committed — run `install commit` on the device before the auto-abort timer rolls it back' }}
+      loop: "{{ _swim_recover_ips }}"
+
+    - name: "3.4.4.8 | Look up the recovered devices in Catalyst Center"
+      cisco.catalystcenter.network_device_info:
+        managementIpAddress: "{{ swim_recovered_ips }}"
+      register: _swim_recovered_devices
+      when: swim_recovered_ips | length > 0
+      failed_when: false
+
+    # The failed post-reload sync leaves Catalyst Center with stale image and
+    # compliance data, so the up-to-date check that follows would misreport.
+    - name: "3.4.4.9 | Resync the recovered devices"
+      cisco.catalystcenter.network_device_sync:
+        forceSync: true
+        payload: "{{ _swim_recovered_devices.catalystcenter_response.response | map(attribute='id') | list }}"
+      when:
+        - swim_recovered_ips | length > 0
+        - (_swim_recovered_devices.catalystcenter_response.response | default([])) | length > 0
+      failed_when: false

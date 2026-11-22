@@ -48,6 +48,20 @@ swim_rollback: false
 swim_rollback_confirm: ""
 swim_reload_ack: ""
 
+# Catalyst Center commits the activated image (`write memory`, `install commit`)
+# a fixed time after the reload. A slow-booting device (Cat9kv in CML) misses
+# that window and stays Activated & Uncommitted until its auto-abort timer rolls
+# it back. Recovery SSHes to every device the activation reports failed and
+# finishes the commit, using the CLI credentials in swim_device_credentials_vault.
+# false leaves it to the operator.
+swim_commit_recovery: true
+# How long to wait for SSH and a CLI session after the reload.
+swim_commit_wait_timeout: 1800
+# `install commit` alone can take minutes on a virtual switch.
+swim_commit_command_timeout: 600
+# Vault holding catc_device_credential_secrets.cli_credential (campus-evpn's).
+swim_device_credentials_vault: "{{ playbook_dir }}/../../campus-evpn/vaults/device_credentials.yml"
+
 # ── Timing ───────────────────────────────────────────────────────────────────
 # Catalyst Center polls the device through the reload. A 9300 install/activate
 # cycle runs well past the collection's 1200s default, and a timeout here leaves

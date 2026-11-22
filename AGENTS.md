@@ -96,6 +96,13 @@ campus EVPN pipeline.
   `cat9kv-27.1-dev`; rollback image for both is 17.15.03 (older than the running
   17.18.2, so rollback = downgrade; no 17.18.2 image was staged).
 - Uses `cisco.catalystcenter` (2.14.0) modules; other stages use `cisco.dnac` 6.46.0.
+- Cat9kv in CML boots too slowly for Catalyst Center's post-reload commit:
+  activation fails NCSW10328 (`write mem` timeout) or "Sync device failed" while
+  the device runs the new image uncommitted (`U`, auto-abort ~2 h). Phase 3 step
+  3.4 (`commit_recovery.yml`, `swim_commit_recovery: true`) SSHes in with
+  `campus-evpn/vaults/device_credentials.yml`, runs `install commit` only (26.2
+  `write memory` prints `% Error using the collection`), then resyncs. Verified
+  on Border-01/02 2026-11-22: both `C`, `DEVICE_UP_TO_DATE`.
 
 ## DC SWIM (dc-swim pipeline)
 
