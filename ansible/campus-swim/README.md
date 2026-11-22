@@ -238,6 +238,24 @@ ansible-playbook playbooks/swim.yml -e catc_debug=true
 > `--extra-var`. Its gates are asserted before any phase runs, so wrong flags
 > fail immediately rather than after a twenty-minute distribute.
 
+## Monitoring a run from the switches
+
+`tools/swim_monitor.py` records what each device does during a SWIM run, so it
+can be lined up with the Catalyst Center task timeline afterwards. Start it in
+a second terminal on the script server before the playbook. Every 10 seconds
+per device it records ping, SSH port, CLI login, running version, uptime, last
+reload reason, `show install summary` state (`C`/`U`) and the auto-abort timer.
+
+```bash
+cd ~/ansible-swim-as-code/ansible/campus-swim
+~/tecops-venv/bin/python tools/swim_monitor.py 198.18.1.105 198.18.1.106   # Ctrl-C to stop
+```
+
+Output goes to `~/swim-monitor/<UTC time>/`: `samples.csv` (every poll) and
+`transitions.log` (one line per state change, UTC). The CLI password comes from
+`../campus-evpn/vaults/device_credentials.yml`, so `ANSIBLE_VAULT_PASSWORD_FILE`
+must be set (the shell profiles do this). Options: `--interval`, `--timeout`, `--out`.
+
 ## Knobs
 
 | Variable | Default | Purpose |
