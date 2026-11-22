@@ -2,64 +2,9 @@
 # Site hierarchy: every Catalyst Center site this repository manages.
 # `site` is the full floor path and the key every other file uses to refer to it.
 # It is split from the right into floor, building, area and parent, so it must
-# always end in <area>/<building>/<floor>. `address` geolocates the building;
-# without it stage 1.0 uses default_building_* from the campus-evpn inventory.
+# always end in <area>/<building>/<floor>. `address` geolocates the building.
 # Stage 1.0 builds the area, building and floor. No Jinja: plain data only.
-#
-# Building P0 is the live campus EVPN fabric. Buildings P1-P50 are hierarchy
-# only (no devices) and show SWIM at scale; build them with
-#   ansible-playbook campus-evpn/playbooks/01_site_hierarchy.yml -e '{"settings_sites": []}'
 catalyst_center:
   sites:
     - site: Global/PODS/POD 0/Building P0/Floor 1
       address: 300 E Tasman Dr, Bldg 10, San Jose, CA 95134
-    - site: Global/PODS/POD 0/Building P1/Floor 1
-    - site: Global/PODS/POD 0/Building P2/Floor 1
-    - site: Global/PODS/POD 0/Building P3/Floor 1
-    - site: Global/PODS/POD 0/Building P4/Floor 1
-    - site: Global/PODS/POD 0/Building P5/Floor 1
-    - site: Global/PODS/POD 0/Building P6/Floor 1
-    - site: Global/PODS/POD 0/Building P7/Floor 1
-    - site: Global/PODS/POD 0/Building P8/Floor 1
-    - site: Global/PODS/POD 0/Building P9/Floor 1
-    - site: Global/PODS/POD 0/Building P10/Floor 1
-    - site: Global/PODS/POD 0/Building P11/Floor 1
-    - site: Global/PODS/POD 0/Building P12/Floor 1
-    - site: Global/PODS/POD 0/Building P13/Floor 1
-    - site: Global/PODS/POD 0/Building P14/Floor 1
-    - site: Global/PODS/POD 0/Building P15/Floor 1
-    - site: Global/PODS/POD 0/Building P16/Floor 1
-    - site: Global/PODS/POD 0/Building P17/Floor 1
-    - site: Global/PODS/POD 0/Building P18/Floor 1
-    - site: Global/PODS/POD 0/Building P19/Floor 1
-    - site: Global/PODS/POD 0/Building P20/Floor 1
-    - site: Global/PODS/POD 0/Building P21/Floor 1
-    - site: Global/PODS/POD 0/Building P22/Floor 1
-    - site: Global/PODS/POD 0/Building P23/Floor 1
-    - site: Global/PODS/POD 0/Building P24/Floor 1
-    - site: Global/PODS/POD 0/Building P25/Floor 1
-    - site: Global/PODS/POD 0/Building P26/Floor 1
-    - site: Global/PODS/POD 0/Building P27/Floor 1
-    - site: Global/PODS/POD 0/Building P28/Floor 1
-    - site: Global/PODS/POD 0/Building P29/Floor 1
-    - site: Global/PODS/POD 0/Building P30/Floor 1
-    - site: Global/PODS/POD 0/Building P31/Floor 1
-    - site: Global/PODS/POD 0/Building P32/Floor 1
-    - site: Global/PODS/POD 0/Building P33/Floor 1
-    - site: Global/PODS/POD 0/Building P34/Floor 1
-    - site: Global/PODS/POD 0/Building P35/Floor 1
-    - site: Global/PODS/POD 0/Building P36/Floor 1
-    - site: Global/PODS/POD 0/Building P37/Floor 1
-    - site: Global/PODS/POD 0/Building P38/Floor 1
-    - site: Global/PODS/POD 0/Building P39/Floor 1
-    - site: Global/PODS/POD 0/Building P40/Floor 1
-    - site: Global/PODS/POD 0/Building P41/Floor 1
-    - site: Global/PODS/POD 0/Building P42/Floor 1
-    - site: Global/PODS/POD 0/Building P43/Floor 1
-    - site: Global/PODS/POD 0/Building P44/Floor 1
-    - site: Global/PODS/POD 0/Building P45/Floor 1
-    - site: Global/PODS/POD 0/Building P46/Floor 1
-    - site: Global/PODS/POD 0/Building P47/Floor 1
-    - site: Global/PODS/POD 0/Building P48/Floor 1
-    - site: Global/PODS/POD 0/Building P49/Floor 1
-    - site: Global/PODS/POD 0/Building P50/Floor 1
