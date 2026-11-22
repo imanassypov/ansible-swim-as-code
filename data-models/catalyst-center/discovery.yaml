@@ -18,6 +18,9 @@ catalyst_center:
         - 198.18.1.105    # Border-01
         - 198.18.1.106    # Border-02
       enabled: true
+      # Distinct from the earlier loopback discovery job, which Catalyst Center
+      # still lists under the default name (the site path).
+      discovery_name: Building P0 OOB
       discovery_type: MULTI RANGE
       protocol_order: ssh
       retry: 5
