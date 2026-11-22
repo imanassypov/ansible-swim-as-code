@@ -45,7 +45,7 @@ gates.
 | `images[].image_file` | Image filename, matching the `.bin` served at `image_base_url` |
 | `images[].image_version` | Recorded in evidence; not sent to the API |
 | `images[].rollback_image_file` | Recovery target, imported up front alongside the upgrade |
-| `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER`. Roles are assigned per device by campus-evpn stage 5.0 from `discovery.yaml` (`devices[].role`); lab: spines `DISTRIBUTION`, leafs `ACCESS`, borders `BORDER ROUTER` |
+| `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER`, or a list of them (`[DISTRIBUTION, ACCESS]`): each role becomes its own tag, distribution and activation. Images at one site must not share a role. Roles are assigned per device by campus-evpn stage 5.0 from `discovery.yaml` (`devices[].role`); lab: spines `DISTRIBUTION`, leafs `ACCESS`, borders `BORDER ROUTER` |
 | `images[].device_image_family_name` | **SWIM identifier** for tagging, e.g. `Cisco Catalyst 9000 UADP 8 Port Virtual Switch` |
 | `images[].device_family_name` | **Inventory family** for distribute/activate, e.g. `Switches and Hubs` |
 | `images[].device_series_name` | **Inventory series**, e.g. `Cisco Catalyst 9000 Series Virtual Switches` |
@@ -199,18 +199,24 @@ ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.2-throttle
 
 A typo there fails the stage rather than quietly upgrading nothing.
 
-One device role only. `swim_device_role` replaces each image's `device_role`
-for this run, so the golden tag, distribution and activation address only that
-role (roles come from `discovery.yaml` `devices[].role`, assigned by campus-evpn
+One device role only. `swim_device_role` limits the run to that role: each
+role gets the image `swim.yaml` assigns it (an `ALL` image is narrowed to the
+role), so the golden tag, distribution and activation address only that role (roles come from `discovery.yaml` `devices[].role`, assigned by campus-evpn
 stage 5.0). Upgrading role by role keeps fewer Cat9kv reloading at once:
 
 ```bash
-ansible-playbook playbooks/swim.yml -e swim_device_role="BORDER ROUTER"   # Border-01/02
+ansible-playbook playbooks/swim.yml -e 'swim_device_role="BORDER ROUTER"'   # Border-01/02 (quote the space)
 ansible-playbook playbooks/swim.yml -e swim_device_role=DISTRIBUTION      # Spine-01/02
 ansible-playbook playbooks/swim.yml -e swim_device_role=ACCESS            # Leaf-01/02
 ```
 
 An unknown role fails the stage before any phase runs.
+
+Building P0 runs two images by role: `cat9kv-26.2-throttle` on the spines and
+leafs (`[DISTRIBUTION, ACCESS]`) and `cat9kv-17.15.03` on the borders
+(`BORDER ROUTER`, `activate_lower_image_version: true`). The 17.15.03 entry has
+no rollback image, so roll back the spines and leafs with
+`-e swim_images=cat9kv-26.2-throttle` added to the rollback flags.
 
 Emergency rollback to the previous image. **Also reloads every device:**
 
@@ -237,7 +243,7 @@ ansible-playbook playbooks/swim.yml -e catc_debug=true
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `swim_images` | `""` | Comma-separated `swim.catalog` ids. Empty runs every enabled entry; set it to limit the run to one device type |
-| `swim_device_role` | `""` | Override every image's `device_role` for this run (`ACCESS`, `DISTRIBUTION`, `CORE`, `BORDER ROUTER`, `UNKNOWN`, `ALL`). Empty keeps `swim.yaml` |
+| `swim_device_role` | `""` | Limit the run to one role (`ACCESS`, `DISTRIBUTION`, `CORE`, `BORDER ROUTER`, `UNKNOWN`, `ALL`), each with the image `swim.yaml` assigns it. Empty runs every role |
 | `swim_run_import` | `true` | Run phase 1 |
 | `swim_run_distribute` | `true` | Run phase 2 |
 | `swim_activate` | `true` | Run phase 3. **Set `false` to stage without reloading** |

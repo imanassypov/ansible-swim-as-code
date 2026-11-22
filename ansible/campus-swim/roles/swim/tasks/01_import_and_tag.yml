@@ -43,7 +43,8 @@
           - source_url:
               - "{{ item.image_base_url | default('') }}/{{ item.image_file }}"
             is_third_party: false
-  loop: "{{ _swim_entries }}"
+  # One row per device role, but each file only needs importing once.
+  loop: "{{ _swim_entries | unique(attribute='image_file') }}"
   loop_control:
     label: "{{ item.image_file }} via {{ item.import_source | default('CCO') }}"
   register: _swim_import
@@ -76,7 +77,7 @@
           - source_url:
               - "{{ item.image_base_url | default('') }}/{{ item.rollback_image_file }}"
             is_third_party: false
-  loop: "{{ _swim_entries | selectattr('rollback_image_file', 'defined') | list }}"
+  loop: "{{ _swim_entries | selectattr('rollback_image_file', 'defined') | unique(attribute='rollback_image_file') }}"
   loop_control:
     label: "{{ item.rollback_image_file }}"
   register: _swim_import_rollback
@@ -119,7 +120,7 @@
 - name: "1.5 | Confirm the image actually reached the repository"
   cisco.catalystcenter.swim_image_details_info:
     imageName: "{{ item.image_file }}"
-  loop: "{{ _swim_entries }}"
+  loop: "{{ _swim_entries | unique(attribute='image_file') }}"
   loop_control:
     label: "{{ item.image_file }}"
   register: _swim_repo_check
@@ -175,7 +176,7 @@
           tagging: true
   loop: "{{ _swim_entries }}"
   loop_control:
-    label: "{{ item.image_file }} @ {{ item.tag_site_name }}"
+    label: "{{ item.image_file }} @ {{ item.tag_site_name }} ({{ item.device_role | default('ALL') }})"
   register: _swim_tag
   failed_when: false
 

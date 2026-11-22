@@ -3,6 +3,9 @@
 # `catalog` declares each IOS-XE image once; `sites` says which images each site
 # (full floor path) runs. Images are tagged golden at the site's building and
 # activated on the devices of its floor. A default SWIM run RELOADS them.
+# `device_role` is one role or a list (ALL, ACCESS, DISTRIBUTION, CORE,
+# BORDER ROUTER, UNKNOWN); an image's roles must not overlap another image's
+# at the same site.
 catalyst_center:
   swim:
     catalog:
@@ -18,11 +21,25 @@ catalyst_center:
           image_version: "26.2 throttle build 20260529"
           rollback_image_file: cat9kv-universalk9.17.15.03.SPA.bin
           rollback_image_version: "17.15.03"
-          device_role: ALL
+          # Spines and leafs. The borders run 17.15.03 (entry below).
+          device_role: [DISTRIBUTION, ACCESS]
           device_image_family_name: Cisco Catalyst 9000 UADP 8 Port Virtual Switch
           device_family_name: Switches and Hubs
           device_series_name: Cisco Catalyst 9000 Series Virtual Switches
           activate_lower_image_version: false
+          device_upgrade_mode: install
+          distribute_if_needed: true
+        # Border routers stay on the released 17.15.03. It is older than the
+        # 17.18.2 the switches shipped with, so activation must allow a lower
+        # version. No rollback image: nothing older is staged.
+        - id: cat9kv-17.15.03
+          image_file: cat9kv-universalk9.17.15.03.SPA.bin
+          image_version: "17.15.03"
+          device_role: BORDER ROUTER
+          device_image_family_name: Cisco Catalyst 9000 UADP 8 Port Virtual Switch
+          device_family_name: Switches and Hubs
+          device_series_name: Cisco Catalyst 9000 Series Virtual Switches
+          activate_lower_image_version: true
           device_upgrade_mode: install
           distribute_if_needed: true
         - id: cat9kv-27.1-dev
@@ -42,3 +59,4 @@ catalyst_center:
         enabled: true
         images:
           - cat9kv-26.2-throttle
+          - cat9kv-17.15.03

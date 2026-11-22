@@ -65,7 +65,7 @@ campus EVPN pipeline.
   still allowed). Stage 5.0 assigns roles with `cisco.dnac.inventory_workflow_manager`
   (grouped by role). Lab: spines `DISTRIBUTION`, leafs `ACCESS`, borders
   `BORDER ROUTER`. SWIM images can target a role via `device_role`, or per run with
-  campus-swim `-e swim_device_role="BORDER ROUTER"`. Building P1 (TECOPS Traditional site) and wireless
+  campus-swim `-e 'swim_device_role="BORDER ROUTER"'`. Building P1 (TECOPS Traditional site) and wireless
   controllers are not in the CML lab — do not reintroduce them.
 - CLI username is `net-admin` everywhere. Campus EVPN templates for a site live
   in `data-models/campus-evpn/BGP_EVPN/<building>/` (template project of the same name).
@@ -92,8 +92,11 @@ campus EVPN pipeline.
   `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin` (26.2 throttle),
   `cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin` (27.1 dev),
   `cat9kv-universalk9.17.15.03.SPA.bin`.
-- `swim.yaml` catalog: `cat9kv-26.2-throttle` (enabled target for Building P0) and
-  `cat9kv-27.1-dev`; rollback image for both is 17.15.03 (older than the running
+- `swim.yaml` catalog: `cat9kv-26.2-throttle` (Building P0 spines and leafs,
+  `device_role: [DISTRIBUTION, ACCESS]`), `cat9kv-17.15.03` (Building P0 borders,
+  `BORDER ROUTER`, `activate_lower_image_version: true`, no rollback image) and
+  `cat9kv-27.1-dev` (unused). A catalog `device_role` may be a list; the role
+  expands it to one work-list row per role. Rollback image for 26.2 and 27.1 is 17.15.03 (older than the running
   17.18.2, so rollback = downgrade; no 17.18.2 image was staged).
 - Uses `cisco.catalystcenter` (2.14.0) modules; other stages use `cisco.dnac` 6.46.0.
 - **Q200 variant (CML `cat9000v-q200`)**: CML topology v13

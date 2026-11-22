@@ -22,11 +22,12 @@ swim_run_distribute: true
 #   -e swim_images=cat9kv-26.2-throttle
 swim_images: ""
 
-# Overrides device_role on every catalog entry in the run, so one device role
-# can be tagged golden and upgraded at a time (for example borders, then spines,
-# then leafs) without editing swim.yaml. Empty keeps each entry's own device_role.
+# Limits the run to one device role, so roles can be upgraded one at a time
+# (for example borders, then spines, then leafs) without editing swim.yaml. Each
+# role gets the image swim.yaml assigns it; images for ALL are narrowed to the
+# role. Empty runs every role.
 # Roles come from discovery.yaml devices[].role (assigned by campus-evpn 5.0):
-#   -e swim_device_role="BORDER ROUTER"
+#   -e 'swim_device_role="BORDER ROUTER"'
 swim_device_role: ""
 
 # Activation reloads every targeted device, and it is ON by default so a bare

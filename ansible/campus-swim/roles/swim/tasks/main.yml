@@ -26,8 +26,10 @@
 # =============================================================================
 
 # ── Build the work list ──────────────────────────────────────────────────────
-# One _swim_entries row per (project x image id it names), so two device types
-# at one site are two rows rather than a second swim block.
+# One _swim_entries row per (project x image id it names x device role), so two
+# device types at one site are two rows rather than a second swim block. A
+# catalog device_role may be one role or a list; each role becomes its own row,
+# because distribution and activation filter devices on a single role.
 #
 # Each row carries TWO site paths, both derived from the project's Hierarchy*
 # fields, because tagging and upgrading ask different questions:
@@ -64,13 +66,17 @@
       {%- set floor = bldg ~ '/' ~ p.HierarchyFloor if p.HierarchyFloor else bldg -%}
       {%- for image_id in p.swim.images | default([]) -%}
       {%- if image_id in _swim_catalog_by_id -%}
+      {%- set roles = _swim_catalog_by_id[image_id].device_role | default('ALL') -%}
+      {%- for role in ([roles] if roles is string else roles) -%}
       {%- set ns.out = ns.out + [
             _swim_catalog_defaults
             | combine(_swim_catalog_by_id[image_id])
             | combine({'project': p.HierarchyBldg,
                        'tag_site_name': bldg,
-                       'site_name': floor})
+                       'site_name': floor,
+                       'device_role': role})
           ] -%}
+      {%- endfor -%}
       {%- endif -%}
       {%- endfor -%}
       {%- endfor -%}
@@ -155,9 +161,11 @@
   when: swim_images | length > 0
   tags: [always]
 
-# -e swim_device_role=<role> replaces every entry's device_role, so the golden
-# tag, distribution and activation all address that role only. Staging an
-# upgrade role by role keeps fewer devices reloading at once.
+# -e swim_device_role=<role> limits the run to that role: rows already for the
+# role stay, ALL rows are narrowed to it, and rows for other roles drop out. The
+# golden tag, distribution and activation then address that role only, each
+# with the image swim.yaml assigns it. Staging an upgrade role by role keeps
+# fewer devices reloading at once.
 - name: Assert the device role override is valid
   ansible.builtin.assert:
     that: swim_device_role in _swim_roles
@@ -173,7 +181,18 @@
 - name: Apply the device role override
   ansible.builtin.set_fact:
     _swim_entries: >-
-      {{ _swim_entries | map('combine', {'device_role': swim_device_role}) | list }}
+      {{ (_swim_entries | selectattr('device_role', 'equalto', swim_device_role) | list)
+         + (_swim_entries | selectattr('device_role', 'equalto', 'ALL')
+            | map('combine', {'device_role': swim_device_role}) | list) | unique }}
+  when: swim_device_role | length > 0
+  tags: [always]
+
+- name: Assert the device role matched something
+  ansible.builtin.assert:
+    that: _swim_entries | length > 0
+    fail_msg: >-
+      -e swim_device_role='{{ swim_device_role }}' matches no image in swim.yaml.
+      Give an image that role (or ALL) in its catalog device_role.
   when: swim_device_role | length > 0
   tags: [always]
 
@@ -189,16 +208,18 @@
     success_msg: "SWIM enabled for: {{ _swim_projects | join(', ') }}"
   tags: [always]
 
-# image_state.yml keys its up-to-date verdict by image_file, so two entries
-# sharing one .bin would overwrite each other's answer.
-- name: Assert each image file appears once
+# image_state.yml keys its up-to-date verdict by image_file, so two catalog
+# entries sharing one .bin would overwrite each other's answer. One entry
+# listing several roles is fine: its rows share the verdict.
+- name: Assert each image file belongs to one catalog entry
   ansible.builtin.assert:
     that: _files | length == _files | unique | length
     fail_msg: >-
       The same image file is referenced by more than one catalog entry
-      ({{ _files | join(', ') }}). Give each entry its own image_file.
+      ({{ _files | join(', ') }}). Give each entry its own image_file, and list
+      several roles in one entry's device_role instead.
   vars:
-    _files: "{{ _swim_entries | map(attribute='image_file') | list }}"
+    _files: "{{ _swim_entries | unique(attribute='id') | map(attribute='image_file') | list }}"
   tags: [always]
 
 # ── Reload gates ─────────────────────────────────────────────────────────────
