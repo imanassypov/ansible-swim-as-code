@@ -199,6 +199,19 @@ ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.2-throttle
 
 A typo there fails the stage rather than quietly upgrading nothing.
 
+One device role only. `swim_device_role` replaces each image's `device_role`
+for this run, so the golden tag, distribution and activation address only that
+role (roles come from `discovery.yaml` `devices[].role`, assigned by campus-evpn
+stage 5.0). Upgrading role by role keeps fewer Cat9kv reloading at once:
+
+```bash
+ansible-playbook playbooks/swim.yml -e swim_device_role="BORDER ROUTER"   # Border-01/02
+ansible-playbook playbooks/swim.yml -e swim_device_role=DISTRIBUTION      # Spine-01/02
+ansible-playbook playbooks/swim.yml -e swim_device_role=ACCESS            # Leaf-01/02
+```
+
+An unknown role fails the stage before any phase runs.
+
 Emergency rollback to the previous image. **Also reloads every device:**
 
 ```bash
@@ -224,6 +237,7 @@ ansible-playbook playbooks/swim.yml -e catc_debug=true
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `swim_images` | `""` | Comma-separated `swim.catalog` ids. Empty runs every enabled entry; set it to limit the run to one device type |
+| `swim_device_role` | `""` | Override every image's `device_role` for this run (`ACCESS`, `DISTRIBUTION`, `CORE`, `BORDER ROUTER`, `UNKNOWN`, `ALL`). Empty keeps `swim.yaml` |
 | `swim_run_import` | `true` | Run phase 1 |
 | `swim_run_distribute` | `true` | Run phase 2 |
 | `swim_activate` | `true` | Run phase 3. **Set `false` to stage without reloading** |
