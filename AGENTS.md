@@ -121,6 +121,23 @@ campus EVPN pipeline.
   `device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch`;
   both 17.15.03 and 26.2 show as Downloaded under that family. A golden tag made
   for the UADP family fails the 1.11 site check ("reports no standard image").
+- **Q200 SWIM runs, borders, 2026-11-22** (monitor `~/swim-monitor/<UTC>/` vs
+  Catalyst Center task tree):
+  - 17.18.02 -> 17.15.03 (19:19-19:49 UTC): switches back on the new image ~2 min
+    after the reload. Catalyst Center's "Waiting for device to be reachable"
+    ended ~4 min later, then it committed (`C`) and cleaned up on its own. The
+    final verify still failed with NCSW10719 "Expected 17.15.03.0.5635 but found
+    17.15.03.0.5635": a false failure, cause unknown (only seen on this downgrade).
+  - 17.15.03 -> 26.2 (20:52-21:20 UTC): distribute and activate **SUCCESS** for
+    both, with no manual steps. Reload outage ~2 min 20 s (21:12:41 -> 21:15:01
+    / 21:13:01 -> 21:15:21). Catalyst Center again noticed ~4 min after the
+    switches were back (21:19:13 / 21:19:26), committed within ~15 s
+    (`C` at 21:19:31 / 21:19:39), and verified 26.2 running.
+  - So on Q200 the Catalyst Center commit works even on 26.2, despite the
+    `write memory` `% Error` line. The missed commits seen earlier were on UADP,
+    which boots too slowly for Catalyst Center's commit window. Catalyst Center
+    also reports distribution done ~4 min after `install add` finishes on the
+    switch.
 - **Known issue, 26.2 throttle build only** (verified 2026-11-22): on
   `BLD_V262_THROTTLE_LATEST_20260529_003538`, `write memory` prints
   `% Error using the collection` before `[OK]` (Border-01/02). 17.18.02
