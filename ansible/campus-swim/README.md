@@ -117,34 +117,6 @@ anything. What actually proves the upgrade landed is the `DEVICE_UP_TO_DATE`
 check inside phases 2/3. Catalyst Center re-collects each device
 itself as it completes an activation, so there is nothing to refresh afterwards.
 
-### Commit recovery (phase 3)
-
-Catalyst Center commits the activated image (`write memory`, `install commit`)
-a fixed time after the reload. A Cat9kv in CML often boots too slowly for that
-window, so the activation fails with NCSW10328 (*"Connection timed-out while
-executing the command write mem"*) or *"Sync device failed"* even though the
-device came back on the new image. The image is then **Activated &
-Uncommitted** (`U` in `show install summary`), and when the install auto-abort
-timer (about 2 hours) expires the device reloads onto the old image.
-
-Step 3.4 (`commit_recovery.yml`) handles this for every device the activation
-reports as failed:
-
-1. waits for SSH (`swim_commit_wait_timeout`, 30 minutes);
-2. reads `show install summary`, retrying until the CLI answers;
-3. runs `install commit` if any package is still `U`;
-4. confirms every package is `C`;
-5. resyncs the device in Catalyst Center.
-
-Step 3.6 then passes only if every failed device was committed. It uses the CLI
-username from `device-credentials.yaml` and the password from
-`../campus-evpn/vaults/device_credentials.yml`. Turn it off with
-`-e swim_commit_recovery=false`.
-
-It does not run `write memory`: a reload leaves the running config unchanged,
-and on 26.2 that command prints `% Error using the collection` before `[OK]`,
-which Ansible treats as a failure.
-
 ## Prerequisites
 
 - campus-evpn stages 1.0–5.0 have run: the site exists and its devices are discovered and
@@ -274,10 +246,6 @@ ansible-playbook playbooks/swim.yml -e catc_debug=true
 | `swim_reload_ack` | `""` | Must be `RELOAD_OK` to roll back |
 | `swim_task_timeout` | `7200` | Seconds; must outlast a reload |
 | `swim_task_poll_interval` | `60` | Seconds between task polls |
-| `swim_commit_recovery` | `true` | Phase 3: finish `install commit` over SSH on devices the activation reports failed |
-| `swim_commit_wait_timeout` | `1800` | Seconds to wait for SSH and the CLI after the reload |
-| `swim_commit_command_timeout` | `600` | CLI command timeout for `install commit` |
-| `swim_device_credentials_vault` | `../campus-evpn/vaults/device_credentials.yml` | Vault with `catc_device_credential_secrets.cli_credential` |
 | `swim_import_timeout` | `3600` | Seconds; a ~1.2 GB image import |
 
 > **The timeout must outlast the reload.** Timing out would not stop the
@@ -301,7 +269,6 @@ ansible-playbook playbooks/swim.yml -e catc_debug=true
 | “No eligible devices” on a fabric that is already upgraded | Nothing to do — this is the idempotent case | Not a failure. Phases 2/3 pass it once Catalyst Center reports every golden-tagged device `DEVICE_UP_TO_DATE` |
 | Distribute fails on flash space | Older images filling flash | Catalyst Center auto-cleans; check the device manually if it persists |
 | Activation “succeeds” but version unchanged | On Catalyst Center ≥ 3.1.3.0 `schedule_validate` is never sent, so a dry run is not the cause — check `networkDeviceImageUpdates` for the real per-device status | See the activation note below |
-| Activation fails NCSW10328 *"Connection timed-out while executing the command write mem"* or *"Sync device failed"* | The device booted too slowly for Catalyst Center's post-reload commit; it runs the new image but uncommitted (`U`) | Step 3.4 commits it over SSH. If recovery is off, run `install commit` on the device before the auto-abort timer rolls it back |
 | Rollback refused | `activate_lower_image_version` not true | The rollback phase sets this automatically, **but see the note below — the flag is not sent on Catalyst Center ≥ 3.1.3.0** |
 
 > **Activation looks dead for ~12 minutes, and that is normal.**

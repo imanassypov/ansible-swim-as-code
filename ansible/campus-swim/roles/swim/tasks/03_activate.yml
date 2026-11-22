@@ -8,9 +8,7 @@
 #
 # Catalyst Center drives the IOS-XE install sequence: `install add` (already
 # done by phase 2), `install activate` — THE RELOAD — then `install commit` to
-# survive the next one. When Catalyst Center gives up on the commit after the
-# reload (slow boot, NCSW10328), 3.4 finishes it over SSH; see
-# commit_recovery.yml.
+# survive the next one.
 #
 # A site's fabric switches reload together, so with no redundancy the overlay is
 # down for the length of the reload until BGP and NVE reconverge.
@@ -72,28 +70,19 @@
   loop_control:
     label: "{{ item.item.site_name }}"
 
-- name: "3.4 | Commit devices Catalyst Center left uncommitted"
-  ansible.builtin.include_tasks:
-    file: commit_recovery.yml
-    apply:
-      tags: [swim_activate]
-  when: swim_commit_recovery | bool
-
-- name: "3.5 | Establish whether the image is already everywhere"
+- name: "3.4 | Establish whether the image is already everywhere"
   ansible.builtin.include_tasks:
     file: image_state.yml
     apply:
       tags: [swim_activate]
   vars:
-    _swim_step: "3.5"
+    _swim_step: "3.4"
 
-# A batch failure is forgiven only when every device it names was committed by
-# 3.4; anything else still fails.
-- name: "3.6 | Fail if activation did not complete"
+- name: "3.5 | Fail if activation did not complete"
   ansible.builtin.assert:
     that:
       - not (item.failed | default(false))
-      - _hits | length == 0 or (_only_no_eligible and _already_running) or _all_recovered
+      - _hits | length == 0 or (_only_no_eligible and _already_running)
     fail_msg: >-
       Activation of {{ item.item.image_file }} at {{ item.item.site_name }} did
       not complete. "No eligible devices" means nothing reloaded — the image is
@@ -108,9 +97,8 @@
       Reported: {{ item.msg | default('no message') }}
     success_msg: >-
       {{ item.item.image_file }} @ {{ item.item.site_name }}:
-      {{ ('activated; commit finished over SSH on ' ~ (_failed_ips | join(', '))) if _all_recovered
-         else ('already running everywhere it is golden — nothing to activate'
-               if (_hits | length > 0) else 'activated') }}
+      {{ 'already running everywhere it is golden — nothing to activate'
+         if (_hits | length > 0) else 'activated' }}
   loop: "{{ _swim_activate.results }}"
   loop_control:
     label: "{{ item.item.site_name }}"
@@ -119,9 +107,3 @@
     _hits: "{{ swim_failure_signatures | select('in', _msg) | list }}"
     _only_no_eligible: "{{ _hits | reject('equalto', 'no eligible devices') | list | length == 0 }}"
     _already_running: "{{ swim_image_up_to_date[item.item.image_file] | default(false) }}"
-    _failed_ips: >-
-      {{ (item.response | default({}, true)).failed | default([], true)
-         | map(attribute='devices') | map('default', [], true) | flatten | unique | list }}
-    _all_recovered: >-
-      {{ _failed_ips | length > 0
-         and _failed_ips | reject('in', swim_recovered_ips | default([])) | list | length == 0 }}
