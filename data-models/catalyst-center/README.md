@@ -5,7 +5,8 @@
 > **Copyright © 2024–2026 Cisco Systems, Inc. All rights reserved.**
 
 Declarative intent for every site managed through Cisco Catalyst Center — in
-the lab, the campus BGP EVPN site (`Building P0`, Cat9kv fabric) — plus the
+the lab, the campus BGP EVPN site (`Building P0`, Cat9kv fabric) and 50
+hierarchy-only buildings (`Building P1`–`P50`, no devices) — plus the
 software image catalog that keeps sites on a standard IOS-XE image.
 
 The model is split into one self-contained YAML file per function, in the same
@@ -58,7 +59,9 @@ run time with the shared `catc_common` loader. Campus EVPN Day-N templates live 
    `swim_catalog`.
 4. Keeps only the sites in `settings_sites` (full floor paths). Stages 1.0–9.0
    use `Global/PODS/POD 0/Building P0/Floor 1`; the campus-swim pipeline leaves
-   it empty and covers every site.
+   it empty and covers every site. To build the hierarchy for every site,
+   including `Building P1`–`P50`, run stage 1.0 with `-e '{"settings_sites": []}'`.
+   Only stage 1.0 should run that way, because the other buildings have no settings or devices.
 
 Print the assembled model without touching Catalyst Center:
 
