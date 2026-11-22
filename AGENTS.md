@@ -110,6 +110,14 @@ campus EVPN pipeline.
   change `device_image_family_name` in `swim.yaml`; confirm `device_series_name`
   from the discovered inventory record. The nodes come back with new serials,
   so delete them from inventory and rerun stages 4.0 and 5.0.
+  **Live since 2026-11-22 ~13:55 UTC:** all six fabric switches run Q200
+  (`C9KV-Q200-8P`, board `CAT9K_VIRTUAL Q200`, serials truncated by IOS-XE to
+  11 chars, e.g. `CML12101Q20`), IOS-XE 17.18.2. Catalyst Center kept the same
+  device records (IPs, hostnames, roles); `device_series_name` is still
+  `Cisco Catalyst 9000 Series Virtual Switches`. `swim.yaml` now uses
+  `device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch`;
+  both 17.15.03 and 26.2 show as Downloaded under that family. A golden tag made
+  for the UADP family fails the 1.11 site check ("reports no standard image").
 - **Known issue, 26.2 throttle build only** (verified 2026-11-22): on
   `BLD_V262_THROTTLE_LATEST_20260529_003538`, `write memory` prints
   `% Error using the collection` before `[OK]` (Border-01/02). 17.18.02

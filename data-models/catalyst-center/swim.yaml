@@ -12,7 +12,9 @@ catalyst_center:
       import_source: remote
       image_base_url: http://198.18.128.50:8080
       images:
-        # Building P0 switches: platform C9KV-UADP-8P, running IOS-XE 17.18.2.
+        # Building P0 switches: Cat9kv Q200 (CML cat9000v-q200, topology v13),
+        # platform C9KV-Q200-8P, SWIM family "...SiliconOne 8 Port Virtual Switch",
+        # running IOS-XE 17.18.2.
         # Files are in /var/www/iosxe-images on the script server. The rollback
         # image 17.15.03 is older than the running 17.18.2 (the only older image
         # staged), so a rollback is a downgrade.
@@ -23,7 +25,7 @@ catalyst_center:
           rollback_image_version: "17.15.03"
           # Spines and leafs. The borders run 17.15.03 (entry below).
           device_role: [DISTRIBUTION, ACCESS]
-          device_image_family_name: Cisco Catalyst 9000 UADP 8 Port Virtual Switch
+          device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch
           device_family_name: Switches and Hubs
           device_series_name: Cisco Catalyst 9000 Series Virtual Switches
           activate_lower_image_version: false
@@ -36,7 +38,7 @@ catalyst_center:
           image_file: cat9kv-universalk9.17.15.03.SPA.bin
           image_version: "17.15.03"
           device_role: BORDER ROUTER
-          device_image_family_name: Cisco Catalyst 9000 UADP 8 Port Virtual Switch
+          device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch
           device_family_name: Switches and Hubs
           device_series_name: Cisco Catalyst 9000 Series Virtual Switches
           activate_lower_image_version: true
@@ -48,7 +50,7 @@ catalyst_center:
           rollback_image_file: cat9kv-universalk9.17.15.03.SPA.bin
           rollback_image_version: "17.15.03"
           device_role: ALL
-          device_image_family_name: Cisco Catalyst 9000 UADP 8 Port Virtual Switch
+          device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch
           device_family_name: Switches and Hubs
           device_series_name: Cisco Catalyst 9000 Series Virtual Switches
           activate_lower_image_version: false
