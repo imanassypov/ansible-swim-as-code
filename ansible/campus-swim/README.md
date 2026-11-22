@@ -45,7 +45,7 @@ gates.
 | `images[].image_file` | Image filename, matching the `.bin` served at `image_base_url` |
 | `images[].image_version` | Recorded in evidence; not sent to the API |
 | `images[].rollback_image_file` | Recovery target, imported up front alongside the upgrade |
-| `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER` |
+| `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER`. Roles are assigned per device by campus-evpn stage 5.0 from `discovery.yaml` (`devices[].role`); lab: spines `DISTRIBUTION`, leafs `ACCESS`, borders `BORDER ROUTER` |
 | `images[].device_image_family_name` | **SWIM identifier** for tagging, e.g. `Cisco Catalyst 9000 UADP 8 Port Virtual Switch` |
 | `images[].device_family_name` | **Inventory family** for distribute/activate, e.g. `Switches and Hubs` |
 | `images[].device_series_name` | **Inventory series**, e.g. `Cisco Catalyst 9000 Series Virtual Switches` |

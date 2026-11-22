@@ -60,7 +60,11 @@ campus EVPN pipeline.
   Spine-01/02, Leaf-01/02, Border-01/02; gateway `198.18.1.1`) with
   `preferred_mgmt_ip_method: None`. Loopback0 `198.19.1.1`–`.6` is routing only
   (BGP/PIM templates). `discovery.yaml` devices and `network-profiles.yaml`
-  targets must use the OOB addresses. Building P1 (TECOPS Traditional site) and wireless
+  targets must use the OOB addresses.
+- Device roles: `discovery.yaml` devices are `{ip, hostname, role}` (plain IPs
+  still allowed). Stage 5.0 assigns roles with `cisco.dnac.inventory_workflow_manager`
+  (grouped by role). Lab: spines `DISTRIBUTION`, leafs `ACCESS`, borders
+  `BORDER ROUTER`. SWIM images can target a role via `device_role`. Building P1 (TECOPS Traditional site) and wireless
   controllers are not in the CML lab — do not reintroduce them.
 - CLI username is `net-admin` everywhere. Campus EVPN templates for a site live
   in `data-models/campus-evpn/BGP_EVPN/<building>/` (template project of the same name).

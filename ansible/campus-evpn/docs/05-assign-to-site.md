@@ -7,13 +7,25 @@
 > print the assembled model with `campus-evpn/playbooks/render_data_model.yml`.
 
 > **Playbook:** `assign_to_site.yml`  
-> **Modules:** `cisco.dnac.site_info`, `cisco.dnac.assign_device_to_site`  
+> **Modules:** `cisco.dnac.site_info`, `cisco.dnac.assign_device_to_site`, `cisco.dnac.inventory_workflow_manager`  
 > **Minimum Catalyst Center version:** 2.3.7.6  
 > **Minimum Ansible version:** 2.15  
 > **Authors:** Igor Manassypov — Systems Engineer (imanassy@cisco.com)  
 > **Copyright © 2024–2026 Cisco Systems, Inc. All rights reserved.**
 
 ---
+
+
+> **Device roles.** After the site assignment, the playbook sets each device's
+> Catalyst Center role from `devices[].role` in
+> `data-models/catalyst-center/discovery.yaml` (the assembled model's
+> `device_roles {ip: role}`). Devices are grouped by role into one
+> `cisco.dnac.inventory_workflow_manager` call (`state: merged`, one config
+> entry per role with `ip_address_list` and `role`); the module compares the
+> current role first, so a re-run makes no change. Roles set this way are
+> manual and survive inventory resync. Devices listed as plain IPs get no
+> role change. Lab roles: spines `DISTRIBUTION`, leafs `ACCESS`, borders
+> `BORDER ROUTER`.
 
 ## Table of Contents
 

@@ -253,18 +253,20 @@ Submits device discovery jobs to Catalyst Center using the `devices` and optiona
 
 #### Function
 
-Assigns discovered devices to their designated sites in the Catalyst Center hierarchy. The playbook reads each site's `devices` from `discovery.yaml`, groups device IPs by site path, resolves each site path to a UUID via a `site_info` lookup, and calls `assign_device_to_site` once per unique site with the complete IP list for that site.
+Assigns discovered devices to their designated sites in the Catalyst Center hierarchy. The playbook reads each site's `devices` from `discovery.yaml`, groups device IPs by site path, resolves each site path to a UUID via a `site_info` lookup, and calls `assign_device_to_site` once per unique site with the complete IP list for that site. It then assigns each device's Catalyst Center role from `devices[].role` in `discovery.yaml` (grouped by role, one `inventory_workflow_manager` call; unchanged roles are left alone).
 
 #### Outcome in Catalyst Center
 
 - Devices appear under their correct site in **Provision → Inventory** (site column populated)
 - Devices are eligible for site-scoped provisioning, template deployment, and network profile binding
 - Site assignment is a prerequisite for device provisioning (playbook 8.0) and composite template deployment (playbook 9.0)
+- Device role (ACCESS, DISTRIBUTION, BORDER ROUTER, …) set as a manual role in **Provision → Inventory**, so SWIM golden images can target a role
 
 | Action | Module / Mechanism |
 |--------|-------------------|
 | Resolve site name → UUID | `cisco.dnac.site_info` |
 | Assign device IP list to site | `cisco.dnac.assign_device_to_site` |
+| Assign device roles | `cisco.dnac.inventory_workflow_manager` (`role`) |
 
 ---
 
@@ -393,6 +395,7 @@ The following table lists every Ansible module used across the suite, the collec
 | `global_credential_delete` | `cisco.dnac` | 3.0 Credentials | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/global_credential_delete/) |
 | `discovery_workflow_manager` | `cisco.dnac` | 4.0 Device Discovery | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/discovery_workflow_manager/) |
 | `site_info` | `cisco.dnac` | 5.0 Assign to Site | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/site_info/) |
+| `inventory_workflow_manager` | `cisco.dnac` | 5.0 Assign to Site (device roles) | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/inventory_workflow_manager/) |
 | `assign_device_to_site` | `cisco.dnac` | 5.0 Assign to Site | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/assign_device_to_site/) |
 | `template_workflow_manager` | `cisco.dnac` | 6.0 Template GitOps | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/template_workflow_manager/) |
 | `network_profile_switching_workflow_manager` | `cisco.dnac` | 7.0 Network Profile | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/network_profile_switching_workflow_manager/) |

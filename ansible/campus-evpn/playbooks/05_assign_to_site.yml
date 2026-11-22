@@ -31,6 +31,16 @@
       dnac_port: "{{ dnac_port }}"
       dnac_version: "{{ dnac_version }}"
       dnac_debug: "{{ dnac_debug }}"
+    cisco.dnac.inventory_workflow_manager:
+      dnac_host: "{{ dnac_host }}"
+      dnac_username: "{{ catc_username }}"
+      dnac_password: "{{ catc_password }}"
+      dnac_verify: "{{ dnac_verify }}"
+      dnac_port: "{{ dnac_port }}"
+      dnac_version: "{{ dnac_version }}"
+      dnac_debug: "{{ dnac_debug }}"
+      dnac_log_level: "{{ dnac_log_level }}"
+      dnac_log: "{{ dnac_log }}"
 
   tasks:
     - name: Load and validate shared settings
@@ -98,10 +108,43 @@
         label: "{{ item.item.key }}"
       register: assignment_results
 
-    # ── Step 5: Summary ────────────────────────────────────────────────────────
+    # ── Step 5: Assign device roles ───────────────────────────────────────────
+    #
+    # Roles come from discovery.yaml (devices[].role) via the assembled model's
+    # per-site device_roles {ip: role}. Devices are grouped by role into one
+    # inventory_workflow_manager config entry each; the module compares the
+    # current role first, so a re-run changes nothing. A role set this way is
+    # MANUAL in Catalyst Center and survives inventory resync. SWIM images can
+    # then target a role via swim.yaml device_role.
+    - name: Group devices by role
+      ansible.builtin.set_fact:
+        device_role_config: >-
+          {%- set ns = namespace(by_role={}) -%}
+          {%- for p in catc_common_settings_data.project -%}
+            {%- for ip, role in (p.device_roles | default({})).items() -%}
+              {%- set ns.by_role = ns.by_role | combine({role: (ns.by_role[role] | default([])) + [ip]}) -%}
+            {%- endfor -%}
+          {%- endfor -%}
+          {%- set out = [] -%}
+          {%- for role, ips in ns.by_role | dictsort -%}
+            {%- set _ = out.append({'ip_address_list': ips, 'role': role}) -%}
+          {%- endfor -%}
+          {{ out }}
+
+    - name: Assign device roles
+      cisco.dnac.inventory_workflow_manager:
+        state: merged
+        config: "{{ device_role_config }}"
+      register: device_role_result
+      when: device_role_config | length > 0
+
+    # ── Step 6: Summary ────────────────────────────────────────────────────────
     - name: Site assignment complete
       ansible.builtin.debug:
         msg:
           - "Device-to-site assignment submitted successfully"
           - "Sites processed: {{ site_device_map.keys() | list | join(', ') }}"
           - "Total devices assigned: {{ site_device_map.values() | map('length') | sum }}"
+          - >-
+            Device roles: {{ device_role_config | map(attribute='role') | zip(device_role_config | map(attribute='ip_address_list') | map('join', ', '))
+                             | map('join', ' = ') | join('; ') if device_role_config | length > 0 else 'none declared in discovery.yaml' }}

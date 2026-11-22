@@ -8,7 +8,7 @@
 # legacy shape the stages consume:
 #   catc_common_settings_data = { swim_catalog: {...}, project: [ {Hierarchy*,
 #     network_settings, device_credentials, device_list, discovery,
-#     network_profile, cli_templates, swim}, ... ] }
+#     network_profile, cli_templates, swim, device_roles {ip: role}}, ... ] }
 #
 # settings_sites (full floor paths) limits the result to a pipeline's own
 # sites; an empty list keeps them all.
@@ -69,6 +69,7 @@
       - _unknown | length == 0
       - _duplicates | length == 0
       - _unknown_images | length == 0
+      - _bad_devices | length == 0
     fail_msg: >-
       Data model errors in {{ catc_common_model_dir }}:
       {{ 'no sites in site-hierarchy.yaml; ' if _catc_common_site_keys | length == 0 else '' }}
@@ -76,7 +77,9 @@
       {{ ('sites must be <parent>/<area>/<building>/<floor>: ' ~ (_bad_paths | join(', ')) ~ '; ') if _bad_paths else '' }}
       {{ ('sites not in site-hierarchy.yaml: ' ~ (_unknown | join(', ')) ~ '; ') if _unknown else '' }}
       {{ ('site listed twice: ' ~ (_duplicates | join(', ')) ~ '; ') if _duplicates else '' }}
-      {{ ('swim images not in swim.catalog: ' ~ (_unknown_images | join(', '))) if _unknown_images else '' }}
+      {{ ('swim images not in swim.catalog: ' ~ (_unknown_images | join(', ')) ~ '; ') if _unknown_images else '' }}
+      {{ ('discovery devices need an ip, and role must be one of '
+          ~ (_catc_common_device_roles | join(', ')) ~ ': ' ~ (_bad_devices | join(', '))) if _bad_devices else '' }}
     success_msg: "Data model validated: {{ _catc_common_site_keys | length }} site(s)."
   vars:
     _bad_paths: "{{ _catc_common_site_keys | reject('search', '^[^/]+(/[^/]+)*/[^/]+/[^/]+/[^/]+$') | list }}"
@@ -94,6 +97,17 @@
         {%- set keys = entries | map(attribute='site') | list -%}
         {%- for k in keys | unique if keys | select('equalto', k) | list | length > 1 -%}
           {%- set _ = out.append(name ~ ' -> ' ~ k) -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      {{ out }}
+    _catc_common_device_roles: [ACCESS, DISTRIBUTION, CORE, BORDER ROUTER, UNKNOWN]
+    _bad_devices: >-
+      {%- set out = [] -%}
+      {%- for e in _catc_common_sections.discovery -%}
+        {%- for d in e.devices | default([]) if d is mapping -%}
+          {%- if not d.ip | default('') or (d.role is defined and d.role not in _catc_common_device_roles) -%}
+            {%- set _ = out.append(e.site ~ ' -> ' ~ (d.ip | default(d.hostname | default('?'))) ~ ' role ' ~ (d.role | default('-'))) -%}
+          {%- endif -%}
         {%- endfor -%}
       {%- endfor -%}
       {{ out }}
@@ -122,7 +136,15 @@
           {%- set p = p | combine({'device_credentials': cred | dict2items | rejectattr('key', 'equalto', 'site') | items2dict}) -%}
         {%- endif -%}
         {%- set disc = _catc_common_sections.discovery | selectattr('site', 'equalto', s.site) | first | default({}) -%}
-        {%- set p = p | combine({'device_list': disc.devices | default([]) | join(',')}) -%}
+        {%- set dev = namespace(ips=[], roles={}) -%}
+        {%- for d in disc.devices | default([]) -%}
+          {%- set ip = d.ip if d is mapping else d -%}
+          {%- set dev.ips = dev.ips + [ip] -%}
+          {%- if d is mapping and d.role is defined -%}
+            {%- set dev.roles = dev.roles | combine({ip: d.role}) -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- set p = p | combine({'device_list': dev.ips | join(','), 'device_roles': dev.roles}) -%}
         {%- set opts = disc | dict2items | rejectattr('key', 'in', ['site', 'devices']) | items2dict -%}
         {%- if opts -%}
           {%- set p = p | combine({'discovery': opts}) -%}

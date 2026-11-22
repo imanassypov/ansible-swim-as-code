@@ -7,16 +7,33 @@
 # Mgmt-vrf (198.18.1.0/24, gateway 198.18.1.1), not the in-band Loopback0
 # addresses (198.19.1.x), which stay routing-only. preferred_mgmt_ip_method None
 # keeps the discovered address as the management IP.
+#
+# Each device is either a plain IP or {ip, hostname, role}. `role` is the
+# Catalyst Center device role stage 5.0 assigns (ACCESS, DISTRIBUTION, CORE,
+# BORDER ROUTER, UNKNOWN); SWIM images can target a role via device_role.
+# `hostname` is informational.
 catalyst_center:
   discovery:
     - site: Global/PODS/POD 0/Building P0/Floor 1
       devices:
-        - 198.18.1.101    # Spine-01
-        - 198.18.1.102    # Spine-02
-        - 198.18.1.103    # Leaf-01
-        - 198.18.1.104    # Leaf-02
-        - 198.18.1.105    # Border-01
-        - 198.18.1.106    # Border-02
+        - ip: 198.18.1.101
+          hostname: Spine-01
+          role: DISTRIBUTION
+        - ip: 198.18.1.102
+          hostname: Spine-02
+          role: DISTRIBUTION
+        - ip: 198.18.1.103
+          hostname: Leaf-01
+          role: ACCESS
+        - ip: 198.18.1.104
+          hostname: Leaf-02
+          role: ACCESS
+        - ip: 198.18.1.105
+          hostname: Border-01
+          role: BORDER ROUTER
+        - ip: 198.18.1.106
+          hostname: Border-02
+          role: BORDER ROUTER
       enabled: true
       # Distinct from the earlier loopback discovery job, which Catalyst Center
       # still lists under the default name (the site path).
