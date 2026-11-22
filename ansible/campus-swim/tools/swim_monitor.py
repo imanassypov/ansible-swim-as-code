@@ -49,8 +49,9 @@ FIELDS = [
     "time_utc", "host", "ping", "ssh_port", "login", "login_s",
     "version", "uptime", "reload_reason", "install", "auto_abort", "device_clock", "error",
 ]
-# Fields whose change counts as a state transition.
-STATE = ["ping", "ssh_port", "login", "version", "install", "auto_abort", "reload_reason"]
+# Fields whose change counts as a state transition. auto_abort is reduced to
+# on/off first, because its text includes a countdown that changes every poll.
+STATE = ["ping", "ssh_port", "login", "version", "install", "abort_on", "reload_reason"]
 
 
 def now():
@@ -164,7 +165,7 @@ def monitor(host, args, creds, writer, lock, log, stop):
                 s["login_s"] = round(time.time() - t0, 1)
             except Exception as exc:  # noqa: BLE001 — every failure is data here
                 s["error"] = f"{type(exc).__name__}: {exc}"[:120]
-        state = tuple(s[k] for k in STATE)
+        state = tuple(s["auto_abort"].startswith("active") if k == "abort_on" else s[k] for k in STATE)
         with lock:
             writer.writerow(s)
             args.samples_fh.flush()
