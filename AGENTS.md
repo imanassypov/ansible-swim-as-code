@@ -54,8 +54,13 @@ campus EVPN pipeline.
   1.0–9.0 use `Building P0` only). campus-swim's own inventory sets `settings_sites: []`.
 - `campus-evpn/playbooks/render_data_model.yml` prints the assembled model
   (read-only; `-e '{"settings_sites": []}'` for all sites — pass lists as JSON).
-- The lab has **one site only: `Building P0`** (six Cat9kv fabric switches,
-  `198.19.1.1`–`.6`). Building P1 (TECOPS Traditional site) and wireless
+- The lab has **one site only: `Building P0`** (six Cat9kv fabric switches).
+  They are **managed out of band**: Catalyst Center discovers them on their
+  GigabitEthernet0/0 addresses in `Mgmt-vrf` (`198.18.1.101`–`.106` =
+  Spine-01/02, Leaf-01/02, Border-01/02; gateway `198.18.1.1`) with
+  `preferred_mgmt_ip_method: None`. Loopback0 `198.19.1.1`–`.6` is routing only
+  (BGP/PIM templates). `discovery.yaml` devices and `network-profiles.yaml`
+  targets must use the OOB addresses. Building P1 (TECOPS Traditional site) and wireless
   controllers are not in the CML lab — do not reintroduce them.
 - CLI username is `net-admin` everywhere. Campus EVPN templates for a site live
   in `data-models/campus-evpn/BGP_EVPN/<building>/` (template project of the same name).

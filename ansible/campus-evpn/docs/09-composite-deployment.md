@@ -297,7 +297,7 @@ Located at `entry.network_profile.DayNTemplateNames`, each element describes one
       "HierarchyBldg":   "Building P0",
       "HierarchyFloor":  "Floor 1",
       "HierarchyBldgAddress": "300 E Tasman Dr, San Jose, CA",
-      "device_list": "198.19.1.1,198.19.1.2,198.19.1.3,198.19.1.4,198.19.1.5,198.19.1.6",
+      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106",
       "network_profile": {
         "profile_name": "BGP-EVPN-Switching",
         "DayNTemplateNames": [
@@ -305,7 +305,7 @@ Located at `entry.network_profile.DayNTemplateNames`, each element describes one
             "TemplateName":   "BGP-EVPN-BUILD.j2",
             "TemplateTag":    "DEMO",
             "Project":        "Building P0",
-            "TemplateTarget": ["198.19.1.1","198.19.1.2","198.19.1.3","198.19.1.4","198.19.1.5","198.19.1.6"],
+            "TemplateTarget": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104","198.18.1.105","198.18.1.106"],
             "DeployTemplate": true
           }
         ]
@@ -416,8 +416,8 @@ _deploy_entries:
   - site:            "Global/PODS/POD 0/Building P0/Floor 1"  # reconstructed from split hierarchy fields
     template_name:   "BGP-EVPN-BUILD.j2"
     project_name:    "Building P0"
-    template_target: ["198.19.1.1", "198.19.1.2", "198.19.1.3",
-                      "198.19.1.4", "198.19.1.5", "198.19.1.6"]
+    template_target: ["198.18.1.101", "198.18.1.102", "198.18.1.103",
+                      "198.18.1.104", "198.18.1.105", "198.18.1.106"]
     template_tag:    "DEMO"
 ```
 
@@ -564,8 +564,8 @@ The task loops over every IP in `template_target` in parallel (via Ansible loop)
 
 ```yaml
 composite_deployment_device_uuid_map:
-  "198.19.1.1": { uuid: "28c35a52-db7d-409c-81e2-ecb3849dc310", hostname: "Leaf01" }
-  "198.19.1.2": { uuid: "9f4e2a18-1b3c-47d5-8e6f-cd2345678901", hostname: "Leaf02" }
+  "198.18.1.101": { uuid: "28c35a52-db7d-409c-81e2-ecb3849dc310", hostname: "Leaf01" }
+  "198.18.1.102": { uuid: "9f4e2a18-1b3c-47d5-8e6f-cd2345678901", hostname: "Leaf02" }
   ...
 ```
 
@@ -723,8 +723,8 @@ GET /dna/intent/api/v1/task/<taskId>
 
 ```yaml
 composite_deployment_deploy_task_ids:
-  - { ip: "198.19.1.1", taskId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890" }
-  - { ip: "198.19.1.2", taskId: "b2c3d4e5-f6a7-8901-bcde-f12345678901" }
+  - { ip: "198.18.1.101", taskId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890" }
+  - { ip: "198.18.1.102", taskId: "b2c3d4e5-f6a7-8901-bcde-f12345678901" }
   ...
 ```
 
@@ -768,8 +768,8 @@ This produces `composite_deployment_deployment_status_ids` — a list of `{ip, d
 
 ```yaml
 composite_deployment_deployment_status_ids:
-  - { ip: "198.19.1.1", deploymentId: "47db17c2-52cd-4d68-bdfe-8cdfe96c2", failureReason: "" }
-  - { ip: "198.19.1.2", deploymentId: "073a48d8-b5f2-419e-95e0-01162a2dd", failureReason: "" }
+  - { ip: "198.18.1.101", deploymentId: "47db17c2-52cd-4d68-bdfe-8cdfe96c2", failureReason: "" }
+  - { ip: "198.18.1.102", deploymentId: "073a48d8-b5f2-419e-95e0-01162a2dd", failureReason: "" }
   ...
 ```
 
@@ -784,7 +784,7 @@ A debug task prints a structured summary for every deployment:
 Template          : BGP-EVPN-BUILD.j2
 Project           : Building P0
 Site              : Global/PODS/POD 0/Building P0/Floor 1
-Target devices    : 198.19.1.1, 198.19.1.2, 198.19.1.3, 198.19.1.4, 198.19.1.5, 198.19.1.6
+Target devices    : 198.18.1.101, 198.18.1.102, 198.18.1.103, 198.18.1.104, 198.18.1.105, 198.18.1.106
 Tasks submitted   : ['019d225d-d9d4-7457-bf9a-56aef32e6f96', ...]
 Deployment IDs    : ['47db17c2-52cd-4d68-bdfe-8cdfe96c2', ...]
 Any API error     : False
@@ -1002,7 +1002,7 @@ settings.json
   {
     "TemplateName": "BGP-EVPN-BUILD.j2",
     "Project":      "Building P0",
-    "TemplateTarget": ["198.19.1.1","198.19.1.2","198.19.1.3","198.19.1.4","198.19.1.5","198.19.1.6"],
+    "TemplateTarget": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104","198.18.1.105","198.18.1.106"],
     "TemplateTag":  "DEMO",
     "DeployTemplate": true
   },
@@ -1017,7 +1017,7 @@ settings.json
   "site":            "Global/PODS/POD 0/Building P0/Floor 1",
   "template_name":   "BGP-EVPN-BUILD.j2",
   "project_name":    "Building P0",
-  "template_target": ["198.19.1.1","198.19.1.2","198.19.1.3","198.19.1.4","198.19.1.5","198.19.1.6"],
+  "template_target": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104","198.18.1.105","198.18.1.106"],
   "template_tag":    "DEMO"
 }
 ```
@@ -1052,18 +1052,18 @@ settings.json
 
 ---
 
-**Before — device API response from `GET /network-device?managementIpAddress=198.19.1.1`:**
+**Before — device API response from `GET /network-device?managementIpAddress=198.18.1.101`:**
 
 ```json
-{ "response": [{ "id": "28c35a52-3d4e-5f6a-7b8c-9d0e1f2a3b4c", "hostname": "Leaf01", "managementIpAddress": "198.19.1.1" }] }
+{ "response": [{ "id": "28c35a52-3d4e-5f6a-7b8c-9d0e1f2a3b4c", "hostname": "Leaf01", "managementIpAddress": "198.18.1.101" }] }
 ```
 
 **After — `composite_deployment_device_uuid_map`:**
 
 ```json
 {
-  "198.19.1.1": { "uuid": "28c35a52-3d4e-5f6a-7b8c-9d0e1f2a3b4c", "hostname": "Leaf01" },
-  "198.19.1.2": { "uuid": "39d46b63-4e5f-6a7b-8c9d-0e1f2a3b4c5d", "hostname": "Leaf02" }
+  "198.18.1.101": { "uuid": "28c35a52-3d4e-5f6a-7b8c-9d0e1f2a3b4c", "hostname": "Leaf01" },
+  "198.18.1.102": { "uuid": "39d46b63-4e5f-6a7b-8c9d-0e1f2a3b4c5d", "hostname": "Leaf02" }
 }
 ```
 
@@ -1170,24 +1170,24 @@ TASK [[BGP-EVPN-BUILD.j2] Fetch composite template detail] ********************
 ok: [catalyst_center]
 
 TASK [[BGP-EVPN-BUILD.j2] Resolve device UUIDs for target IPs] ****************
-ok: [catalyst_center] => (item=198.19.1.1) ...
-ok: [catalyst_center] => (item=198.19.1.2) ...
+ok: [catalyst_center] => (item=198.18.1.101) ...
+ok: [catalyst_center] => (item=198.18.1.102) ...
 ...
 
 TASK [[BGP-EVPN-BUILD.j2] Build memberTemplateDeploymentInfo] *****************
 ok: [catalyst_center]
 
-TASK [[BGP-EVPN-BUILD.j2] Deploy composite template to Spine-01 (198.19.1.1)] *
+TASK [[BGP-EVPN-BUILD.j2] Deploy composite template to Spine-01 (198.18.1.101)] *
 changed: [catalyst_center]
 
-TASK [[BGP-EVPN-BUILD.j2] Deploy composite template to Spine-02 (198.19.1.2)] *
+TASK [[BGP-EVPN-BUILD.j2] Deploy composite template to Spine-02 (198.18.1.102)] *
 changed: [catalyst_center]
 
 ...
 
 TASK [[BGP-EVPN-BUILD.j2] Poll async task status] *****************************
-ok: [catalyst_center] => (item=198.19.1.1 → 019d225d-d9d4-...)
-ok: [catalyst_center] => (item=198.19.1.2 → 019d225d-dc4e-...)
+ok: [catalyst_center] => (item=198.18.1.101 → 019d225d-d9d4-...)
+ok: [catalyst_center] => (item=198.18.1.102 → 019d225d-dc4e-...)
 ...
 
 TASK [[BGP-EVPN-BUILD.j2] Extract Template Deployment IDs and failure reasons from task progress] ***
@@ -1199,22 +1199,22 @@ ok: [catalyst_center] =>
     - "Template          : BGP-EVPN-BUILD.j2"
     - "Project           : Building P0"
     - "Site              : Global/PODS/POD 0/Building P0/Floor 1"
-    - "Target devices    : 198.19.1.1, 198.19.1.2, 198.19.1.3, 198.19.1.4, 198.19.1.5, 198.19.1.6"
+    - "Target devices    : 198.18.1.101, 198.18.1.102, 198.18.1.103, 198.18.1.104, 198.18.1.105, 198.18.1.106"
     - "Tasks submitted   : ['019d225d-d9d4-...', '019d225d-dc4e-...', ...]"
     - "Deployment IDs    : ['47db17c2-52cd-...', '073a48d8-b5f2-...', ...]"
     - "Any API error     : False"
     - "Deployment results: ['SUCCESS', 'SUCCESS', 'SUCCESS', 'SUCCESS', 'SUCCESS', 'SUCCESS']"
 
 TASK [[BGP-EVPN-BUILD.j2] Fail if any deploy API call returned an error] ******
-skipping: [catalyst_center] => (item=198.19.1.1)
+skipping: [catalyst_center] => (item=198.18.1.101)
 ...
 
 TASK [[BGP-EVPN-BUILD.j2] Fail if any async task reported an error] ***********
-skipping: [catalyst_center] => (item=198.19.1.1)
+skipping: [catalyst_center] => (item=198.18.1.101)
 ...
 
 TASK [[BGP-EVPN-BUILD.j2] Fail if any Template Deployment push reported failure] ***
-skipping: [catalyst_center] => (item=198.19.1.1)
+skipping: [catalyst_center] => (item=198.18.1.101)
 ...
 
 PLAY RECAP *********************************************************************

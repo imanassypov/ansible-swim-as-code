@@ -109,10 +109,10 @@ username everywhere.
 
 | Field | Description |
 |---|---|
-| `devices` | Management IPs discovered (4.0), assigned to the site (5.0) and provisioned (8.0) |
+| `devices` | Management IPs discovered (4.0), assigned to the site (5.0) and provisioned (8.0). The lab uses the out-of-band GigabitEthernet0/0 addresses in `Mgmt-vrf` (`198.18.1.101`–`.106`), not the in-band Loopback0 addresses |
 | `enabled` | `false` skips discovery for the site (default `true`) |
 | `discovery_type`, `protocol_order`, `retry`, `timeout` | Discovery job options (defaults: `MULTI RANGE`, `ssh`) |
-| `preferred_mgmt_ip_method` | `None` or `UseLoopBack` |
+| `preferred_mgmt_ip_method` | `None` (default: keep the discovered OOB address) or `UseLoopBack` |
 | `enable_netconf`, `netconf_port` | Enable NETCONF on discovered devices |
 
 ### `network-profiles.yaml` → `network_profiles[]`

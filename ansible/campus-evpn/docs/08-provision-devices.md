@@ -222,7 +222,7 @@ The playbook reads from the shared `settings.json` file.  Each entry in the `pro
       "HierarchyArea":   "POD 0",
       "HierarchyBldg":   "Building P0",
       "HierarchyFloor":  "Floor 1",
-      "device_list": "198.19.1.1,198.19.1.2,198.19.1.3,198.19.1.4,198.19.1.5,198.19.1.6"
+      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
     }
   ]
 }
@@ -274,8 +274,8 @@ Iterates all project entries and groups device IPs by their reconstructed site p
 ```python
 {
   "Global/PODS/POD 0/Building P0/Floor 1": [
-    "198.19.1.1", "198.19.1.2", "198.19.1.3",
-    "198.19.1.4", "198.19.1.5", "198.19.1.6"
+    "198.18.1.101", "198.18.1.102", "198.18.1.103",
+    "198.18.1.104", "198.18.1.105", "198.18.1.106"
   ]
 }
 ```
@@ -338,8 +338,8 @@ One API call per IP address in `site_entry.value`.  The results are assembled in
 
 ```python
 {
-  "198.19.1.1": { "uuid": "abc123...", "hostname": "POD0-SPINE-1" },
-  "198.19.1.2": { "uuid": "def456...", "hostname": "POD0-SPINE-2" },
+  "198.18.1.101": { "uuid": "abc123...", "hostname": "POD0-SPINE-1" },
+  "198.18.1.102": { "uuid": "def456...", "hostname": "POD0-SPINE-2" },
   ...
 }
 ```
@@ -594,7 +594,7 @@ ok: [catalyst_center] => 1 site(s) / 6 device(s) to provision.
 
 TASK [[Global/PODS/POD 0/Building P0/Floor 1] Report skipped (already provisioned) devices]
 ok: [catalyst_center] =>
-  msg: Skipping 2 already-provisioned device(s) (set force_reprovision=true to override): 198.19.1.5, 198.19.1.6
+  msg: Skipping 2 already-provisioned device(s) (set force_reprovision=true to override): 198.18.1.105, 198.18.1.106
 
 TASK [[Global/PODS/POD 0/Building P0/Floor 1] Poll async provision task]
 FAILED - RETRYING: ... (34 retries left)

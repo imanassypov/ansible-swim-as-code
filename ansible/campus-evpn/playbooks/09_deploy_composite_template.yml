@@ -49,7 +49,7 @@
     #     "site":            "Global/PODS/POD 0/Building P0/Floor 1",
     #     "template_name":   "BGP-EVPN-BUILD.j2",
     #     "project_name":    "Building P0",
-    #     "template_target": ["198.19.1.1", "198.19.1.2"],
+    #     "template_target": ["198.18.1.101", "198.18.1.102"],
     #     "template_tag":    "DEMO"
     #   }
     #
