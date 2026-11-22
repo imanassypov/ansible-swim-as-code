@@ -96,6 +96,17 @@ campus EVPN pipeline.
   `cat9kv-27.1-dev`; rollback image for both is 17.15.03 (older than the running
   17.18.2, so rollback = downgrade; no 17.18.2 image was staged).
 - Uses `cisco.catalystcenter` (2.14.0) modules; other stages use `cisco.dnac` 6.46.0.
+- **Q200 variant (CML `cat9000v-q200`)**: CML topology v13
+  (`data-models/cml/ansible-swim-as-code-v13.yaml`, user-committed) moves the six
+  fabric switches to Q200 (`vswitch.xml` `board_id` 20613, 24 ports, 12 GB RAM,
+  6 vCPU; dmz1/2 stay UADP). Facts: PID `C9KV-Q200-8P`, `show version`
+  board `CAT9K_VIRTUAL Q200`, same `cat9kv-universalk9` image. Catalyst Center
+  product name / SWIM `device_image_family_name` (queried `productNames`):
+  **`Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch`** (UADP:
+  `Cisco Catalyst 9000 UADP 8 Port Virtual Switch`). When the fabric runs Q200,
+  change `device_image_family_name` in `swim.yaml`; confirm `device_series_name`
+  from the discovered inventory record. The nodes come back with new serials,
+  so delete them from inventory and rerun stages 4.0 and 5.0.
 - **Known issue, 26.2 throttle build only** (verified 2026-11-22): on
   `BLD_V262_THROTTLE_LATEST_20260529_003538`, `write memory` prints
   `% Error using the collection` before `[OK]` (Border-01/02). 17.18.02
