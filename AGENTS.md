@@ -112,6 +112,16 @@ campus EVPN pipeline.
     reverted (`1b1cf09`, reverted by `c854add`): the problem is specific to this
     pre-release build, not to released IOS-XE. Do not reintroduce it; if a device
     is left `U`, run `install commit` by hand before the auto-abort timer expires.
+  - **Correction, 2026-11-22 rollback:** rolling the borders back to 17.15.03
+    (`-e 'swim_device_role="BORDER ROUTER"' -e swim_rollback=true ...`) failed
+    the same way: Border-02 "Sync device failed", Border-01 NCSW10328 "Error in
+    Install Commit", both left `U` with uptime ~3 min. On 17.15.03
+    `write memory` is clean. So the `% Error` line is 26.2-only, but the missed
+    commit is not: Catalyst Center commits before the slow-booting Cat9kv is
+    ready. Committed by hand (`install commit`), both are `C` on 17.15.03, and
+    17.15.03 is golden for BORDER ROUTER. Phase 4.6 passed (`failed=0`) despite
+    the batch failures, because it checks only the module's failed flag. Always
+    check `show install summary` after any activation or rollback.
 
 ## DC SWIM (dc-swim pipeline)
 
