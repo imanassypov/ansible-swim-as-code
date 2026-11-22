@@ -92,9 +92,11 @@ campus EVPN pipeline.
   `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin` (26.2 throttle),
   `cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin` (27.1 dev, staged but not in the catalog),
   `cat9kv-universalk9.17.15.03.SPA.bin`.
-- `swim.yaml` catalog: `cat9kv-26.2-throttle` (Building P0 spines and leafs,
-  `device_role: [DISTRIBUTION, ACCESS]`), `cat9kv-17.15.03` (Building P0 borders,
-  `BORDER ROUTER`, `activate_lower_image_version: true`, no rollback image). The
+- `swim.yaml` catalog: `cat9kv-26.2-throttle` (Building P0 target for spines,
+  leafs and borders, `device_role: [DISTRIBUTION, ACCESS, BORDER ROUTER]`) and
+  `cat9kv-17.15.03` (`BORDER ROUTER`, `activate_lower_image_version: true`, no
+  rollback image; catalogued but NOT assigned to the site since 2026-11-22
+  ~20:50 UTC, when the borders were retargeted to 26.2). The
   27.1 dev entry was removed (testing uses 26.2 and 17.15 only). A catalog
   `device_role` may be a list; the role expands it to one work-list row per
   role. Rollback image for 26.2 is 17.15.03 (older than the running

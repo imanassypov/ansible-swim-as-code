@@ -123,17 +123,19 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   assigned to the floor.
 - The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is six Catalyst
   9000V Q200 switches (`C9KV-Q200-8P`) running IOS-XE 17.18.2. `swim.yaml`
-  enables two catalog entries, both with the family and series names Catalyst
+  catalogs two entries, both with the family and series names Catalyst
   Center reports for these switches: SWIM family `Cisco Catalyst 9000 SiliconOne
   8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco Catalyst 9000
   Series Virtual Switches`.
   - `cat9kv-26.2-throttle`, the 26.2 throttle build
-    `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin`, for the
-    spines and leafs (`[DISTRIBUTION, ACCESS]`). Its rollback image is
+    `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin`, enabled
+    for the spines, leafs and borders (`[DISTRIBUTION, ACCESS, BORDER ROUTER]`). Its rollback image is
     `cat9kv-universalk9.17.15.03.SPA.bin`, older than the running 17.18.2, so a
     rollback is a downgrade.
-  - `cat9kv-17.15.03`, `cat9kv-universalk9.17.15.03.SPA.bin`, for the borders
-    (`BORDER ROUTER`, `activate_lower_image_version: true`, no rollback image).
+  - `cat9kv-17.15.03`, `cat9kv-universalk9.17.15.03.SPA.bin` (`BORDER ROUTER`,
+    `activate_lower_image_version: true`, no rollback image). Not assigned to the
+    site; add it back to `swim.sites[].images` (and drop `BORDER ROUTER` from the
+    26.2 entry) to pin the borders to 17.15.03.
 - `swim.catalog.images[]` has an entry whose family and series names match the
   devices at the site, and the site's `swim.sites[].enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects
@@ -215,11 +217,12 @@ ansible-playbook playbooks/swim.yml -e swim_device_role=ACCESS            # Leaf
 
 An unknown role fails the stage before any phase runs.
 
-Building P0 runs two images by role: `cat9kv-26.2-throttle` on the spines and
-leafs (`[DISTRIBUTION, ACCESS]`) and `cat9kv-17.15.03` on the borders
-(`BORDER ROUTER`, `activate_lower_image_version: true`). The 17.15.03 entry has
-no rollback image, so roll back the spines and leafs with
-`-e swim_images=cat9kv-26.2-throttle` added to the rollback flags.
+Building P0 targets `cat9kv-26.2-throttle` for every role
+(`[DISTRIBUTION, ACCESS, BORDER ROUTER]`). To run different images per role,
+split the roles across catalog entries and list each entry in
+`swim.sites[].images`. An entry without a rollback image (such as
+`cat9kv-17.15.03`) makes a plain rollback fail; add
+`-e swim_images=<id>` to roll back only the others.
 
 Emergency rollback to the previous image. **Also reloads every device:**
 
