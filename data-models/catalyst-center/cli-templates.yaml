@@ -1,0 +1,19 @@
+---
+# Day-N CLI template sources per site, synced into Catalyst Center by stage 6.0.
+# `project` is the Catalyst Center template project the templates land in; it is
+# the `project` the site's network-profiles.yaml Day-N templates refer to.
+# `source` selects where the .j2 member templates and .yml composite definitions
+# are read from:
+#   local - `local_dir`, a folder in this repository (path from the repo root)
+#   git   - `git.repo` / `git.branch` / `git.subfolder` via the GitHub API
+#           (private repos need git_token in ansible/campus-evpn/vaults/github.yml)
+catalyst_center:
+  cli_templates:
+    - site: Global/PODS/POD 0/Building P0/Floor 1
+      project: Building P0
+      source: local
+      local_dir: data-models/campus-evpn/BGP_EVPN/Building P0
+      git:
+        repo: https://github.com/imanassypov/CatalystCenter-BGP-EVPN-VXLAN.git
+        branch: main
+        subfolder: Catalyst Center Templates/Site BGP EVPN Templates

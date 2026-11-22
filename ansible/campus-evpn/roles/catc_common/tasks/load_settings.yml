@@ -1,14 +1,14 @@
 ---
 # Assembles the master data model every stage reads from the functional YAML
 # files in data-models/catalyst-center/ (site-hierarchy, network-settings,
-# device-credentials, discovery, network-profiles, swim).
+# device-credentials, discovery, network-profiles, cli-templates, swim).
 #
 # Each file is rooted at `catalyst_center:` and refers to sites by their full
 # floor path. The files are deep-merged, cross-checked, and rebuilt into the
 # legacy shape the stages consume:
 #   catc_common_settings_data = { swim_catalog: {...}, project: [ {Hierarchy*,
 #     network_settings, device_credentials, device_list, discovery,
-#     network_profile, swim}, ... ] }
+#     network_profile, cli_templates, swim}, ... ] }
 #
 # settings_sites (full floor paths) limits the result to a pipeline's own
 # sites; an empty list keeps them all.
@@ -57,6 +57,7 @@
       device_credentials: "{{ catc_common_model.device_credentials | default([]) }}"
       discovery: "{{ catc_common_model.discovery | default([]) }}"
       network_profiles: "{{ catc_common_model.network_profiles | default([]) }}"
+      cli_templates: "{{ catc_common_model.cli_templates | default([]) }}"
       swim.sites: "{{ (catc_common_model.swim | default({})).sites | default([]) }}"
 
 - name: Validate the data model cross-references
@@ -141,6 +142,10 @@
           {%- endfor -%}
           {%- set p = p | combine({'network_profile': {'profile_name': prof.profile_name,
                                     'DayNTemplateNames': tl.n, 'Day0TemplateNames': tl.z}}) -%}
+        {%- endif -%}
+        {%- set tpl = _catc_common_sections.cli_templates | selectattr('site', 'equalto', s.site) | first | default({}) -%}
+        {%- if tpl -%}
+          {%- set p = p | combine({'cli_templates': tpl | dict2items | rejectattr('key', 'equalto', 'site') | items2dict}) -%}
         {%- endif -%}
         {%- set sw = _catc_common_sections['swim.sites'] | selectattr('site', 'equalto', s.site) | first | default({}) -%}
         {%- if sw -%}

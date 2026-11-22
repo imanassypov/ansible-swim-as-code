@@ -280,7 +280,7 @@ Implements a GitOps synchronisation workflow between a GitHub repository and a C
 
 #### Outcome in Catalyst Center
 
-- All Jinja2 templates under `git_repo_subfolder/` created or updated in the target CatC template project
+- All Jinja2 templates under the configured source folder (`local_dir` or `git.subfolder`) created or updated in the target CatC template project
 - Composite templates created with correct `containingTemplates` member lists
 - Template description fields populated with git commit timestamp, author, and message for full audit traceability
 - Subsequent runs are idempotent — only changed templates are updated
@@ -421,14 +421,15 @@ ansible-galaxy collection install -r requirements.yml
 
 ## Input Data Sources
 
-Every stage except 6.0 reads the Catalyst Center data model: the functional YAML
+Every stage reads the Catalyst Center data model: the functional YAML
 files in [`data-models/catalyst-center/`](../../data-models/catalyst-center/README.md)
-(inventory variable `catalyst_center_model_dir`). Stage 6.0 reads its templates
-from the local site folder or GitHub.
+(inventory variable `catalyst_center_model_dir`). Stage 6.0 takes its template
+source from `cli-templates.yaml` and reads the templates from the local site
+folder or GitHub.
 
 ### Catalyst Center data model
 
-Used by: **1.0–5.0, 7.0–9.0**
+Used by: **1.0–9.0**
 
 | File | Stages |
 |---|---|
@@ -437,6 +438,7 @@ Used by: **1.0–5.0, 7.0–9.0**
 | `device-credentials.yaml` | 3.0, 4.0 |
 | `discovery.yaml` | 4.0, 5.0, 8.0 |
 | `network-profiles.yaml` | 7.0, 9.0 |
+| `cli-templates.yaml` | 6.0 |
 | `swim.yaml` | not used here; read by [campus-swim](../campus-swim/README.md) |
 
 Every file is rooted at `catalyst_center:` and refers to sites by their full
@@ -475,15 +477,22 @@ data-models/
 
 Used by: **6.0**
 
-Jinja2 template files (`.j2`) and composite definitions (`.yml`). With the lab default `template_source: local`, they are read from `data-models/campus-evpn/BGP_EVPN/Building P0`. With `template_source: git`, they are fetched from a subfolder of the configured GitHub repository via the GitHub REST API.
+Jinja2 template files (`.j2`) and composite definitions (`.yml`). Where they
+come from is site intent in
+[`data-models/catalyst-center/cli-templates.yaml`](../../data-models/catalyst-center/cli-templates.yaml):
+with the lab default `source: local` they are read from
+`data-models/campus-evpn/BGP_EVPN/Building P0`; with `source: git` they are
+fetched from a subfolder of the configured GitHub repository via the GitHub REST
+API.
 
-| Parameter | Value |
+| Field | Value |
 |-----------|-------|
-| `template_source` | `local` (or `git`) |
-| `template_local_dir` | `data-models/campus-evpn/BGP_EVPN/Building P0` |
-| `git_repo` | `https://github.com/imanassypov/CatalystCenter-BGP-EVPN-VXLAN.git` |
-| `git_branch` | `main` (configurable via `inventories/lab/hosts.yml`) |
-| `git_repo_subfolder` | `Catalyst Center Templates/Site BGP EVPN Templates` |
+| `project` | `Building P0` |
+| `source` | `local` (or `git`) |
+| `local_dir` | `data-models/campus-evpn/BGP_EVPN/Building P0` |
+| `git.repo` | `https://github.com/imanassypov/CatalystCenter-BGP-EVPN-VXLAN.git` |
+| `git.branch` | `main` |
+| `git.subfolder` | `Catalyst Center Templates/Site BGP EVPN Templates` |
 
 ---
 

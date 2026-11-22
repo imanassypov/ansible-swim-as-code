@@ -39,7 +39,10 @@ campus EVPN pipeline.
   self-contained file per function, all rooted at `catalyst_center:`:
   `site-hierarchy.yaml`, `network-settings.yaml`, `device-credentials.yaml`,
   `discovery.yaml` (device IPs live here as `devices`), `network-profiles.yaml`,
-  `swim.yaml`. Plain data, no Jinja, no secrets.
+  `cli-templates.yaml` (stage 6.0 template source per site: `project`,
+  `source: local|git`, `local_dir` relative to repo root, `git.repo/branch/subfolder`;
+  stage 6.0 maps it onto `template_source`, `template_local_dir`, `git_*`,
+  `template_project_name` (renamed from `projectName`) — no longer inventory vars), `swim.yaml`. Plain data, no Jinja, no secrets.
 - **Site key = full floor path**, e.g. `Global/PODS/POD 0/Building P0/Floor 1`;
   split from the right into floor/building/area/parent.
 - `catc_common/tasks/load_settings.yml` merges the files, validates

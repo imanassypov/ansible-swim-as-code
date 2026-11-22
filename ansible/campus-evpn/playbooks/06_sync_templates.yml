@@ -29,6 +29,66 @@
         file: "{{ playbook_dir }}/../vaults/github.yml"
       when: optional_git_vault.stat.exists
 
+    # Template source comes from data-models/catalyst-center/cli-templates.yaml.
+    - name: Assemble the Catalyst Center data model
+      ansible.builtin.import_role:
+        name: catc_common
+        tasks_from: load_settings
+
+    - name: Select the site whose CLI templates to sync
+      ansible.builtin.set_fact:
+        _cli_tpl_projects: >-
+          {%- set out = [] -%}
+          {%- for p in catc_common_settings_data.project if p.cli_templates is defined -%}
+            {%- set path = p.HierarchyParent ~ '/' ~ p.HierarchyArea ~ '/' ~ p.HierarchyBldg ~ '/' ~ p.HierarchyFloor -%}
+            {%- if (cli_templates_site | default('')) in ['', path] -%}
+              {%- set _ = out.append({'site': path} | combine(p.cli_templates)) -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ out }}
+
+    - name: Require exactly one site with CLI templates
+      ansible.builtin.assert:
+        that: _cli_tpl_projects | length == 1
+        fail_msg: >-
+          {{ 'No site in cli-templates.yaml matches -e cli_templates_site=' ~ cli_templates_site
+             if cli_templates_site | default('') | length > 0 else
+             (_cli_tpl_projects | length | string) ~ ' sites have cli-templates.yaml entries; pick one with '
+             ~ '-e cli_templates_site=<full floor path>: ' ~ (_cli_tpl_projects | map(attribute='site') | join(', ')) }}
+
+    - name: Validate the CLI template source
+      ansible.builtin.assert:
+        that:
+          - _tpl.project is defined and _tpl.project | length > 0
+          - _tpl.source | default('') in ['local', 'git']
+          - _tpl.source != 'local' or (_tpl.local_dir | default('') | length > 0)
+          - _tpl.source != 'git' or (_tpl.git.repo | default('') | length > 0)
+        fail_msg: >-
+          cli-templates.yaml entry for {{ _tpl.site }} needs `project`, `source: local|git`,
+          and `local_dir` (local) or `git.repo` (git).
+      vars:
+        _tpl: "{{ _cli_tpl_projects | first }}"
+
+    - name: Map the CLI template source onto the stage variables
+      ansible.builtin.set_fact:
+        template_source: "{{ _tpl.source }}"
+        template_project_name: "{{ _tpl.project }}"
+        template_local_dir: >-
+          {{ _tpl.local_dir if (_tpl.local_dir | default('')).startswith('/')
+             else catc_common_model_dir ~ '/../../' ~ (_tpl.local_dir | default('')) }}
+        git_repo: "{{ (_tpl.git | default({})).repo | default('') }}"
+        git_branch: "{{ (_tpl.git | default({})).branch | default('main') }}"
+        git_repo_subfolder: "{{ (_tpl.git | default({})).subfolder | default('') }}"
+      vars:
+        _tpl: "{{ _cli_tpl_projects | first }}"
+
+    - name: Show the CLI template source
+      ansible.builtin.debug:
+        msg: >-
+          {{ template_project_name }} <- {{ template_source }}:
+          {{ template_local_dir | realpath if template_source == 'local'
+             else git_repo ~ ' @ ' ~ git_branch ~ ' / ' ~ git_repo_subfolder }}
+
   module_defaults:
     cisco.dnac.template_workflow_manager:
       dnac_host: "{{ dnac_host }}"
@@ -90,8 +150,8 @@
         - name: Set project name for local templates
           ansible.builtin.set_fact:
             project_name: >-
-              {{ projectName
-                 if (projectName | default('') | length > 0)
+              {{ template_project_name
+                 if (template_project_name | default('') | length > 0)
                  else (template_local_dir | basename) }}
 
     - name: Load templates from GitHub
@@ -122,7 +182,7 @@
 
         - name: Fail if GitHub repository not found
           ansible.builtin.fail:
-            msg: "Repository not found: '{{ git_repo_slug }}'. Verify git_repo in inventory (HTTP {{ git_repo_check.status }})."
+            msg: "Repository not found: '{{ git_repo_slug }}'. Verify git.repo in cli-templates.yaml (HTTP {{ git_repo_check.status }})."
           when: git_repo_check.status != 200
 
         - name: Verify Git branch exists in repository
@@ -137,7 +197,7 @@
           ansible.builtin.fail:
             msg: >-
               Branch '{{ git_branch | default('HEAD') }}' not found in
-              '{{ git_repo_slug }}'. Verify git_branch in inventory
+              '{{ git_repo_slug }}'. Verify git.branch in cli-templates.yaml
               (HTTP {{ git_branch_check.status }}).
           when: git_branch_check.status != 200
 
@@ -174,15 +234,15 @@
             fail_msg: >-
               No '.{{ template_extension }}' files found under
               '{{ git_tree_prefix | default('/', true) }}' in {{ git_repo_slug }}
-              ({{ git_branch | default('HEAD') }}). Check git_repo_subfolder and
+              ({{ git_branch | default('HEAD') }}). Check git.subfolder in cli-templates.yaml and
               template_extension in the inventory.
             success_msg: "Found {{ api_template_files | length }} templates and {{ api_composite_files | length }} composite definitions."
 
         - name: Get Project name from template folder
           ansible.builtin.set_fact:
             project_name: >-
-              {{ projectName
-                 if (projectName | default('') | length > 0)
+              {{ template_project_name
+                 if (template_project_name | default('') | length > 0)
                  else (api_template_files[0].path | dirname | basename) }}
 
         - name: Fetch template file contents from GitHub
@@ -289,8 +349,8 @@
         that: enriched_template_files | default([]) | length > 0
         fail_msg: >-
           No '.{{ template_extension }}' templates found for template_source
-          '{{ template_source | default('git') }}'. Check template_local_dir or
-          git_repo_subfolder in the inventory.
+          '{{ template_source | default('git') }}'. Check local_dir or
+          git.subfolder in data-models/catalyst-center/cli-templates.yaml.
         success_msg: >-
           Loaded {{ enriched_template_files | length }} templates and
           {{ enriched_composite_files | default([]) | length }} composite definitions

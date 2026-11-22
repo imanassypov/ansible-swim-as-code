@@ -24,6 +24,7 @@ run time with the shared `catc_common` loader. Campus EVPN Day-N templates live 
 | [`device-credentials.yaml`](device-credentials.yaml) | CLI, SNMP v2c and NETCONF credential descriptions, usernames and port | 3.0, 4.0 |
 | [`discovery.yaml`](discovery.yaml) | Device management IPs and discovery job options | 4.0, 5.0, 8.0 |
 | [`network-profiles.yaml`](network-profiles.yaml) | Switching network profile and Day-N/Day-0 template bindings | 7.0, 9.0 |
+| [`cli-templates.yaml`](cli-templates.yaml) | Where each site's Day-N CLI templates come from (local folder or git repo/branch/subfolder) and their template project | 6.0 |
 | [`swim.yaml`](swim.yaml) | Image catalog and the images each site runs | campus-swim |
 
 ## Conventions
@@ -53,7 +54,8 @@ run time with the shared `catc_common` loader. Campus EVPN Day-N templates live 
    exists in `swim.catalog`.
 3. Rebuilds the master model the stages consume, one `project[]` entry per site
    (`HierarchyParent/Area/Bldg/Floor`, `network_settings`, `device_credentials`,
-   `device_list`, `discovery`, `network_profile`, `swim`) plus `swim_catalog`.
+   `device_list`, `discovery`, `network_profile`, `cli_templates`, `swim`) plus
+   `swim_catalog`.
 4. Keeps only the sites in `settings_sites` (full floor paths). Stages 1.0–9.0
    use `Global/PODS/POD 0/Building P0/Floor 1`; the campus-swim pipeline leaves
    it empty and covers every site.
@@ -121,6 +123,18 @@ username everywhere.
 | `day_n_templates[]` | `template`, `tag`, `project` (Catalyst Center template project), `targets` (device IPs), `deploy` (stage 9.0 pushes it when `true`) |
 | `day0_templates[]` | Same fields, bound as PnP onboarding templates. Leave `[]` when unused |
 
+### `cli-templates.yaml` → `cli_templates[]`
+
+| Field | Description |
+|---|---|
+| `project` | Catalyst Center template project the templates are synced into; matches `project` in the site's `day_n_templates` |
+| `source` | `local` or `git` |
+| `local_dir` | `source: local`: folder with the `.j2` member templates and `.yml` composites, relative to the repository root (e.g. `data-models/campus-evpn/BGP_EVPN/Building P0`) |
+| `git.repo`, `git.branch`, `git.subfolder` | `source: git`: GitHub repository URL, branch (default `main`) and folder to scan. A private repository needs `git_token` in `ansible/campus-evpn/vaults/github.yml` |
+
+Stage 6.0 syncs one site per run; with several entries pick one with
+`-e cli_templates_site=<full floor path>`.
+
 ### `swim.yaml` → `swim`
 
 | Field | Description |
@@ -137,9 +151,10 @@ of its floor. See [campus-swim](../../ansible/campus-swim/README.md).
 
 1. Add the floor path and address to `site-hierarchy.yaml`.
 2. Add an entry with the same `site:` to each functional file the site needs
-   (network settings, credentials, discovery, network profile, swim). A missing
+   (network settings, credentials, discovery, network profile, CLI templates, swim). A missing
    section simply means that stage has nothing to do for the site.
 3. For a campus EVPN site, add its templates under
-   `../campus-evpn/BGP_EVPN/<building>/` and add the floor path to
-   `settings_sites` in `ansible/campus-evpn/inventories/lab/hosts.yml`.
+   `../campus-evpn/BGP_EVPN/<building>/`, a `cli-templates.yaml` entry pointing
+   at them, and the floor path to `settings_sites` in
+   `ansible/campus-evpn/inventories/lab/hosts.yml`.
 4. Check the result with `render_data_model.yml`.

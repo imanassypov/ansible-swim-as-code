@@ -148,8 +148,9 @@ ansible-vault encrypt campus-evpn/vaults/github.yml --ask-vault-pass
 
 ### Inventory Variables
 
-All parameters live in `campus-evpn/inventories/lab/hosts.yml`. Nothing is
-hard-coded in the playbook.
+Connection parameters live in `campus-evpn/inventories/lab/hosts.yml`; the
+template source lives in `data-models/catalyst-center/cli-templates.yaml`.
+Nothing is hard-coded in the playbook.
 
 #### Catalyst Center Connection
 
@@ -165,34 +166,39 @@ These variables authenticate to the CatC REST API via the `cisco.dnac` collectio
 | `dnac_log_level` | `INFO` | Log verbosity: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 | `dnac_log` | `true` | Writes SDK log to `dnac.log` in the playbook directory |
 
-#### Template Source
+#### Template Source (data model)
 
-| Variable | Example | Description |
-|---|---|---|
-| `template_source` | `local` | `local` reads templates from `template_local_dir` (lab default; no GitHub API calls or rate limits). `git` reads them from the GitHub repository below. |
-| `template_local_dir` | `{{ inventory_dir }}/../../../../data-models/campus-evpn/BGP_EVPN/Building P0` | Folder containing the `.j2` templates and `.yml` composite definitions when `template_source: local`. |
+The template source is site intent, so it lives in
+[`data-models/catalyst-center/cli-templates.yaml`](../../../data-models/catalyst-center/cli-templates.yaml),
+not in the inventory. Stage 6.0 assembles the data model, picks the one site
+with a `cli_templates` entry (`-e cli_templates_site=<full floor path>` when
+several have one), and maps it onto the variables used below.
+
+| Field | Example | Maps to | Description |
+|---|---|---|---|
+| `project` | `Building P0` | `template_project_name` | Catalyst Center template project the templates land in |
+| `source` | `local` | `template_source` | `local` reads `local_dir` (lab default; no GitHub API calls or rate limits); `git` reads the repository below |
+| `local_dir` | `data-models/campus-evpn/BGP_EVPN/Building P0` | `template_local_dir` | Folder with the `.j2` templates and `.yml` composites, relative to the repository root (or absolute) |
+| `git.repo` | `https://github.com/org/repo.git` | `git_repo` | Full GitHub repository URL |
+| `git.branch` | `main` | `git_branch` | Branch to read templates from (default `main`) |
+| `git.subfolder` | `Catalyst Center Templates/Site BGP EVPN Templates` | `git_repo_subfolder` | Subfolder to scan for `.j2` and `.yml` files; blank scans the repository root |
+
+`template_extension` (`j2`) and `git_api_base_url` (override for GitHub
+Enterprise) stay in the inventory. `-e` still overrides any mapped variable
+for a single run, e.g. `-e git_branch=feature-xyz`.
 
 > Unauthenticated GitHub API access is limited to 60 requests per hour per
 > public IP, and one Git-mode run uses most of that. Lab pods share one public
-> IP, so keep `template_source: local` for classes, or add `git_token` to the
+> IP, so keep `source: local` for classes, or add `git_token` to the
 > optional `campus-evpn/vaults/github.yml` when using `git`.
 
-#### GitHub Repository (`template_source: git`)
-
-| Variable | Example | Description |
-|---|---|---|
-| `git_repo` | `https://github.com/org/repo.git` | Full GitHub repository URL |
-| `git_branch` | `main` | Branch to read templates from |
-| `git_repo_subfolder` | `Catalyst Center Templates/Site BGP EVPN Templates` | Subfolder within the repo to scan for `.j2` and `.yml` files. Leave blank to scan the entire repository root. |
-| `git_api_base_url` | `https://api.github.com` | Override for GitHub Enterprise instances |
-
-> **Note on `git_token`:** This variable is intentionally absent from `campus-evpn/inventories/lab/hosts.yml`. It can be defined in this stage's optional vault file; see the [Vault section](#vault--encrypted-credentials) below.
+> **Note on `git_token`:** This variable is intentionally absent from the inventory and data model. It can be defined in this stage's optional vault file; see the [Vault section](#vault--encrypted-credentials) below.
 
 #### Catalyst Center Project
 
 | Variable | Example | Description |
 |---|---|---|
-| `projectName` | `Building P0` | CatC project where templates are created or updated. If not set, the playbook derives it from the subfolder name (`dirname` of the first template path). |
+| `template_project_name` | `Building P0` | CatC project where templates are created or updated, set from the site's `project` in `cli-templates.yaml` (override with `-e`). If empty, the playbook derives it from the source folder name. |
 
 #### Template Defaults
 
@@ -355,7 +361,7 @@ The FABRIC-* templates reference DEFN-* and FUNC-* templates using a project-nam
 {% include "{{ TEMPLATE_PROJECT_NAME }}/FUNC-VRF-LOOKUP.j2" %}
 ```
 
-`{{ TEMPLATE_PROJECT_NAME }}` is replaced by the value of `projectName` from `campus-evpn/inventories/lab/hosts.yml` (e.g., `Building P0`) before the template is uploaded to CatC. This is why DEFN-* and FUNC-* templates must exist in CatC *before* the FABRIC-* templates that include them can be rendered correctly.
+`{{ TEMPLATE_PROJECT_NAME }}` is replaced by the site's `project` from `data-models/catalyst-center/cli-templates.yaml` (e.g., `Building P0`) before the template is uploaded to CatC. This is why DEFN-* and FUNC-* templates must exist in CatC *before* the FABRIC-* templates that include them can be rendered correctly.
 
 ---
 
@@ -390,11 +396,11 @@ git_repo_slug = "imanassypov/CatalystCenter-BGP-EVPN-VXLAN"
 ```
 GET https://api.github.com/repos/{git_repo_slug}
     ← 200 OK: repo accessible
-    ← 404: fail — "Repository not found: verify git_repo in inventory"
+    ← 404: fail — "Repository not found: verify git.repo in cli-templates.yaml"
 
 GET https://api.github.com/repos/{git_repo_slug}/branches/{git_branch}
     ← 200 OK: branch exists
-    ← 404: fail — "Branch not found: verify git_branch in inventory"
+    ← 404: fail — "Branch not found: verify git.branch in cli-templates.yaml"
 ```
 
 **Fetch recursive file tree:**
@@ -641,7 +647,7 @@ diff_content: ""   # empty when include_diff_header: false
 ```
 Step 1 — Resolve project name placeholder
   Replace every occurrence of {{ TEMPLATE_PROJECT_NAME }} in template content
-  with the value of projectName from inventory (e.g., "Building P0")
+  with the site's project from cli-templates.yaml (e.g., "Building P0")
 
   Before: {% include "{{ TEMPLATE_PROJECT_NAME }}/DEFN-VRF.j2" %}
   After:  {% include "Building P0/DEFN-VRF.j2" %}
@@ -853,10 +859,10 @@ ansible-playbook campus-evpn/playbooks/06_sync_templates.yml --ask-vault-pass
 # Prompts for the shared Vault password when encrypted variables are loaded
 ansible-playbook campus-evpn/playbooks/06_sync_templates.yml --ask-vault-pass
 
-# Override specific inventory variables at runtime
+# Override the cli-templates.yaml values for one run
 ansible-playbook campus-evpn/playbooks/06_sync_templates.yml \
   --ask-vault-pass \
-  -e "projectName=MyTestProject" \
+  -e "template_project_name=MyTestProject" \
   -e "git_branch=feature-xyz"
 
 # Verbose output — prints task results and API responses
@@ -1079,12 +1085,12 @@ Templates are synced in two separate `template_workflow_manager` calls: all indi
 | Symptom | Likely Cause | Resolution |
 |---|---|---|
 | `No inventory was parsed` | `ansible.cfg` is being ignored | Run `chmod o-w .` — Ansible ignores `ansible.cfg` in world-writable directories |
-| `Repository not found` (404 from GitHub) | `git_repo` URL incorrect, or repo is private without a token | Verify the URL in `campus-evpn/inventories/lab/hosts.yml`; set `git_token` in the optional stage vault for private repos |
-| `Branch not found` (404 from GitHub) | `git_branch` does not exist in the repository | Verify the branch name in `campus-evpn/inventories/lab/hosts.yml` |
+| `Repository not found` (404 from GitHub) | `git_repo` URL incorrect, or repo is private without a token | Verify `git.repo` in `data-models/catalyst-center/cli-templates.yaml`; set `git_token` in the optional stage vault for private repos |
+| `Branch not found` (404 from GitHub) | `git_branch` does not exist in the repository | Verify `git.branch` in `data-models/catalyst-center/cli-templates.yaml` |
 | `HTTP Error 403: rate limit exceeded` | No `git_token` set; GitHub limits unauthenticated calls to 60/hr per IP | Set `git_token` in the optional stage vault — authenticated calls allow 5,000/hr |
 | `NCTP10073: syntax error in template` | CatC Jinja2 parser limitation — some Python Jinja2 syntax is not supported (e.g., `not X in Y` vs `X not in Y`) | Rewrite the affected line in the source template; `not in` may need to be written as `not X in Y` |
 | Composite created but device config is wrong | Member templates applied in wrong order | Check the `templates:` list order in your `.yml` composite definition — the order maps directly to the device config rendering sequence |
 | Template update not reflected in CatC | Template content appears identical to CatC | `template_workflow_manager` compares content — ensure the file actually changed in Git before running the sync |
 | `VAULT_CiPHER_SUITE unavailable` | Python `cryptography` package not installed | Run `pip install -r requirements.txt` |
 | Missing templates after partial run | Playbook was interrupted mid-run (process killed, connection lost) | Re-run the playbook — `state: merged` is idempotent; completed templates are skipped, missing ones are created |
-| Wrong templates synced (wrong project or subfolder) | `projectName` or `git_repo_subfolder` misconfigured | Verify both in `campus-evpn/inventories/lab/hosts.yml`; rerun with `-v` to check `projectName` and the sorted template list |
+| Wrong templates synced (wrong project or subfolder) | `project` or `git.subfolder` misconfigured | Verify `project` and `git.subfolder` in `data-models/catalyst-center/cli-templates.yaml`; rerun with `-v` to check `template_project_name` and the sorted template list |
