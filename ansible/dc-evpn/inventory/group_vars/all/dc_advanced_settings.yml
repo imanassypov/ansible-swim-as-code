@@ -2,8 +2,17 @@
 # Fabric settings that the Nexus as Code data model cannot express. Stage 03 applies them.
 # VRF-Lite settings live separately in dc_vrf_lite.yml.
 dc_advanced_nd_fabric_settings:
-  # "Telemetry": off, so the fabric does not stream data into Insights.
-  telemetry_collection: false
+  # "License tier": Network as Code creates the fabric as Essentials and has no field for it.
+  license_tier: premier
+
+  # "Telemetry": on, out-of-band over mgmt0 and IPv4, as in the ND UI.
+  telemetry_collection: true
+  telemetry_collection_type: outOfBand
+  telemetry_streaming_protocol: ipv4
+  telemetry_settings:
+    flow_collection:
+      # Traffic analytics needs PTP, which this fabric does not run; ND rejects "enabled".
+      traffic_analytics: disabled
 
   # "Location": San Jose, California, US. Give both values together.
   location:

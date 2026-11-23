@@ -137,7 +137,7 @@ stops at the first failure. Each stage's full output is saved under
 |---|---|---|---|
 | 01 | `01_discover_serials.yml` | `cisco.nxos` | Reads chassis serials from the 5 DC switches and both cores over SSH, then generates `topology_switches.nac.yaml` and `inventory/group_vars/all/dc_device_serials.yml` (both git-ignored) |
 | 02 | `02_create_dc_fabric.yml` | `cisco.nac_dc_vxlan` | Validates the model, then creates the fabric, imports the switches, and adds the vPC pair, port-channels, VRFs, networks and attachments |
-| 03 | `03_fabric_advanced_settings.yml` | `cisco.nd` | VRF-Lite manual mode, telemetry off, location |
+| 03 | `03_fabric_advanced_settings.yml` | `cisco.nd` | VRF-Lite manual mode, license tier Premier, telemetry on (out-of-band), location |
 | 04 | `04_external_fabric.yml` | `cisco.nd` | `TECOPS-External` fabric in Monitor Mode, adds core1/core2, and builds one `ebgpVrfLite` link per core |
 | 05 | `05_l3out.yml` | `cisco.nd` | Creates and attaches the six L3Outs |
 | 06 | `06_recalculate_and_deploy.yml` | `cisco.nac_dc_vxlan` / `cisco.dcnm` | Recalculate and Deploy. Changes the DC switches' running configuration |
@@ -205,9 +205,19 @@ Dashboard 4.2.1:
 - **`cisco.nd` pre-release.** `cisco.nd` is pinned to commit `671e596` of
   `CiscoDevNet/ansible-nd` develop; the released 1.5.0 has no `nd_manage_*`
   modules. When `cisco.nd` 2.0.0 ships, move it to `requirements.yml`.
-- **Stage 03 sends only declared keys.** `nd_manage_fabric_ibgp_vxlan
-  state: merged` sends only the declared keys. A `gathered` read runs first,
-  because `merged` against a missing fabric tries to create it.
+- **Stage 03 and module defaults.** `nd_manage_fabric_ibgp_vxlan
+  state: merged` builds a full `PUT` of the fabric. Undeclared options can be
+  sent with module defaults (for example in-band telemetry and traffic
+  analytics `enabled`), so declare every option that matters in
+  `dc_advanced_settings.yml`. A `gathered` read runs first, because `merged`
+  against a missing fabric tries to create it.
+- **Stage 03 cannot turn telemetry on for a new fabric.** ND requires
+  `telemetrySettings.flowCollection.flowCollectionModes`. The module only
+  copies it forward from ND, and a fabric with telemetry off has none, so the
+  first update fails with 400 "Request validation failed". Turn telemetry on
+  once (ND UI: Out-of-band, IPv4, traffic analytics off), or `PUT` the fabric
+  with `flowCollectionModes: {flowTelemetry: false, netFlow: false, sFlow:
+  false}`; ND has no `PATCH`. After that, stage 03 is idempotent.
 - **Stage 04 safety and links.**
   - `nd_manage_switches` saves and deploys by default, so stage 04 turns both
     off, and Monitor Mode is a second guard.

@@ -213,6 +213,21 @@ campus EVPN pipeline.
   references). It has the vPC peer-link dc-leaf1/dc-leaf2 Ethernet1/3-4 and
   the Alpine hosts dc-red01/green01/blue01. Each host bonds eth0/eth1 into an
   LACP `bond0` on Ethernet1/5/6/7 of both leaves (vPC 5/6/7).
+- **Stage 03 license tier and telemetry** (`dc_advanced_settings.yml`).
+  Network as Code creates the fabric as Essentials; stage 03 sets
+  `license_tier: premier`. Telemetry is on: out-of-band, IPv4,
+  `telemetry_settings.flow_collection.traffic_analytics: disabled` (ND
+  rejects traffic analytics without PTP). The pre-release
+  `nd_manage_fabric_ibgp_vxlan` cannot turn telemetry on for the first time.
+  ND requires `telemetrySettings.flowCollection.flowCollectionModes`, which the
+  module does not expose and only carries forward from ND's response, and a
+  fabric with telemetry off returns no `telemetrySettings`. The result is a
+  400 "Request validation failed" (see the detail with `output_level: debug`).
+  On TECOPS-DC1 telemetry was turned on once with a full `PUT
+  /api/v1/manage/fabrics/<fabric>` (`nd_rest`) that added
+  `flowCollectionModes: {flowTelemetry: false, netFlow: false, sFlow: false}`;
+  ND has no `PATCH` (404). After that, stage 03 is idempotent. A new fabric
+  needs the same first-time step until the module is fixed.
 - **TECOPS-2599** (`~/Documents/Cisco Live 2026/TECOPS-2599/TECOPS-2599`) is a
   read-only reference. Never edit it or switch its branch. Read it with
   `git show origin/cl27-feat-evpn-rebase:<path>`; that branch holds
