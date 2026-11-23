@@ -3119,7 +3119,7 @@ nodes:
           copp profile strict
           snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
           snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
-          snmp-server user net-admin network-operator auth md5 207ACF12A3E8F38D0B8B5754701ECE616E4D priv aes-128 207B9213FCE7A09A1E8908047D17E00C6C0A localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
           snmp-server user net-admin network-admin
           rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
           rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
@@ -3351,7 +3351,7 @@ nodes:
             exec-timeout 0
           line vty
             exec-timeout 0
-          boot nxos bootflash:/nxos64-cs.10.5.3.F.bin
+          boot nxos bootflash:/nxos64-
           router ospf 1
             router-id 198.19.1.8
             redistribute bgp 65002 route-map BGP-TO-OSPF
@@ -3496,7 +3496,7 @@ nodes:
           crypto key generate rsa label core2 modulus 2048
           copp profile strict
           snmp-server user admin network-admin auth md5 043B01C1C082D4127892929DE92747C381CB priv aes-128 331D5E98D1FD83167D8EB4C1EC2B00CEBFA3 localizedV2key
-          snmp-server user net-admin network-operator auth md5 214107CC78B94DB203E5814564BFCFDBD92E priv aes-128 333964AB48E201EB4A869E1974A0C197B40B localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
           snmp-server user net-admin network-admin
           rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
           rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
@@ -3728,7 +3728,7 @@ nodes:
             exec-timeout 0
           line vty
             exec-timeout 0
-          boot nxos bootflash:/nxos64-cs.10.5.3.F.bin
+          boot nxos bootflash:/nxos64-
           router ospf 1
             router-id 198.19.1.9
             redistribute bgp 65002 route-map BGP-TO-OSPF
@@ -5285,7 +5285,7 @@ nodes:
           copp profile strict
           snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
           snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
-          snmp-server user net-admin network-operator auth md5 207ACF12A3E8F38D0B8B5754701ECE616E4D priv aes-128 207B9213FCE7A09A1E8908047D17E00C6C0A localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
           snmp-server user net-admin network-admin
           rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
           rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
@@ -5328,7 +5328,7 @@ nodes:
             exec-timeout 0
           line vty
             exec-timeout 0
-          boot nxos bootflash:/nxos64-cs.10.5.3.F.bin
+          boot nxos bootflash:/nxos64-
 
           no logging console
     cpu_limit: null
@@ -5406,7 +5406,7 @@ nodes:
           copp profile strict
           snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
           snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
-          snmp-server user net-admin network-operator auth md5 207ACF12A3E8F38D0B8B5754701ECE616E4D priv aes-128 207B9213FCE7A09A1E8908047D17E00C6C0A localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
           snmp-server user net-admin network-admin
           rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
           rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
@@ -5449,7 +5449,7 @@ nodes:
             exec-timeout 0
           line vty
             exec-timeout 0
-          boot nxos bootflash:/nxos64-cs.10.5.3.F.bin
+          boot nxos bootflash:/nxos64-
 
           no logging console
     cpu_limit: null
@@ -5527,7 +5527,7 @@ nodes:
           copp profile strict
           snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
           snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
-          snmp-server user net-admin network-operator auth md5 207ACF12A3E8F38D0B8B5754701ECE616E4D priv aes-128 207B9213FCE7A09A1E8908047D17E00C6C0A localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
           snmp-server user net-admin network-admin
           rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
           rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
@@ -5576,7 +5576,7 @@ nodes:
             exec-timeout 0
           line vty
             exec-timeout 0
-          boot nxos bootflash:/nxos64-cs.10.5.3.F.bin
+          boot nxos bootflash:/nxos64-
 
           no logging console
     cpu_limit: null
@@ -5659,7 +5659,7 @@ nodes:
           copp profile strict
           snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
           snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
-          snmp-server user net-admin network-operator auth md5 207ACF12A3E8F38D0B8B5754701ECE616E4D priv aes-128 207B9213FCE7A09A1E8908047D17E00C6C0A localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
           snmp-server user net-admin network-admin
           rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
           rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
@@ -5696,7 +5696,7 @@ nodes:
             exec-timeout 0
           line vty
             exec-timeout 0
-          boot nxos bootflash:/nxos64-cs.10.5.3.F.bin
+          boot nxos bootflash:/nxos64-
 
           no logging console
     cpu_limit: null
@@ -5744,6 +5744,26 @@ nodes:
         mac_address: null
         type: physical
         slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: Ethernet1/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: Ethernet1/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: Ethernet1/7
+        mac_address: null
+        type: physical
+        slot: 7
   - boot_disk_size: null
     configuration:
       - name: nxos_config.txt
@@ -5774,7 +5794,7 @@ nodes:
           copp profile strict
           snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
           snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
-          snmp-server user net-admin network-operator auth md5 207ACF12A3E8F38D0B8B5754701ECE616E4D priv aes-128 207B9213FCE7A09A1E8908047D17E00C6C0A localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
           snmp-server user net-admin network-admin
           rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
           rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
@@ -5811,7 +5831,7 @@ nodes:
             exec-timeout 0
           line vty
             exec-timeout 0
-          boot nxos bootflash:/nxos64-cs.10.5.3.F.bin
+          boot nxos bootflash:/nxos64-
 
           no logging console
     cpu_limit: null
@@ -5859,6 +5879,26 @@ nodes:
         mac_address: null
         type: physical
         slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: Ethernet1/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: Ethernet1/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: Ethernet1/7
+        mac_address: null
+        type: physical
+        slot: 7
   - boot_disk_size: null
     configuration: []
     cpu_limit: null
@@ -5910,6 +5950,165 @@ nodes:
         mac_address: null
         type: physical
         slot: 5
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname dc-red01
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          # LACP bond across dc-leaf1 and dc-leaf2 (vPC port-channel on the leaves)
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          modprobe bonding 2>/dev/null
+          ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast
+          ip link set dev eth0 down
+          ip link set dev eth1 down
+          ip link set dev eth0 master bond0
+          ip link set dev eth1 master bond0
+          ip link set dev bond0 address 00:00:00:20:10:10
+          ip link set dev bond0 up
+          ip addr add 10.200.10.10/24 dev bond0
+          ip route add default via 10.200.10.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n28
+    image_definition: null
+    label: dc-red01
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - red
+    x: 900
+    y: 440
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i1
+        label: eth1
+        mac_address: null
+        type: physical
+        slot: 1
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname dc-green01
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          # LACP bond across dc-leaf1 and dc-leaf2 (vPC port-channel on the leaves)
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          modprobe bonding 2>/dev/null
+          ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast
+          ip link set dev eth0 down
+          ip link set dev eth1 down
+          ip link set dev eth0 master bond0
+          ip link set dev eth1 master bond0
+          ip link set dev bond0 address 00:00:00:20:20:10
+          ip link set dev bond0 up
+          ip addr add 10.200.20.10/24 dev bond0
+          ip route add default via 10.200.20.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n29
+    image_definition: null
+    label: dc-green01
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - green
+    x: 1080
+    y: 440
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i1
+        label: eth1
+        mac_address: null
+        type: physical
+        slot: 1
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname dc-blue01
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          # LACP bond across dc-leaf1 and dc-leaf2 (vPC port-channel on the leaves)
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          modprobe bonding 2>/dev/null
+          ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast
+          ip link set dev eth0 down
+          ip link set dev eth1 down
+          ip link set dev eth0 master bond0
+          ip link set dev eth1 master bond0
+          ip link set dev bond0 address 00:00:00:20:30:10
+          ip link set dev bond0 up
+          ip addr add 10.200.30.10/24 dev bond0
+          ip route add default via 10.200.30.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n30
+    image_definition: null
+    label: dc-blue01
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - blue
+    x: 1260
+    y: 440
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i1
+        label: eth1
+        mac_address: null
+        type: physical
+        slot: 1
 links:
   - id: l0
     n1: n4
@@ -6324,6 +6523,55 @@ links:
     i2: i4
     conditioning: {}
     label: dc-leaf1-Ethernet1/3<->dc-leaf2-Ethernet1/3
+  - id: l59
+    n1: n25
+    n2: n26
+    i1: i5
+    i2: i5
+    conditioning: {}
+    label: dc-leaf1-Ethernet1/4<->dc-leaf2-Ethernet1/4
+  - id: l60
+    n1: n28
+    n2: n25
+    i1: i0
+    i2: i6
+    conditioning: {}
+    label: dc-red01-eth0<->dc-leaf1-Ethernet1/5
+  - id: l61
+    n1: n28
+    n2: n26
+    i1: i1
+    i2: i6
+    conditioning: {}
+    label: dc-red01-eth1<->dc-leaf2-Ethernet1/5
+  - id: l62
+    n1: n29
+    n2: n25
+    i1: i0
+    i2: i7
+    conditioning: {}
+    label: dc-green01-eth0<->dc-leaf1-Ethernet1/6
+  - id: l63
+    n1: n29
+    n2: n26
+    i1: i1
+    i2: i7
+    conditioning: {}
+    label: dc-green01-eth1<->dc-leaf2-Ethernet1/6
+  - id: l64
+    n1: n30
+    n2: n25
+    i1: i0
+    i2: i8
+    conditioning: {}
+    label: dc-blue01-eth0<->dc-leaf1-Ethernet1/7
+  - id: l65
+    n1: n30
+    n2: n26
+    i1: i1
+    i2: i8
+    conditioning: {}
+    label: dc-blue01-eth1<->dc-leaf2-Ethernet1/7
 lab:
   description: To be used for BGP EVPN Fabric Builds with GitOps via Ansible and or
     Cisco Workflows
