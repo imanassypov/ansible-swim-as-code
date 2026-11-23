@@ -6,7 +6,7 @@ Nexus Dashboard 4.3.1 from a declarative YAML model. It also hands the DC
 fused into the global routing table.
 
 It is a port of the CiscoOne Experience Lab data-center track to the CML
-topology in `EVPN_Campus_v15.yaml` (CML topology, maintained in the TECOPS-2599 repository).
+topology in [ansible-swim-as-code-v13.yaml](../../data-models/cml/ansible-swim-as-code-v13.yaml).
 
 ## What it builds
 
@@ -17,7 +17,7 @@ topology in `EVPN_Campus_v15.yaml` (CML topology, maintained in the TECOPS-2599 
 | vPC | dc-leaf1/dc-leaf2, peer-link Ethernet1/3-4 (auto-detected), Port-channel5/6/7 as vPC 5/6/7 |
 | VRFs | `red` 50000, `green` 50001, `blue` 50002 (VLAN 2000-2002) |
 | Networks | RedNetwork1 `10.200.10.1/24`, GreenNetwork1 `10.200.20.1/24`, BlueNetwork1 `10.200.30.1/24` |
-| Hosts (CML v15) | dc-red01 `10.200.10.10`, dc-green01 `10.200.20.10`, dc-blue01 `10.200.30.10`, LACP-bonded to both leaves |
+| Hosts (CML v13) | dc-red01 `10.200.10.10`, dc-green01 `10.200.20.10`, dc-blue01 `10.200.30.10`, LACP-bonded to both leaves |
 | External fabric | `TECOPS-External`, AS `65002`, Monitor Mode, with `core1` `198.18.1.108` and `core2` `198.18.1.109` |
 | Handoffs | Six L3Outs: each VRF on dc-border1 Ethernet1/3 → core1 Ethernet1/7 and Ethernet1/4 → core2 Ethernet1/7 |
 
@@ -77,13 +77,38 @@ model lives with the other project data models.
    `dc-evpn/collections/`. Then create the encrypted
    `dc-evpn/inventory/group_vars/all/vault.yml` by following
    [Set up the vaults](../../README.md#set-up-the-vaults).
-2. Load `EVPN_Campus_v15.yaml` (CML topology, maintained in the TECOPS-2599 repository) in CML.
-   v15 adds the vPC peer-link and the three dual-homed DC hosts to the v14
-   topology.
+2. Load [ansible-swim-as-code-v13.yaml](../../data-models/cml/ansible-swim-as-code-v13.yaml)
+   in CML. It has the vPC peer-link (dc-leaf1/dc-leaf2 Ethernet1/3-4) and
+   the three DC hosts, each LACP-bonded to Ethernet1/5, 1/6 or 1/7 on both
+   leaves.
 3. Apply the IP Core snippets to core1 and core2 (see
    [VRF-Lite handoff and core fusion](#vrf-lite-handoff-and-core-fusion)).
 4. Make sure the script server can reach Nexus Dashboard (`198.18.133.101`) and
    the switch management network `198.18.1.0/24`.
+5. Nexus Dashboard discovers the switches over SNMPv3 as the vault's
+   `dc_switch_username` (`net-admin`). In
+   [ansible-swim-as-code-v13.yaml](../../data-models/cml/ansible-swim-as-code-v13.yaml)
+   sets the `net-admin` SNMP user on each DC switch and core from the
+   plain-text password, so each switch derives its keys from the engine ID it
+   generates at boot.
+   Older topologies carry `localizedV2key` lines that do not authenticate on a
+   new node. ND then fails discovery with `SNMP: Authentication failure`, and
+   stage 02 reports `Switch with IP ... is not reachable or is not a valid IP`.
+   To fix a running switch, re-enter the user and save:
+
+   ```text
+   snmp-server user net-admin network-operator auth md5 <password> priv aes-128 <password>
+   copy running-config startup-config
+   ```
+6. Check that each DC switch has an NX-OS boot variable: `show boot` must not
+   say "NXOS variable not set". Nexus Dashboard's import cleanup in stage 02
+   needs one (see [Important behavior](#important-behavior)). v13 sets CML's
+   default; to fix a running switch:
+
+   ```text
+   boot nxos bootflash:/nxos64-
+   copy running-config startup-config
+   ```
 
 On a server staged before dc-evpn existed, pull the repository and rerun the
 bootstrap. To install `cisco.nd` by hand instead:
@@ -140,12 +165,23 @@ rerun the pipeline. Rerunning converges the controller onto the YAML.
 
 ## Important behavior
 
-- Stage 02 imports the five DC switches with `preserve_config: false`, which
-  erases their running configuration without prompting.
-- Stage 02 can stay silent for several minutes while Nexus Dashboard discovers
-  the switches. The 1000 s httpapi timeouts are deliberate.
-- Stages 02-05 only write intent to Nexus Dashboard. Stage 06 is the only stage
-  that changes the DC switches. Nothing in the pipeline changes the cores.
+- Stage 02 imports the five DC switches with `preserve_config: false` and
+  `greenfield_cleanup: Enable`. Nexus Dashboard adds them in Migration mode,
+  then cleans their running configuration without a reload and without
+  prompting (`switchCleanupWithoutReload`). When the cleanup succeeds, they
+  move to Normal within a few minutes.
+- The cleanup needs a valid NX-OS boot variable. The CML topology sets CML's
+  default, `boot nxos bootflash:/nxos64-`. If `show boot` says "NXOS variable
+  not set", the cleanup fails and ND records "Boot variables are not set on
+  the switch running-config" in the fabric's errors. The switches then stay
+  in Migration mode, and stage 02 step 2 (`inventory`) waits about 25 minutes:
+  `cisco.dcnm.dcnm_inventory` polls (300 × 5 s) and then continues without
+  reporting the error. Fix the switch with `boot nxos bootflash:/nxos64-` and
+  `copy running-config startup-config`; ND then retries the cleanup on its
+  own. The 1000 s httpapi timeouts are deliberate.
+- Stage 02 cleans the DC switches and stages 03-05 only write intent to Nexus
+  Dashboard. Stage 06 pushes the fabric configuration. Nothing in the
+  pipeline changes the cores.
 - The External fabric is in Monitor Mode, so Nexus Dashboard never writes to
   the cores.
 - `07_cleanup.yml` removes the L3Outs, overlays, links, switches and both
@@ -205,7 +241,7 @@ Dashboard 4.2.1:
 - **Fabric verification stage.** The reference track's verify report
   is intentionally not ported, so pyATS/Genie is not required.
 - **First run on Nexus Dashboard 4.3.1.** The reference was validated on ND
-  4.2.1.10. Confirm these on the first v15 run:
+  4.2.1.10. Confirm these on the first v13 run:
   - NX-OS core discovery over SNMPv3 into the External fabric.
   - vPC on NX-OSv 10.6.
   - LACP bonding on the CML Alpine hosts.

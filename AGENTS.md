@@ -165,6 +165,60 @@ campus EVPN pipeline.
     the batch failures, because it checks only the module's failed flag. Always
     check `show install summary` after any activation or rollback.
 
+## DC EVPN (dc-evpn pipeline)
+
+- **ND device credentials come from stage 02.** `02_create_dc_fabric.yml` runs
+  Network as Code (`cisco.nac_dc_vxlan` validate + `dtc.create`). Its switch
+  import (`cisco.dcnm.dcnm_inventory`, `discoveryCredForLan`) saves a `custom`
+  LAN credential per switch (the vault's `net-admin`) under Manage → Device
+  Credentials. Do not add a separate credentials stage. Until stage 02 has
+  imported the switches, ND shows a "set device credentials now?" dialog;
+  that dialog is not an error.
+- The vault's switch login (`dc_switch_username`) is **`net-admin`**, not
+  `cisco`. ND uses it for SSH and for SNMPv3 discovery (`auth_proto: MD5`).
+- **Stage 02 import and greenfield cleanup.** `greenfield_cleanup: Enable`
+  (`GRFIELD_DEBUG_FLAG`) adds the switches in Migration mode, and ND then
+  cleans them without a reload (`postAdd:switchCleanupWithoutReload`). On
+  success they reach Normal within minutes, and stage 02 continues on its
+  own. The cleanup **requires an NX-OS boot variable**. A switch with "NXOS
+  variable not set" fails it ("Boot variables are not set on the switch
+  running-config", in `GET …/fabrics/<id>/errors`) and stays in Migration
+  mode. `dcnm_inventory` then polls about 25 min (300 × 5 s) and continues
+  without reporting the error, so stage 02 looks hung. Cause in this lab:
+  CML startup configs exported from NX-OS 10.5(3) carried
+  `boot nxos bootflash:/nxos64-cs.10.5.3.F.bin`, a file not present on
+  10.6(2) nodes. v13 now uses CML's default, `boot nxos bootflash:/nxos64-`
+  (the image file CML always places on bootflash, independent of version).
+  Fix on a live switch: set that boot line and save; ND retries the cleanup
+  itself. **Confirmed 2026-11-23:** after the boot variable was set, all five
+  switches reached Normal within minutes, stage 02 completed, and later runs
+  no longer stalled. The running DC switches now use
+  `boot nxos bootflash:/nxos64-`; core1/core2 still have none, which is fine
+  because the External fabric is Monitor Mode. Check read-only:
+  `switchesByFabric` (`mode`, `switchRole`, `status`) and the fabric errors.
+- `dcnm_inventory` "Switch with IP … is not reachable or is not a valid IP"
+  hides the real cause. Call `POST …/fabrics/<fabric>/inventory/test-reachability`
+  with `dcnm_rest` and read `statusReason`. The first build failed with
+  `SNMP: Authentication failure`.
+- **SNMP on the CML NX-OS nodes.** `snmp-server user … localizedV2key` lines
+  copied into startup configs do not authenticate on a new node. In
+  `data-models/cml/ansible-swim-as-code-v13.yaml`, each DC switch and core
+  sets the `net-admin` SNMP user from the plain-text lab password. The user
+  authorized that value for the lab, but agents must not commit it; leave
+  committing to the user. Do **not** pin `snmp-server engineID`; each switch
+  generates its own (user's decision). To fix a running switch, re-enter
+  `snmp-server user net-admin network-operator auth md5 <pw> priv aes-128 <pw>`
+  and save.
+- **Topology:** v13 is the dc-evpn lab topology (it replaces the v15
+  references). It has the vPC peer-link dc-leaf1/dc-leaf2 Ethernet1/3-4 and
+  the Alpine hosts dc-red01/green01/blue01. Each host bonds eth0/eth1 into an
+  LACP `bond0` on Ethernet1/5/6/7 of both leaves (vPC 5/6/7).
+- **TECOPS-2599** (`~/Documents/Cisco Live 2026/TECOPS-2599/TECOPS-2599`) is a
+  read-only reference. Never edit it or switch its branch. Read it with
+  `git show origin/cl27-feat-evpn-rebase:<path>`; that branch holds
+  `EVPN_Campus_v15.yaml` and the core fusion snippets. All work happens in
+  this repo.
+
 ## DC SWIM (dc-swim pipeline)
 
 - `ansible/dc-swim/`: own `ansible.cfg` and inventory (host `nd`, local
@@ -221,8 +275,13 @@ campus EVPN pipeline.
   edit it to add credentials or commit new exports.
 - The user committed lab default values (`C1sco12345`, SNMP `RO`) into
   `campus-evpn/vaults/device_credentials.yml.example` and
-  `network_settings.yml.example` (`73e3cf5`). Agents must not add further
-  secrets there or anywhere else.
+  `network_settings.yml.example` (`73e3cf5`).
+- **Lab password exception (user decision):** the lab default password above
+  is approved and may appear in tracked lab files, such as the CML
+  topologies under `data-models/cml/` (for example the NX-OS `net-admin` SNMP
+  user in v13). Agents may write it into lab files when the lab needs it. The
+  user still makes those commits: give the user the exact `git add <path>` /
+  `git commit` command. Agents must not add any other password or secret.
 - Stage files by explicit path (never `git add -A` / `git add .` / a broad
   directory) and check `git status` / `git diff --cached` before every commit,
   so user-made credential edits are never swept into an agent commit. If that
