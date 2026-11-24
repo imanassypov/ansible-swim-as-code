@@ -218,6 +218,11 @@ Dashboard 4.2.1:
 - **`cisco.nd` pre-release.** `cisco.nd` is pinned to commit `671e596` of
   `CiscoDevNet/ansible-nd` develop; the released 1.5.0 has no `nd_manage_*`
   modules. When `cisco.nd` 2.0.0 ships, move it to `requirements.yml`.
+- **L3Out `local-as`.** ND renders the DC-side `local_asn` as
+  `local-as 65005`, the fabric's own AS. Stage 05 sets `no_prepend` and
+  `replace_as` (`local-as 65005 no-prepend replace-as`); without them every
+  route from the cores carries 65005, the border leaves never advertise it
+  into EVPN, and the leaves learn no campus routes.
 - **Stage 05 and the 10-item page.** ND returns 10 L3Outs per page by default,
   and `nd_manage_l3out` reads only the first page. With 12 L3Outs it would
   re-create the two it cannot see and fail with "L3Out already exists". Stage 05
@@ -287,4 +292,6 @@ Dashboard 4.2.1:
   4.2.1.10. Confirm these on the first v14 run:
   - NX-OS core discovery over SNMPv3 into the External fabric.
   - vPC on NX-OSv 10.6.
-  - LACP bonding on the CML Alpine hosts.
+  - LACP bonding on the CML Alpine hosts. BusyBox `ip` cannot set bond
+    options, so the v14 host startup configs set 802.3ad through sysfs. They
+    also set the virtio NIC speed/duplex with `ethtool`, which 802.3ad needs.

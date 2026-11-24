@@ -45,6 +45,8 @@
 
 # Each L3Out: a dot1q sub-interface on each side, an IP subnet, and an eBGP session per VRF.
 # fabric1 is the DC fabric (the row's link names the border leaf); fabric2 is the IP Core. Its ASN goes in fabric2_details.local_asn.
+# ND renders fabric1 local_asn as "local-as <fabric ASN>"; without no-prepend that puts the fabric's own
+# AS into every route learned from the cores, and the border then never advertises them into EVPN.
 # Keep this a single-expression loop: it must return a list on every ansible-core version.
 - name: Build the L3Out definitions
   ansible.builtin.set_fact:
@@ -75,6 +77,8 @@
              'routing_protocol': 'bgp',
              'bgp': {
                'fabric1_details': {'local_asn': dc_global_model.vxlan.global.ibgp.bgp_asn | string,
+                                   'no_prepend': true,
+                                   'replace_as': true,
                                    'advertise_default_route': dc_vrf_lite_advertise_default_route | bool},
                'fabric2_details': {'local_asn': dc_external_fabric_settings.bgp_asn | string}}}}] }}
   vars:

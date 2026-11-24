@@ -222,7 +222,13 @@ campus EVPN pipeline.
   Eth1/6, mgmt0 on dc-mgmt-sw port6). It has the
   vPC peer-link dc-leaf1/dc-leaf2 Ethernet1/3-4 and the Alpine hosts
   dc-red01/green01/blue01. Each host bonds eth0/eth1 into an LACP `bond0` on
-  Ethernet1/5/6/7 of both leaves (vPC 5/6/7). The spines' border-facing
+  Ethernet1/5/6/7 of both leaves (vPC 5/6/7). The CML Alpine `ip` is BusyBox, which cannot
+  `ip link add ... type bond mode 802.3ad`; `modprobe bonding` then leaves a
+  round-robin `bond0` and the leaves suspend the members ("no LACP PDUs"). The
+  v14 node.cfg sets mode/lacp_rate/miimon via `/sys/class/net/bond0/bonding/`
+  while bond0 is down with no slaves. It also runs `ethtool -s ethN speed 10000 duplex
+  full`: 802.3ad holds a slave down (MII down) until it reports speed/duplex,
+  which CML virtio NICs do not. The spines' border-facing
   Gi1/0/3-4 are shut, and obsolete startup leftovers are gone (spine
   `BGP-TO-OSPF` DHCP-SERVER/MCLUSTER entries, core border loopbacks and
   `TENANT_SEGMENTS`).
@@ -297,6 +303,11 @@ campus EVPN pipeline.
     `dc_vrf_lite_border_leaf` is gone);
   - link keys are `borderN-coreM`;
   - dc-border2's L3Outs are named `border2-<vrf>-core<M>`.
+  - L3Out `fabric1_details` sets `no_prepend: true` and `replace_as: true`. ND
+    renders fabric1 `local_asn` as `local-as 65005` (the fabric's own AS); without
+    no-prepend every core route gets 65005 in its AS path and the border never
+    advertises it into EVPN ("VPN AF ... not advertised to any peer"), so leaves
+    see no campus routes. Existing L3Outs were fixed once by GET/PUT on ND.
   - ND pages `GET /api/v1/manage/l3Outs` at 10, and pre-release `nd_manage_l3out` reads only page 1 (still true on upstream develop). Stage 05 reads with `&max=1000`, creates only missing L3Outs with the module, and attaches via `nd_rest` POST `l3OutActions/attach`.
 
   Stages 04, 05 and 07 loop per border. Stages 05 and 07 match links by switch
