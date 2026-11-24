@@ -396,12 +396,21 @@ campus EVPN pipeline.
 
 - `ansible/dc-swim/`: own `ansible.cfg` and inventory (host `nd`, local
   connection), `playbooks/swim.yml`, role `roles/nd_swim_upgrade` adopted from
-  github.com/imanassypov/ansible-nd-swim (Cisco Sample Code License). Only local
-  change to the role: `apply: tags` on its `include_tasks` in `tasks/main.yml`;
-  keep it otherwise in sync with upstream.
-- Uses the ND REST API with `X-Nd-Username` / `X-Nd-Apikey` headers (no
-  collections). Vault keys in the dc-evpn vault: `dc_nd_username`,
-  `dc_nd_api_key`, `dc_swim_scp_password`.
+  github.com/imanassypov/ansible-nd-swim (Cisco Sample Code License). Local
+  changes to the role: `apply: tags` on its `include_tasks` in `tasks/main.yml`,
+  and password login (2026-11-24, user decision: same auth as dc-evpn) —
+  `tasks/login.yml`, `tasks/poll_summary*.yml`, `nd_swim_upgrade_headers` in
+  `vars/main.yml` used by every `uri` call. Keep it otherwise in sync with upstream.
+- Uses the ND REST API with `ansible.builtin.uri` (no collections). Auth: logs in
+  with `dc_nd_username` / `dc_nd_password` (`/api/v1/infra/login`, fallback
+  `/login`) and sends `Authorization: Bearer` + `AuthCookie`. **ND tokens expire
+  after 1200 s**: login runs at each phase start and refreshes after 900 s; the
+  hour-long polls are chunked (`poll_summary.yml`) to log in between chunks, since
+  an `until` loop cannot refresh headers. Setting `nd_api_key` switches the role
+  back to `X-Nd-Apikey` headers; `swim.yml` sets it to `""`. Vault keys:
+  `dc_nd_username`, `dc_nd_password`, `dc_swim_scp_password` (no API key).
+- Never `pip install ansible-lint` into `~/tecops-venv`: it upgrades ansible-core
+  past the 2.17.14 pin. Lint on the Mac.
 - Data model `data-models/nexus-dashboard/swim.yaml` (root `nexus_dashboard:`):
   remote storage = script server `198.18.128.50:/var/www/nxos-images/` (SCP as
   `dcloud`), catalog, `fabrics[]` with switch **names**; the playbook resolves

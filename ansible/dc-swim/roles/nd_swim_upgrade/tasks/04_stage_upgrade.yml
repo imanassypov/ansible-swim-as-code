@@ -2,14 +2,14 @@
 ---
 # tasks file for 04_stage_upgrade.yml
 
+- name: Log in to Nexus Dashboard, unless the token is still fresh
+  ansible.builtin.import_tasks: login.yml
+
 - name: Check if Upgrade Group is staged and ready for install
   ansible.builtin.uri:
     url: "{{ nd_swim_upgrade_manage_base_url }}/fabrics/{{ nd_fabric_name }}/softwareUpdatePlan/summary?updateGroupName={{ nd_swim_upgrade_group_name }}"
     method: GET
-    headers:
-      X-Nd-Username: "{{ nd_username }}"
-      X-Nd-Apikey: "{{ nd_api_key }}"
-      accept: application/json
+    headers: "{{ nd_swim_upgrade_headers }}"
     validate_certs: "{{ nd_swim_upgrade_nd_validate_certs }}"
     status_code: [200]
     timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"
@@ -29,10 +29,7 @@
       ansible.builtin.uri:
         url: "{{ nd_swim_upgrade_manage_base_url }}/fabrics/{{ nd_fabric_name }}/softwareUpdatePlan/actions/stage"
         method: POST
-        headers:
-          X-Nd-Username: "{{ nd_username }}"
-          X-Nd-Apikey: "{{ nd_api_key }}"
-          accept: application/json
+        headers: "{{ nd_swim_upgrade_headers }}"
         body_format: json
         body:
           updateGroupNames:
@@ -43,24 +40,17 @@
       register: nd_swim_upgrade_stage_response
       failed_when: nd_swim_upgrade_stage_response.status != 202
 
+    # Chunked poll that logs in again before the ND token expires (tasks/poll_summary.yml).
     - name: Poll Staging Progress
-      ansible.builtin.uri:
-        url: "{{ nd_swim_upgrade_manage_base_url }}/fabrics/{{ nd_fabric_name }}/softwareUpdatePlan/summary?updateGroupName={{ nd_swim_upgrade_group_name }}"
-        method: GET
-        headers:
-          X-Nd-Username: "{{ nd_username }}"
-          X-Nd-Apikey: "{{ nd_api_key }}"
-          accept: application/json
-        validate_certs: "{{ nd_swim_upgrade_nd_validate_certs }}"
-        status_code: [200]
-        timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"
-      register: nd_swim_upgrade_staging_progress_response
-      until: >
-        nd_swim_upgrade_staging_progress_response.json.softwareUpdateSummary.updatePlanStatus == "Ready To Install" and
-        nd_swim_upgrade_staging_progress_response.json.updateGroups[0].updateGroupStatus in ["stageSuccess", "stageFailed", "validateSuccess", "validateFailed"]
-      retries: 60
-      delay: 60
-      changed_when: false
+      ansible.builtin.import_tasks: poll_summary.yml
+      vars:
+        nd_swim_upgrade_poll_for: staged
+        nd_swim_upgrade_poll_retries: 60
+        nd_swim_upgrade_poll_delay: 60
+
+    - name: Keep the staging progress
+      ansible.builtin.set_fact:
+        nd_swim_upgrade_staging_progress_response: "{{ nd_swim_upgrade_poll_result }}"
 
     - name: Display Staging Progress
       ansible.builtin.debug:
@@ -71,24 +61,15 @@
   when: nd_swim_upgrade_group_report_selection != "noReport"
   block:
     - name: Poll for Pre-Upgrade Report Generation
-      ansible.builtin.uri:
-        url: "{{ nd_swim_upgrade_manage_base_url }}/fabrics/{{ nd_fabric_name }}/softwareUpdatePlan/summary?updateGroupName={{ nd_swim_upgrade_group_name }}"
-        method: GET
-        headers:
-          X-Nd-Username: "{{ nd_username }}"
-          X-Nd-Apikey: "{{ nd_api_key }}"
-          accept: application/json
-        validate_certs: "{{ nd_swim_upgrade_nd_validate_certs }}"
-        status_code: [200]
-        timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"
-      register: nd_swim_upgrade_staging_progress_response
-      until: >
-        nd_swim_upgrade_staging_progress_response.json.updateGroups[0].preReportInstanceId is not none and
-        nd_swim_upgrade_staging_progress_response.json.updateGroups[0].preReportInstanceId | string | length > 0 and
-        nd_swim_upgrade_staging_progress_response.json.updateGroups[0].preUpdateReport == "success"
-      retries: "{{ nd_swim_upgrade_polling_max_attempts }}"
-      delay: "{{ nd_swim_upgrade_polling_delay }}"
-      changed_when: false
+      ansible.builtin.import_tasks: poll_summary.yml
+      vars:
+        nd_swim_upgrade_poll_for: pre_report
+        nd_swim_upgrade_poll_retries: "{{ nd_swim_upgrade_polling_max_attempts }}"
+        nd_swim_upgrade_poll_delay: "{{ nd_swim_upgrade_polling_delay }}"
+
+    - name: Keep the pre-upgrade report progress
+      ansible.builtin.set_fact:
+        nd_swim_upgrade_staging_progress_response: "{{ nd_swim_upgrade_poll_result }}"
 
     - name: Set Update Plan Summary Fact
       ansible.builtin.set_fact:
@@ -98,10 +79,7 @@
       ansible.builtin.uri:
         url: "{{ nd_swim_upgrade_manage_base_url }}/fabrics/{{ nd_fabric_name }}/updateReports/{{ nd_swim_upgrade_pre_upgrade_report_id }}"
         method: GET
-        headers:
-          X-Nd-Username: "{{ nd_username }}"
-          X-Nd-Apikey: "{{ nd_api_key }}"
-          accept: application/json
+        headers: "{{ nd_swim_upgrade_headers }}"
         validate_certs: "{{ nd_swim_upgrade_nd_validate_certs }}"
         status_code: [200]
         timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"

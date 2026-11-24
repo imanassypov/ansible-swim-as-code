@@ -4,6 +4,13 @@
 
 nd_swim_upgrade_nd_validate_certs: "{{ nd_validate_certs | default(false) }}"
 
+# Authentication: set nd_password to log in with username and password, the way the
+# cisco.nd / cisco.dcnm httpapi plugins do, or nd_api_key to send an API key with every
+# request. With nd_password the role logs in again once its token is older than
+# nd_swim_upgrade_token_refresh_after seconds; ND tokens expire after 1200 s.
+nd_swim_upgrade_login_domain: "{{ nd_login_domain | default('local') }}"
+nd_swim_upgrade_token_refresh_after: 900
+
 # Debugging
 nd_swim_upgrade_debug: false
 

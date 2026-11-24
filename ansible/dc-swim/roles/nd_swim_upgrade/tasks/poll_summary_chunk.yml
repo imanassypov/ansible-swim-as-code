@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Cisco Sample Code License, Version 1.1
+---
+# One chunk of tasks/poll_summary.yml. Skipped once the target state is reached.
+
+- name: Poll chunk {{ nd_swim_upgrade_poll_chunk + 1 }}
+  when: not (nd_swim_upgrade_poll_done | bool)
+  block:
+    - name: Refresh the login token
+      ansible.builtin.import_tasks: login.yml
+
+    - name: Poll the update plan summary
+      ansible.builtin.uri:
+        url: "{{ nd_swim_upgrade_manage_base_url }}/fabrics/{{ nd_fabric_name }}/softwareUpdatePlan/summary?updateGroupName={{ nd_swim_upgrade_group_name }}"
+        method: GET
+        headers: "{{ nd_swim_upgrade_headers }}"
+        validate_certs: "{{ nd_swim_upgrade_nd_validate_certs }}"
+        status_code: [200]
+        timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"
+      register: nd_swim_upgrade_poll_response
+      until: nd_swim_upgrade_poll_reached | bool
+      # retries counts repeats after the first attempt, so a chunk makes up to chunk_size attempts.
+      retries: >-
+        {{ [nd_swim_upgrade_poll_chunk_size | int,
+            (nd_swim_upgrade_poll_retries | int) - nd_swim_upgrade_poll_chunk * (nd_swim_upgrade_poll_chunk_size | int)]
+           | min - 1 }}
+      delay: "{{ nd_swim_upgrade_poll_delay }}"
+      # The chunk loop decides when to give up.
+      failed_when: false
+      changed_when: false
+
+    # Copied right away: a later skipped chunk would overwrite the registered variable.
+    - name: Keep the poll result
+      ansible.builtin.set_fact:
+        nd_swim_upgrade_poll_result: "{{ nd_swim_upgrade_poll_response }}"
+        nd_swim_upgrade_poll_done: "{{ nd_swim_upgrade_poll_reached | bool }}"

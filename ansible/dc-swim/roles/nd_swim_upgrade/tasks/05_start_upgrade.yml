@@ -2,14 +2,14 @@
 ---
 # tasks file for 05_start_upgrade.yml
 
+- name: Log in to Nexus Dashboard, unless the token is still fresh
+  ansible.builtin.import_tasks: login.yml
+
 - name: Start Upgrade for Upgrade Group
   ansible.builtin.uri:
     url: "{{ nd_swim_upgrade_manage_base_url }}/fabrics/{{ nd_fabric_name }}/softwareUpdatePlan/actions/updateSoftware"
     method: POST
-    headers:
-      X-Nd-Username: "{{ nd_username }}"
-      X-Nd-Apikey: "{{ nd_api_key }}"
-      accept: application/json
+    headers: "{{ nd_swim_upgrade_headers }}"
     body_format: json
     body:
       updateGroupNames:
@@ -32,22 +32,17 @@
       - "Disruptive Upgrade: {{ 'Yes' if nd_swim_upgrade_group_disruptive | bool else 'No' }}"
       - =======================================================
 
+# Chunked poll that logs in again before the ND token expires (tasks/poll_summary.yml).
 - name: Poll Upgrade Progress
-  ansible.builtin.uri:
-    url: "{{ nd_swim_upgrade_manage_base_url }}/fabrics/{{ nd_fabric_name }}/softwareUpdatePlan/summary?updateGroupName={{ nd_swim_upgrade_group_name }}"
-    method: GET
-    headers:
-      X-Nd-Username: "{{ nd_username }}"
-      X-Nd-Apikey: "{{ nd_api_key }}"
-      accept: application/json
-    validate_certs: "{{ nd_swim_upgrade_nd_validate_certs }}"
-    status_code: [200]
-    timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"
-  register: nd_swim_upgrade_progress_response
-  until: nd_swim_upgrade_progress_response.json.updateGroups[0].installStatus in ['success', 'failed']
-  retries: "{{ nd_swim_upgrade_polling_max_attempts }}"
-  delay: "{{ nd_swim_upgrade_polling_delay }}"
-  changed_when: false
+  ansible.builtin.import_tasks: poll_summary.yml
+  vars:
+    nd_swim_upgrade_poll_for: installed
+    nd_swim_upgrade_poll_retries: "{{ nd_swim_upgrade_polling_max_attempts }}"
+    nd_swim_upgrade_poll_delay: "{{ nd_swim_upgrade_polling_delay }}"
+
+- name: Keep the upgrade progress
+  ansible.builtin.set_fact:
+    nd_swim_upgrade_progress_response: "{{ nd_swim_upgrade_poll_result }}"
 
 - name: Display Upgrade Completion Status
   ansible.builtin.debug:

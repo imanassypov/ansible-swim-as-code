@@ -58,7 +58,7 @@ tracked `*.example` template. The real vault files are git-ignored.
 | `campus-evpn/vaults/network_settings.yml` | campus-evpn 2.0 | ISE RADIUS shared secrets |
 | `campus-evpn/vaults/device_credentials.yml` | campus-evpn 3.0 | Device CLI/enable passwords, SNMP communities |
 | `campus-evpn/vaults/github.yml` (optional) | campus-evpn 6.0 | GitHub token, only for a private template repo |
-| `dc-evpn/inventory/group_vars/all/vault.yml` | dc-evpn, dc-swim | Nexus Dashboard and NX-OS switch logins; ND API key and image-store SCP password for dc-swim |
+| `dc-evpn/inventory/group_vars/all/vault.yml` | dc-evpn, dc-swim | Nexus Dashboard and NX-OS switch logins; image-store SCP password for dc-swim |
 
 1. Create the Vault password file once (skip if `~/.ansible/vault_pass`
    already exists, since existing vaults are encrypted with it):

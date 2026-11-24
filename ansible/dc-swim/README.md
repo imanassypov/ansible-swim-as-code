@@ -72,7 +72,8 @@ One fabric is upgraded per run. With several fabrics enabled, pick one with
   `dc_device_serials.yml` is missing or incomplete (the switches must then be
   reachable over SSH from the script server).
 - The dc-evpn vault (`ansible/dc-evpn/inventory/group_vars/all/vault.yml`) holds
-  `dc_nd_username`, `dc_nd_api_key` (ND UI: user menu → API Keys) and
+  `dc_nd_username` / `dc_nd_password`, the same Nexus Dashboard login dc-evpn uses
+  (the role logs in and refreshes its 20-minute token itself), and
   `dc_swim_scp_password` (the script server `dcloud` password ND uses for SCP);
   see [Set up the vaults](../../README.md#set-up-the-vaults) and
   [vault.yml.example](../dc-evpn/inventory/group_vars/all/vault.yml.example).
@@ -119,4 +120,4 @@ described in the [role README](roles/nd_swim_upgrade/README.md).
 | `image id ... is not in catalog.images` | `fabrics[].image` typo | Use an id from `catalog.images` |
 | `N fabrics are enabled` | More than one enabled fabric | Add `-e dc_swim_fabric=<name>` |
 | Remote storage or upload fails | Wrong SCP path/credentials, or ND cannot reach the script server | Check `remote_storage`, `dc_swim_scp_password`, and SSH from ND to `198.18.128.50` |
-| 401/403 from ND | Wrong `dc_nd_username` / `dc_nd_api_key` | Regenerate the API key for that user and update the vault |
+| `Nexus Dashboard login failed` or 401/403 from ND | Wrong `dc_nd_username` / `dc_nd_password` | Fix the login in the dc-evpn vault (`ansible-vault edit`) |

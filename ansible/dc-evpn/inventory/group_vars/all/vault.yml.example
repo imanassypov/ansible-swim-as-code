@@ -4,10 +4,9 @@
 # "Set up the vaults" in the repository README.
 dc_nd_username: "admin"
 dc_nd_password: "<Nexus Dashboard password>"
-dc_switch_username: "cisco"
+dc_switch_username: "net-admin"
 dc_switch_password: "<NX-OS switch password>"
-# dc-swim (ansible/dc-swim): Nexus Dashboard API key for dc_nd_username
-# (ND UI: user menu > API Keys) and the script server password ND uses to pull
-# NX-OS images over SCP from data-models/nexus-dashboard/swim.yaml remote_storage.
-dc_nd_api_key: "<Nexus Dashboard API key>"
+# dc-swim (ansible/dc-swim) logs in to Nexus Dashboard with dc_nd_username /
+# dc_nd_password too. This is the script server password ND uses to pull NX-OS
+# images over SCP from data-models/nexus-dashboard/swim.yaml remote_storage.
 dc_swim_scp_password: "<script server dcloud password>"

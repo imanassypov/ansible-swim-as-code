@@ -19,7 +19,8 @@
 #   ansible-playbook playbooks/swim.yml                # full upgrade, RELOADS
 #   ansible-playbook playbooks/swim.yml --tags start_upgrade
 #
-# Credentials (dc-evpn vault): dc_nd_username, dc_nd_api_key,
+# Credentials (dc-evpn vault): dc_nd_username / dc_nd_password, the same Nexus
+# Dashboard login dc-evpn uses (the role logs in and refreshes its token), and
 # dc_swim_scp_password. See ansible/dc-swim/README.md.
 # =============================================================================
 - name: Read the switch serial numbers, unless already on disk
@@ -113,7 +114,9 @@
     - name: Map the data model onto the nd_swim_upgrade variables
       ansible.builtin.set_fact:
         nd_username: "{{ dc_nd_username }}"
-        nd_api_key: "{{ dc_nd_api_key }}"
+        nd_password: "{{ dc_nd_password }}"
+        # Empty: log in with the password, like dc-evpn, instead of an ND API key.
+        nd_api_key: ""
         nd_fabric_name: "{{ _dc_swim_target.fabric }}"
         nd_remote_storage_name: "{{ _storage.name }}"
         nd_remote_storage_hostname: "{{ _storage.hostname }}"

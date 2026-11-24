@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Cisco Sample Code License, Version 1.1
+---
+# Polls the upgrade group's update plan summary until nd_swim_upgrade_poll_for
+# (staged, pre_report or installed) is reached, for up to nd_swim_upgrade_poll_retries
+# attempts nd_swim_upgrade_poll_delay seconds apart. The attempts run in chunks short
+# enough to log in again between them, so the ND token never expires mid-poll.
+# Result: nd_swim_upgrade_poll_result (the last summary response).
+
+- name: Reset the poll state
+  ansible.builtin.set_fact:
+    nd_swim_upgrade_poll_done: false
+    nd_swim_upgrade_poll_result: {}
+
+- name: Poll the update plan summary in token-sized chunks
+  # Dynamic, so the chunk tasks do not inherit the phase tag; apply always runs them
+  # whenever this include itself runs.
+  ansible.builtin.include_tasks:
+    file: poll_summary_chunk.yml
+    apply:
+      tags: [always]
+  loop: >-
+    {{ range(((nd_swim_upgrade_poll_retries | int) + (nd_swim_upgrade_poll_chunk_size | int) - 1)
+             // (nd_swim_upgrade_poll_chunk_size | int)) | list }}
+  loop_control:
+    loop_var: nd_swim_upgrade_poll_chunk
+    label: "chunk {{ nd_swim_upgrade_poll_chunk + 1 }}"
+
+- name: Fail when the poll target was not reached
+  ansible.builtin.assert:
+    that: nd_swim_upgrade_poll_done | bool
+    fail_msg: >-
+      Gave up waiting for {{ nd_swim_upgrade_poll_for }} after {{ nd_swim_upgrade_poll_retries }}
+      attempts. Last status code {{ nd_swim_upgrade_poll_result.status | default('none') }}.
+    quiet: true

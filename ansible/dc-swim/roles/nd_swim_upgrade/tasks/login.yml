@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Cisco Sample Code License, Version 1.1
+---
+# Logs in to Nexus Dashboard with nd_username / nd_password and keeps the bearer token in
+# nd_swim_upgrade_token, like the cisco.nd httpapi plugin: ND 4.2.1+ /api/v1/infra/login
+# first, then the legacy /login. Skipped when nd_api_key is set, or while the current
+# token is younger than nd_swim_upgrade_token_refresh_after seconds.
+
+- name: Log in to Nexus Dashboard
+  when:
+    - not (nd_swim_upgrade_use_api_key | bool)
+    - nd_swim_upgrade_token is not defined
+      or (now().timestamp() - (nd_swim_upgrade_token_time | float)) > (nd_swim_upgrade_token_refresh_after | float)
+  block:
+    - name: Require the Nexus Dashboard password
+      ansible.builtin.assert:
+        that:
+          - nd_username | default('') | length > 0
+          - nd_password | default('') | length > 0
+        fail_msg: Set nd_username and nd_password (or nd_api_key) for Nexus Dashboard.
+        quiet: true
+
+    - name: Log in with username and password (ND 4.2.1+ endpoint)
+      ansible.builtin.uri:
+        url: "https://{{ nd_host }}/api/v1/infra/login"
+        method: POST
+        body_format: json
+        body:
+          userName: "{{ nd_username }}"
+          userPasswd: "{{ nd_password }}"
+          domain: "{{ nd_swim_upgrade_login_domain }}"
+        headers:
+          accept: application/json
+        validate_certs: "{{ nd_swim_upgrade_nd_validate_certs }}"
+        status_code: [200]
+        timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"
+      register: nd_swim_upgrade_login_new
+      failed_when: false
+      no_log: true
+
+    - name: Log in with username and password (legacy endpoint)
+      ansible.builtin.uri:
+        url: "https://{{ nd_host }}/login"
+        method: POST
+        body_format: json
+        body:
+          userName: "{{ nd_username }}"
+          userPasswd: "{{ nd_password }}"
+          domain: "{{ nd_swim_upgrade_login_domain }}"
+        headers:
+          accept: application/json
+        validate_certs: "{{ nd_swim_upgrade_nd_validate_certs }}"
+        status_code: [200]
+        timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"
+      register: nd_swim_upgrade_login_legacy
+      when: (nd_swim_upgrade_login_new.json | default({})).jwttoken | default('', true) | length == 0
+      failed_when: false
+      no_log: true
+
+    - name: Keep the token and its login time
+      ansible.builtin.set_fact:
+        nd_swim_upgrade_token: "{{ nd_swim_upgrade_login_token }}"
+        nd_swim_upgrade_token_time: "{{ now().timestamp() }}"
+      vars:
+        nd_swim_upgrade_login_token: >-
+          {{ (nd_swim_upgrade_login_new.json | default({})).jwttoken | default('', true)
+             or (nd_swim_upgrade_login_legacy.json | default({})).jwttoken | default('', true) }}
+      no_log: true
+
+    - name: Require a login token
+      ansible.builtin.assert:
+        that: nd_swim_upgrade_token | length > 0
+        fail_msg: >-
+          Nexus Dashboard login failed for {{ nd_username }} at {{ nd_host }}
+          (HTTP {{ nd_swim_upgrade_login_new.status | default('n/a') }} on /api/v1/infra/login,
+          {{ nd_swim_upgrade_login_legacy.status | default('n/a') }} on /login). Check nd_username,
+          nd_password and nd_swim_upgrade_login_domain ({{ nd_swim_upgrade_login_domain }}).
+        quiet: true

@@ -24,7 +24,21 @@ Requirements
 - No additional Ansible collections are required. All tasks use `ansible.builtin.uri` and `ansible.builtin.set_fact`.
 - A Nexus Dashboard instance reachable from the Ansible control node.
 - A remote storage server (SCP) accessible by Nexus Dashboard that holds the target NOS image.
-- An ND API key with sufficient privileges to manage SWIM operations.
+- An ND user with sufficient privileges to manage SWIM operations, with its password
+  (`nd_password`) or an ND API key (`nd_api_key`).
+
+Authentication
+--------------
+
+- **Password (`nd_password`)**: the role logs in like the `cisco.nd` / `cisco.dcnm`
+  httpapi plugins (`POST /api/v1/infra/login`, falling back to the legacy `/login`) and
+  sends the token as `Authorization: Bearer` plus the `AuthCookie` cookie. ND tokens
+  expire after 1200 s, so `tasks/login.yml` runs at the start of every phase and logs in
+  again once the token is older than `nd_swim_upgrade_token_refresh_after` (900 s). The
+  long polls (staging, pre-upgrade report, upgrade progress) run through
+  `tasks/poll_summary.yml` in chunks short enough to log in again between them.
+- **API key (`nd_api_key`)**: when set (non-empty), every request carries the
+  `X-Nd-Username` / `X-Nd-Apikey` headers instead and no login is made.
 
 Role Variables
 --------------
@@ -37,7 +51,7 @@ These variables have no defaults and must be supplied by the caller.
 | --- | --- |
 | `nd_host` | Hostname or IP address of the Nexus Dashboard instance |
 | `nd_username` | ND username used for API authentication |
-| `nd_api_key` | ND API key for authentication — **store in Ansible Vault** |
+| `nd_password` or `nd_api_key` | ND password (login with token refresh) or API key; see Authentication — **store in Ansible Vault** |
 | `nd_fabric_name` | Target fabric name on Nexus Dashboard |
 | `nd_remote_storage_name` | Name to assign (or reference) for the remote storage entry |
 | `nd_remote_storage_hostname` | Hostname or IP of the SCP server |
@@ -58,6 +72,8 @@ These variables have sensible defaults and can be overridden.
 | `nd_swim_upgrade_debug` | `false` | Enable verbose debug output (individual test result loops) |
 | `nd_swim_upgrade_nd_validate_certs` | `{{ nd_validate_certs \| default(false) }}` | Validate TLS certificates when calling the ND API |
 | `nd_swim_upgrade_nd_api_timeout` | `{{ nd_api_timeout \| default(60) }}` | HTTP request timeout (seconds) for API calls |
+| `nd_swim_upgrade_login_domain` | `{{ nd_login_domain \| default('local') }}` | ND login domain for password login |
+| `nd_swim_upgrade_token_refresh_after` | `900` | Log in again once the token is older than this (seconds); ND tokens last 1200 s |
 | `nd_swim_upgrade_api_retry_count` | `{{ api_retry_count \| default(3) }}` | Number of retries for API requests |
 | `nd_swim_upgrade_api_retry_delay` | `{{ api_retry_delay \| default(5) }}` | Delay (seconds) between API retries |
 | `nd_swim_upgrade_group_analysis` | `noAnalysis` | Pre-upgrade analysis type: `snapshot`, `noAnalysis`, `fullAnalysis`, `usePreExistingAnalysis` |
@@ -126,7 +142,7 @@ Example Playbook
   vars:
     nd_host: "nd.example.com"
     nd_username: "admin"
-    nd_api_key: "{{ vault_nd_api_key }}"
+    nd_password: "{{ vault_nd_password }}"   # or nd_api_key: "{{ vault_nd_api_key }}"
     nd_fabric_name: "MyFabric"
 
     nd_remote_storage_name: "scp-server-01"
@@ -169,7 +185,7 @@ ansible-playbook site.yml
 Security Notes
 --------------
 
-- `nd_api_key` and `nd_remote_storage_password` are sensitive credentials. Store them in [Ansible Vault](https://docs.ansible.com/ansible/latest/vault_guide/index.html) and never commit plaintext secrets to version control.
+- `nd_password`, `nd_api_key` and `nd_remote_storage_password` are sensitive credentials. Store them in [Ansible Vault](https://docs.ansible.com/ansible/latest/vault_guide/index.html) and never commit plaintext secrets to version control.
 - `nd_swim_upgrade_nd_validate_certs` defaults to `false` for lab convenience. Set to `true` in production environments.
 
 License

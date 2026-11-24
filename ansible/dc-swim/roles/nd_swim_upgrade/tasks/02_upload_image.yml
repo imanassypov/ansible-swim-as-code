@@ -2,14 +2,14 @@
 ---
 # tasks file for 02_upload_image
 
+- name: Log in to Nexus Dashboard, unless the token is still fresh
+  ansible.builtin.import_tasks: login.yml
+
 - name: Check if Image is already present
   ansible.builtin.uri:
     url: "{{ nd_swim_upgrade_manage_base_url }}/fabricSoftware/imageSummary"
     method: GET
-    headers:
-      X-Nd-Username: "{{ nd_username }}"
-      X-Nd-Apikey: "{{ nd_api_key }}"
-      accept: application/json
+    headers: "{{ nd_swim_upgrade_headers }}"
     validate_certs: "{{ nd_swim_upgrade_nd_validate_certs }}"
     status_code: [200]
     timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"
@@ -32,10 +32,7 @@
       ansible.builtin.uri:
         url: "{{ nd_swim_upgrade_manage_base_url }}/fabricSoftware/images"
         method: POST
-        headers:
-          X-Nd-Username: "{{ nd_username }}"
-          X-Nd-Apikey: "{{ nd_api_key }}"
-          accept: application/json
+        headers: "{{ nd_swim_upgrade_headers }}"
         body_format: json
         body:
           filePath: "{{ nd_swim_upgrade_image_path }}"
