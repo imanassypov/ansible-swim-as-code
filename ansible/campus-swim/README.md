@@ -128,19 +128,16 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco Catalyst 9000
   Series Virtual Switches`.
   - `cat9kv-26.2-throttle`, the 26.2 throttle build
-    `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin`, for
-    the spines and leafs (`[DISTRIBUTION, ACCESS]`),
-    not assigned to the site. Its rollback image is
-    `cat9kv-universalk9.17.15.03.SPA.bin`, older than the running 17.18.2, so a
-    rollback is a downgrade. Swap it for `cat9kv-17.15.03` in
-    `swim.sites[].images` to move the fabric to 26.2.
+    `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20261123_113148.SSA.bin`, for
+    the spines and leafs (`[DISTRIBUTION, ACCESS]`): the site's target. Its
+    rollback image is `cat9kv-universalk9.17.18.05.SPA.bin`.
   - `cat9kv-17.18.05`, `cat9kv-universalk9.17.18.05.SPA.bin`, for the same two
-    roles, rollback image 17.15.03, not assigned to the site. Swap it for
-    `cat9kv-17.15.03` in `swim.sites[].images` to move the fabric to 17.18.05.
-  - `cat9kv-17.15.03`, `cat9kv-universalk9.17.15.03.SPA.bin`
+    roles, rollback image `cat9kv-universalk9.17.15.04d.SPA.bin` (older, so a
+    rollback is a downgrade), not assigned to the site. Swap it for
+    `cat9kv-26.2-throttle` in `swim.sites[].images` to move the fabric to 17.18.05.
+  - `cat9kv-17.15.04d`, `cat9kv-universalk9.17.15.04d.SPA.bin`
     (`[DISTRIBUTION, ACCESS]`, `activate_lower_image_version: true`,
-    no rollback image): the site's target, so the whole fabric runs the
-    released 17.15.03.
+    no rollback image), not assigned to the site.
 - `swim.catalog.images[]` has an entry whose family and series names match the
   devices at the site, and the site's `swim.sites[].enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects
@@ -153,7 +150,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
   ```bash
   # straight into the web root
-  scp cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin cat9kv-universalk9.17.15.03.SPA.bin \
+  scp cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20261123_113148.SSA.bin cat9kv-universalk9.17.18.05.SPA.bin \
       dcloud@198.18.128.50:/var/www/iosxe-images/
 
   # or drop them in ~/ansible-swim-as-code/iosxe-images/ and publish
@@ -165,7 +162,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   Confirm Catalyst Center can fetch them before running:
 
   ```bash
-  curl -sI http://198.18.128.50:8080/cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin | head -1
+  curl -sI http://198.18.128.50:8080/cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20261123_113148.SSA.bin | head -1
   # HTTP/1.1 200 OK
   ```
 
@@ -226,7 +223,7 @@ Building P0 targets `cat9kv-26.2-throttle` for every role
 (`[DISTRIBUTION, ACCESS]`). To run different images per role,
 split the roles across catalog entries and list each entry in
 `swim.sites[].images`. An entry without a rollback image (such as
-`cat9kv-17.15.03`) makes a plain rollback fail; add
+`cat9kv-17.15.04d`) makes a plain rollback fail; add
 `-e swim_images=<id>` to roll back only the others.
 
 Emergency rollback to the previous image. **Also reloads every device:**

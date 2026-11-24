@@ -95,6 +95,12 @@ campus EVPN pipeline.
   `cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin` (27.1 dev, staged but not in the catalog),
   `cat9kv-universalk9.17.18.05.SPA.bin`,
   `cat9kv-universalk9.17.15.03.SPA.bin`.
+- **Catalog files since 2026-11-24 (frozen-lab staging):** `swim.yaml` now names the
+  files in the local `iosxe-images/` drop folder: 26.2 =
+  `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20261123_113148.SSA.bin`, rollback
+  17.18.05; `cat9kv-17.18.05` rolls back to `cat9kv-universalk9.17.15.04d.SPA.bin`;
+  the `cat9kv-17.15.03` entry became `cat9kv-17.15.04d`. The history below names
+  the earlier files (20260529 build, 17.15.03).
 - `swim.yaml` catalog (roles `[DISTRIBUTION, ACCESS]`; borders removed):
   `cat9kv-26.2-throttle` (rollback 17.18.05) is the **Building P0 target since
   2026-11-24 ~17:35 UTC** (user decision); `cat9kv-17.18.05` (rollback 17.15.03) was
