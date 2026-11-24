@@ -303,11 +303,11 @@ campus EVPN pipeline.
     `dc_vrf_lite_border_leaf` is gone);
   - link keys are `borderN-coreM`;
   - dc-border2's L3Outs are named `border2-<vrf>-core<M>`.
-  - L3Out `fabric1_details` sets `no_prepend: true` and `replace_as: true`. ND
-    renders fabric1 `local_asn` as `local-as 65005` (the fabric's own AS); without
-    no-prepend every core route gets 65005 in its AS path and the border never
-    advertises it into EVPN ("VPN AF ... not advertised to any peer"), so leaves
-    see no campus routes. Existing L3Outs were fixed once by GET/PUT on ND.
+  - L3Out `fabric1_details` has **no `local_asn`** (tested 2026-11-23). ND
+    renders any fabric1 `local_asn` as `local-as <ASN>`, even when it equals the
+    fabric AS 65005; that prepends 65005 to core routes and the border never
+    advertises them into EVPN ("VPN AF ... not advertised to any peer"), so
+    leaves see no campus routes. Omitting it renders a plain `remote-as 65002`.
   - ND pages `GET /api/v1/manage/l3Outs` at 10, and pre-release `nd_manage_l3out` reads only page 1 (still true on upstream develop). Stage 05 reads with `&max=1000`, creates only missing L3Outs with the module, and attaches via `nd_rest` POST `l3OutActions/attach`.
 
   Stages 04, 05 and 07 loop per border. Stages 05 and 07 match links by switch

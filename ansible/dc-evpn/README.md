@@ -218,11 +218,11 @@ Dashboard 4.2.1:
 - **`cisco.nd` pre-release.** `cisco.nd` is pinned to commit `671e596` of
   `CiscoDevNet/ansible-nd` develop; the released 1.5.0 has no `nd_manage_*`
   modules. When `cisco.nd` 2.0.0 ships, move it to `requirements.yml`.
-- **L3Out `local-as`.** ND renders the DC-side `local_asn` as
-  `local-as 65005`, the fabric's own AS. Stage 05 sets `no_prepend` and
-  `replace_as` (`local-as 65005 no-prepend replace-as`); without them every
-  route from the cores carries 65005, the border leaves never advertise it
-  into EVPN, and the leaves learn no campus routes.
+- **L3Out `local-as`.** Stage 05 sets no DC-side `local_asn`. ND renders it
+  as `local-as <ASN>` even when it equals the fabric's own AS (65005), which
+  prepends 65005 to every route from the cores; the border leaves then never
+  advertise those routes into EVPN, and the leaves learn no campus routes.
+  Without it the border neighbor is a plain `remote-as 65002`.
 - **Stage 05 and the 10-item page.** ND returns 10 L3Outs per page by default,
   and `nd_manage_l3out` reads only the first page. With 12 L3Outs it would
   re-create the two it cannot see and fail with "L3Out already exists". Stage 05

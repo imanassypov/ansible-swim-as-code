@@ -3,12 +3,6 @@
 # Stage 05 writes these to Nexus Dashboard, so the definitions come from one place.
 # Input: dc_l3out_rows. Output: dc_l3out_config, dc_vrf_lite_border_serials (border name -> serial).
 
-- name: Read the declared fabric ASN
-  ansible.builtin.include_vars:
-    file: "{{ playbook_dir }}/host_vars/{{ inventory_hostname }}/global.nac.yaml"
-    name: dc_global_model
-  delegate_to: localhost
-
 - name: Read the switch model stage 01 generated
   ansible.builtin.include_vars:
     file: "{{ playbook_dir }}/host_vars/{{ inventory_hostname }}/topology_switches.nac.yaml"
@@ -45,8 +39,8 @@
 
 # Each L3Out: a dot1q sub-interface on each side, an IP subnet, and an eBGP session per VRF.
 # fabric1 is the DC fabric (the row's link names the border leaf); fabric2 is the IP Core. Its ASN goes in fabric2_details.local_asn.
-# ND renders fabric1 local_asn as "local-as <fabric ASN>"; without no-prepend that puts the fabric's own
-# AS into every route learned from the cores, and the border then never advertises them into EVPN.
+# fabric1 gets no local_asn on purpose: ND renders it as "local-as <ASN>" even when it equals the fabric's
+# own AS, which prepends that AS to every core route and stops the border advertising them into EVPN.
 # Keep this a single-expression loop: it must return a list on every ansible-core version.
 - name: Build the L3Out definitions
   ansible.builtin.set_fact:
@@ -76,10 +70,7 @@
            'routing_details': {
              'routing_protocol': 'bgp',
              'bgp': {
-               'fabric1_details': {'local_asn': dc_global_model.vxlan.global.ibgp.bgp_asn | string,
-                                   'no_prepend': true,
-                                   'replace_as': true,
-                                   'advertise_default_route': dc_vrf_lite_advertise_default_route | bool},
+               'fabric1_details': {'advertise_default_route': dc_vrf_lite_advertise_default_route | bool},
                'fabric2_details': {'local_asn': dc_external_fabric_settings.bgp_asn | string}}}}] }}
   vars:
     dc_l3out_link: "{{ dc_vrf_lite_links | selectattr('name', 'equalto', item.link) | first }}"
