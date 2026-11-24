@@ -1,0 +1,4862 @@
+annotations:
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#808080FF'
+    rotation: 0
+    text_bold: false
+    text_content: '24.4'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: 152.77018680321495
+    y1: 74.21702585825618
+    z_index: 12
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#31B91F'
+    rotation: 0
+    text_bold: false
+    text_content: |-
+      vrf green vlans: 221|10221
+      903:50903 Loopback1
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: 320.0
+    y1: 640.0
+    z_index: 22
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#405DD1'
+    rotation: 0
+    text_bold: false
+    text_content: |-
+      vrf blue vlans: 201|10201
+      902:50902 Loopback1
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: -40.0
+    y1: 880.0
+    z_index: 23
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#FF0000'
+    rotation: 0
+    text_bold: true
+    text_content: 101:198.18.101.x
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: -400.0
+    y1: 480.0
+    z_index: 28
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#1F00FF'
+    rotation: 0
+    text_bold: true
+    text_content: 201:198.18.201.x
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: -40.0
+    y1: 840.0
+    z_index: 29
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#FF0000'
+    rotation: 0
+    text_bold: true
+    text_content: '.10'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: -480.0
+    y1: 440.0
+    z_index: 30
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#FF0047'
+    rotation: 0
+    text_bold: true
+    text_content: '.20'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: -120.0
+    y1: 440.0
+    z_index: 31
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#1BE700'
+    rotation: 0
+    text_bold: true
+    text_content: 221:198.18.221.x
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: 320.0
+    y1: 600.0
+    z_index: 35
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#005896'
+    rotation: 0
+    text_bold: false
+    text_content: '.10'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: -280.0
+    y1: 640.0
+    z_index: 36
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#08C000'
+    rotation: 0
+    text_bold: false
+    text_content: '.10'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: 280.0
+    y1: 400.0
+    z_index: 37
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#D75EA6'
+    rotation: 0
+    text_bold: false
+    text_content: |-
+      vrf red vlans: 101|10101
+      901:50901 Loopback1
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: -400.0
+    y1: 520.0
+    z_index: 70
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#1602FF'
+    rotation: 0
+    text_bold: false
+    text_content: 'DHCP: 198.18.144.100'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: 320.0
+    y1: -40.0
+    z_index: 75
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#00C036'
+    rotation: 0
+    text_bold: false
+    text_content: 'DHCP: 198.18.143.100'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: 320.0
+    y1: 0.0
+    z_index: 76
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#CF0000'
+    rotation: 0
+    text_bold: false
+    text_content: 'DHCP: 198.19.2.78'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: 320.0
+    y1: -80.0
+    z_index: 77
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#08C000'
+    rotation: 0
+    text_bold: false
+    text_content: '.20'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: 600.0
+    y1: 400.0
+    z_index: 78
+  - border_color: '#00000000'
+    border_style: ''
+    color: '#14619C'
+    rotation: 0
+    text_bold: false
+    text_content: '.20'
+    text_font: monospace
+    text_italic: false
+    text_size: 12
+    text_unit: pt
+    thickness: 1
+    type: text
+    x1: 240.0
+    y1: 640.0
+    z_index: 79
+smart_annotations:
+  - tag: blue
+    is_on: true
+    padding: 35
+    label: blue
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#F16A2080'
+    border_color: '#00000080'
+    z_index: 27
+  - tag: blue-201
+    is_on: true
+    padding: 35
+    label: blue-201
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#2B85C080'
+    border_color: '#00000080'
+    z_index: 14
+  - tag: Campus Fabric
+    is_on: true
+    padding: 75
+    label: Campus Fabric
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#CDD51917'
+    border_color: '#00000080'
+    z_index: 1
+  - tag: DC Fabric
+    is_on: true
+    padding: 75
+    label: DC Fabric
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#7B61FF17'
+    border_color: '#00000080'
+    z_index: 3
+  - tag: dc-border
+    is_on: true
+    padding: 35
+    label: BORDER
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#92bad880'
+    border_color: '#00000080'
+    z_index: 26
+  - tag: dc-leaf
+    is_on: true
+    padding: 35
+    label: LEAF
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#aad9ad80'
+    border_color: '#00000080'
+    z_index: 26
+  - tag: dc-spine
+    is_on: true
+    padding: 35
+    label: SPINE
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#e8050c80'
+    border_color: '#00000080'
+    z_index: 26
+  - tag: dhcp-client
+    is_on: true
+    padding: 35
+    label: dhcp-client
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#A4C8E180'
+    border_color: '#00000080'
+    z_index: 17
+  - tag: dhcp-server
+    is_on: true
+    padding: 35
+    label: dhcp-server
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#03c97580'
+    border_color: '#00000080'
+    z_index: 24
+  - tag: green
+    is_on: true
+    padding: 35
+    label: green
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#F16A2080'
+    border_color: '#00000080'
+    z_index: 27
+  - tag: green-202
+    is_on: true
+    padding: 35
+    label: green-221
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#21F51880'
+    border_color: '#00000080'
+    z_index: 16
+  - tag: IP Core
+    is_on: true
+    padding: 35
+    label: IP Core
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#18ECD780'
+    border_color: '#00000080'
+    z_index: 2
+  - tag: leaf
+    is_on: true
+    padding: 35
+    label: ACCESS
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#009C8C80'
+    border_color: '#00000080'
+    z_index: 7
+  - tag: red
+    is_on: true
+    padding: 35
+    label: red
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#A95FBE80'
+    border_color: '#00000080'
+    z_index: 9
+  - tag: red-101
+    is_on: true
+    padding: 35
+    label: red-101
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#D5006D80'
+    border_color: '#00000080'
+    z_index: 10
+  - tag: spine
+    is_on: true
+    padding: 35
+    label: DISTRIBUTION
+    tag_offset_x: 0
+    tag_offset_y: 0
+    tag_size: 14
+    group_distance: 400
+    thickness: 1
+    border_style: ''
+    fill_color: '#F8A30080'
+    border_color: '#00000080'
+    z_index: 6
+nodes:
+  - boot_disk_size: null
+    configuration:
+      - name: default
+        content: bridge1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: true
+    id: n0
+    image_definition: null
+    label: ext-to-dcloud
+    node_definition: external_connector
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags: []
+    x: 1120
+    y: -520
+    interfaces:
+      - id: i0
+        label: port
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: iosxe_config.txt
+        content: "Building configuration...\n\nCurrent configuration : 10852 bytes\n\
+          !\n! Last configuration change at 20:06:13 UTC Wed Mar 11 2026\n!\nversion\
+          \ 17.15\nservice timestamps debug datetime msec\nservice timestamps log\
+          \ datetime msec\n!\nhostname Spine-01\n!\n!\nvrf definition Mgmt-vrf\n !\n\
+          \ address-family ipv4\n exit-address-family\n !\n address-family ipv6\n\
+          \ exit-address-family\n!\nno logging console\naaa new-model\n!\n!\naaa authentication\
+          \ login default local\naaa authorization exec default local\n!\n!\naaa session-id\
+          \ common\n!\n!\n!\n!\nip routing\n!\n!\n!\n!\n!\nip domain name dcloud.cisco.com\n\
+          !\n!\n!\nlogin on-success log\n!\n!\n!\n!\n!\n!\n!\n!\ncrypto pki trustpoint\
+          \ TP-self-signed-1538259270\n enrollment selfsigned\n subject-name cn=IOS-Self-Signed-Certificate-1538259270\n\
+          \ revocation-check none\n rsakeypair TP-self-signed-1538259270\n hash sha512\n\
+          !\ncrypto pki trustpoint SLA-TrustPoint\n enrollment pkcs12\n revocation-check\
+          \ crl\n hash sha512\n!\n!\ncrypto pki certificate chain TP-self-signed-1538259270\n\
+          \ certificate self-signed 01\n  30820330 30820218 A0030201 02020101 300D0609\
+          \ 2A864886 F70D0101 0D050030\n  31312F30 2D060355 04030C26 494F532D 53656C66\
+          \ 2D536967 6E65642D 43657274\n  69666963 6174652D 31353338 32353932 3730301E\
+          \ 170D3236 30333131 32303031\n  35375A17 0D333630 33313032 30303135 375A3031\
+          \ 312F302D 06035504 030C2649\n  4F532D53 656C662D 5369676E 65642D43 65727469\
+          \ 66696361 74652D31 35333832\n  35393237 30308201 22300D06 092A8648 86F70D01\
+          \ 01010500 0382010F 00308201\n  0A028201 01008D10 0233D930 796F1D00 551B2776\
+          \ D904C0CE 926B7F72 491E7987\n  14F240F5 391833D7 A15C2772 E94EFF0B C26D7F57\
+          \ 4E037307 7CB55098 2243FDEF\n  9244D91C C8C40A3A B1DC62A4 ED106AEC CFB4D43E\
+          \ 982A8AFA 455F375A 4C395107\n  998B27F4 2F64C8F2 3A63542D EA61AFB8 9957BF01\
+          \ 9E6976EE 079F00DC 2FA5DD59\n  FEB448AF 42E8713B 08A24F2B 984F20E3 177A6581\
+          \ AF031F2B BE554B30 FDC82566\n  FD37E6C2 41F4D6DD F135ED17 6E95CF55 13260259\
+          \ 6BF36DC8 475FCCC9 2348671A\n  A850A292 35C733A6 B6F09AD6 93CFD864 7A752C69\
+          \ D074DFD3 F8E0C266 D33E2926\n  787DABF2 0139D42F 4D463B5B 786FB747 1472998A\
+          \ 226CB7CF 4B8DAED8 25CC2220\n  0887D8F5 6AD90203 010001A3 53305130 1D060355\
+          \ 1D0E0416 0414472E 6985816C\n  CA913B93 EA8280F5 66A2ED45 3CD4301F 0603551D\
+          \ 23041830 16801447 2E698581\n  6CCA913B 93EA8280 F566A2ED 453CD430 0F060355\
+          \ 1D130101 FF040530 030101FF\n  300D0609 2A864886 F70D0101 0D050003 82010100\
+          \ 4957FAFB FAB67B29 5AF2B6EF\n  F0C98682 3FC96C4B 46657649 62145017 7CA56A08\
+          \ 1A247C1C 8C1511D3 63336252\n  C879D59F 7E15B8B7 370E7311 8A6FB2FE C85729A3\
+          \ 5F44B7A1 3BB61560 F872007D\n  A7FD236A 126A00ED 47FDBDA9 47B5FBA4 391976DD\
+          \ 058AD81E 283A3392 B59B1DA7\n  01059BA8 D5DFED42 46A30F12 D0D93936 766C233C\
+          \ 7F5F52B7 E2C7D339 3902085F\n  15FA18BC 448A2233 1624B67D 9594C9DB F623D7D5\
+          \ 66C5ED00 64E7C39C D5C0BE48\n  C160F473 269365D1 884D8CBA 7877AEA2 892F2127\
+          \ 8DB85114 C9362BA0 05F87420\n  38B9225E 90F99FE9 1ED73B7F 4B888E3C 935664D5\
+          \ 7E295D02 089B495A 1B96E806\n  4B98ED93 6BBC3FA0 8535E09E 22B5EA3F 5A553258\n\
+          \  \tquit\ncrypto pki certificate chain SLA-TrustPoint\n certificate ca\
+          \ 01\n  30820321 30820209 A0030201 02020101 300D0609 2A864886 F70D0101 0B050030\n\
+          \  32310E30 0C060355 040A1305 43697363 6F312030 1E060355 04031317 43697363\n\
+          \  6F204C69 63656E73 696E6720 526F6F74 20434130 1E170D31 33303533 30313934\n\
+          \  3834375A 170D3338 30353330 31393438 34375A30 32310E30 0C060355 040A1305\n\
+          \  43697363 6F312030 1E060355 04031317 43697363 6F204C69 63656E73 696E6720\n\
+          \  526F6F74 20434130 82012230 0D06092A 864886F7 0D010101 05000382 010F0030\n\
+          \  82010A02 82010100 A6BCBD96 131E05F7 145EA72C 2CD686E6 17222EA1 F1EFF64D\n\
+          \  CBB4C798 212AA147 C655D8D7 9471380D 8711441E 1AAF071A 9CAE6388 8A38E520\n\
+          \  1C394D78 462EF239 C659F715 B98C0A59 5BBB5CBD 0CFEBEA3 700A8BF7 D8F256EE\n\
+          \  4AA4E80D DB6FD1C9 60B1FD18 FFC69C96 6FA68957 A2617DE7 104FDC5F EA2956AC\n\
+          \  7390A3EB 2B5436AD C847A2C5 DAB553EB 69A9A535 58E9F3E3 C0BD23CF 58BD7188\n\
+          \  68E69491 20F320E7 948E71D7 AE3BCC84 F10684C7 4BC8E00F 539BA42B 42C68BB7\n\
+          \  C7479096 B4CB2D62 EA2F505D C7B062A4 6811D95B E8250FC4 5D5D5FB8 8F27D191\n\
+          \  C55F0D76 61F9A4CD 3D992327 A8BB03BD 4E6D7069 7CBADF8B DF5F4368 95135E44\n\
+          \  DFC7C6CF 04DD7FD1 02030100 01A34230 40300E06 03551D0F 0101FF04 04030201\n\
+          \  06300F06 03551D13 0101FF04 05300301 01FF301D 0603551D 0E041604 1449DC85\n\
+          \  4B3D31E5 1B3E6A17 606AF333 3D3B4C73 E8300D06 092A8648 86F70D01 010B0500\n\
+          \  03820101 00507F24 D3932A66 86025D9F E838AE5C 6D4DF6B0 49631C78 240DA905\n\
+          \  604EDCDE FF4FED2B 77FC460E CD636FDB DD44681E 3A5673AB 9093D3B1 6C9E3D8B\n\
+          \  D98987BF E40CBD9E 1AECA0C2 2189BB5C 8FA85686 CD98B646 5575B146 8DFC66A8\n\
+          \  467A3DF4 4D565700 6ADF0F0D CF835015 3C04FF7C 21E878AC 11BA9CD2 55A9232C\n\
+          \  7CA7B7E6 C1AF74F6 152E99B7 B1FCF9BB E973DE7F 5BDDEB86 C71E3B49 1765308B\n\
+          \  5FB0DA06 B92AFE7F 494E8A9E 07B85737 F3A58BE1 1A48A229 C37C1E69 39F08678\n\
+          \  80DDCD16 D6BACECA EEBC7CF9 8428787B 35202CDC 60E4616A B623CDBD 230E3AFB\n\
+          \  418616A9 4093E049 4D10AB75 27E86F73 932E35B5 8862FDAE 0275156F 719BB2F0\n\
+          \  D697DF7F 28\n  \tquit\n!\n!\nlicense boot level network-advantage addon\
+          \ dna-advantage\nmemory free low-watermark processor 74370\n!\ndiagnostic\
+          \ bootup level minimal\n!\nspanning-tree mode rapid-pvst\nspanning-tree\
+          \ extend system-id\n!\n!\n!\nenable password 0 C1sco12345\n!\nusername net-admin\
+          \ privilege 15 password 0 C1sco12345\nusername cisco privilege 15 secret\
+          \ 9 $9$VdTUpXHrhLX0n.$q6zsrX9Gn3OIkSwJZcmWTIVj84XJxNlQd9Sp1j3q/6I\n!\nredundancy\n\
+          \ mode sso\ncrypto engine compliance shield disable\n!\n!\n!\n!\n!\n!\n\
+          class-map match-any system-cpp-police-ewlc-control\n description EWLC Control\n\
+          class-map match-any system-cpp-police-topology-control\n description Topology\
+          \ control\nclass-map match-any system-cpp-police-sw-forward\n description\
+          \ Sw forwarding, L2 LVX data packets, LOGGING, Transit Traffic\nclass-map\
+          \ match-any system-cpp-default\n description EWLC Data, Inter FED Traffic\n\
+          class-map match-any system-cpp-police-sys-data\n description Openflow, Exception,\
+          \ EGR Exception, NFL Sampled Data, RPF Failed\nclass-map match-any system-cpp-police-punt-webauth\n\
+          \ description Punt Webauth\nclass-map match-any system-cpp-police-l2lvx-control\n\
+          \ description L2 LVX control packets\nclass-map match-any system-cpp-police-forus\n\
+          \ description Forus traffic\nclass-map match-any system-cpp-police-multicast-end-station\n\
+          \ description MCAST END STATION\nclass-map match-any system-cpp-police-forus-addr-resolution\n\
+          \ description Forus address resolution\nclass-map match-any system-cpp-police-high-rate-app\n\
+          \ description High Rate Applications\nclass-map match-any system-cpp-police-multicast\n\
+          \ description MCAST Data\nclass-map match-any system-cpp-police-meraki-next-tunnel\n\
+          \ description Meraki Next tunnel\nclass-map match-any system-cpp-police-l2-control\n\
+          \ description L2 control\nclass-map match-any system-cpp-police-dot1x-auth\n\
+          \ description DOT1X Auth\nclass-map match-any system-cpp-police-data\n description\
+          \ ICMP redirect, ICMP_GEN and BROADCAST\nclass-map match-any system-cpp-police-stackwise-virt-control\n\
+          \ description Stackwise Virtual OOB\nclass-map match-any non-client-nrt-class\n\
+          class-map match-any system-cpp-police-routing-control\n description Routing\
+          \ control and Low Latency\nclass-map match-any system-cpp-police-protocol-snooping\n\
+          \ description Protocol snooping\nclass-map match-any system-cpp-police-dhcp-snooping\n\
+          \ description DHCP snooping\nclass-map match-any system-cpp-police-ios-routing\n\
+          \ description L2 control, Topology control, Routing control, Low Latency\n\
+          class-map match-any system-cpp-police-system-critical\n description System\
+          \ Critical and Gold Pkt\nclass-map match-any system-cpp-police-ios-feature\n\
+          \ description ICMPGEN,BROADCAST,ICMP,L2LVXCntrl,ProtoSnoop,PuntWebauth,MCASTData,Transit,DOT1XAuth,Swfwd,LOGGING,L2LVXData,ForusTraffic,ForusARP,McastEndStn,Openflow,Exception,EGRExcption,NflSampled,RpfFailed\n\
+          !\npolicy-map system-cpp-policy\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\ninterface\
+          \ Loopback0\n description Routing Loopback\n ip address 198.19.1.1 255.255.255.255\n\
+          \ ip ospf 1 area 0\n!\ninterface GigabitEthernet0/0\n vrf forwarding Mgmt-vrf\n\
+          \ ip address 198.18.1.101 255.255.255.0\n negotiation auto\n!\ninterface\
+          \ GigabitEthernet1/0/1\n description Backbone interface to Leaf-01\n no\
+          \ switchport\n ip address 198.19.2.1 255.255.255.252\n ip pim sparse-mode\n\
+          \ ip ospf network point-to-point\n ip ospf 1 area 0\n!\ninterface GigabitEthernet1/0/2\n\
+          \ description Backbone interface to Leaf-02\n no switchport\n ip address\
+          \ 198.19.2.5 255.255.255.252\n ip pim sparse-mode\n ip ospf network point-to-point\n\
+          \ ip ospf 1 area 0\n!\ninterface GigabitEthernet1/0/3\n description unused\n\
+          \ shutdown\n!\ninterface GigabitEthernet1/0/4\n description unused\n shutdown\n\
+          !\ninterface GigabitEthernet1/0/5\n description Core-01\n no switchport\n\
+          \ ip address 198.19.2.33 255.255.255.252\n!\ninterface GigabitEthernet1/0/6\n\
+          \ description Core-02\n no switchport\n ip address 198.19.2.37 255.255.255.252\n\
+          !\ninterface GigabitEthernet1/0/7\n!\ninterface GigabitEthernet1/0/8\n!\n\
+          interface Vlan1\n no ip address\n!\nrouter ospf 1\n router-id 198.19.1.1\n\
+          \ redistribute bgp 65001 metric-type 1 route-map BGP-TO-OSPF\n default-information\
+          \ originate\n!\nrouter bgp 65001\n template peer-policy CORE-POLICY\n  soft-reconfiguration\
+          \ inbound\n  send-community both\n exit-peer-policy\n !\n template peer-session\
+          \ CORE-SESSION\n  remote-as 65002\n exit-peer-session\n !\n bgp router-id\
+          \ interface Loopback0\n bgp log-neighbor-changes\n no bgp default ipv4-unicast\n\
+          \ neighbor 198.19.2.34 inherit peer-session CORE-SESSION\n neighbor 198.19.2.38\
+          \ inherit peer-session CORE-SESSION\n !\n address-family ipv4\n  redistribute\
+          \ ospf 1 route-map OSPF-TO-BGP\n  neighbor 198.19.2.34 activate\n  neighbor\
+          \ 198.19.2.34 inherit peer-policy CORE-POLICY\n  neighbor 198.19.2.38 activate\n\
+          \  neighbor 198.19.2.38 inherit peer-policy CORE-POLICY\n exit-address-family\n\
+          !\nip forward-protocol nd\nip tcp mss 1280\nip tcp window-size 212000\n\
+          ip http server\nip http authentication local\nip http secure-server\nip\
+          \ route vrf Mgmt-vrf 0.0.0.0 0.0.0.0 198.18.1.1\nip ssh bulk-mode 131072\n\
+          !\n!\n!\nip prefix-list DEFAULTRT seq 10 permit 0.0.0.0/0\n!\n!\n!\n!\n\
+          route-map BGP-TO-OSPF permit 20\n match ip address prefix-list DEFAULTRT\n\
+          !\n!\nroute-map OSPF-TO-BGP permit 10\n match ip address prefix-list FABRIC-LOOPBACKS\n\
+          !\nsnmp-server community RO RO\nsnmp-server community RW RW\n!\n!\n!\n!\n\
+          control-plane\n service-policy input system-cpp-policy\n!\n!\n!\nline con\
+          \ 0\n exec-timeout 0 0\n stopbits 1\nline vty 0 4\n exec-timeout 0 0\n transport\
+          \ input ssh\nline vty 5 15\n transport input ssh\nexit\n!\nevent manager\
+          \ applet POST_STARTUP authorization bypass\nevent timer countdown time 60\n\
+          action 1.0 cli command \"enable\"\naction 1.1 cli command \"crypto key generate\
+          \ rsa usage-keys modulus 2048\"\naction 2.0 cli command \"config t\"\naction\
+          \ 2.1 cli command \"no event manager applet POST_STARTUP\"\naction 2.2 cli\
+          \ command \"end\"\naction 2.3 cli command \"wr\"\naction 2.4 cli command\
+          \ \"exit\"\nexit\n!\nnetconf-yang\nend"
+      - name: conf/vswitch.xml
+        content: |-
+          <?xml version="1.0"?>
+          <!-- Copyright (c) 2020-2023 by Cisco Systems, Inc.-->
+          <!-- All rights reserved. -->
+          <!-- Virtual Cat9k configuration information -->
+          <switch>
+          <!-- Virtual Board ID to indicate Q200 or UADP asic simulation -->
+            <board_id>20613</board_id>
+          <!-- Unique Serial# must be provided for each running instance -->
+            <prod_serial_number>CML12101Q200</prod_serial_number>
+          <!-- Number of ports must appear before other port information. Currently only 8 supported -->
+            <port_count>24</port_count>
+            <port lpn="1">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+           <port lpn="2">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="3">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="4">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="5">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="6">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="7">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="8">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="9">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="10">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="11">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="12">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="13">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="14">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="15">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="16">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="17">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="18">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="19">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="20">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="21">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="22">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="23">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="24">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+          </switch>
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n1
+    image_definition: null
+    label: spine1
+    node_definition: cat9000v-q200
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - Campus Fabric
+      - spine
+    x: -80
+    y: -80
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: GigabitEthernet0/0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: GigabitEthernet1/0/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: GigabitEthernet1/0/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: GigabitEthernet1/0/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: GigabitEthernet1/0/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: GigabitEthernet1/0/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: GigabitEthernet1/0/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: GigabitEthernet1/0/7
+        mac_address: null
+        type: physical
+        slot: 7
+      - id: i9
+        label: GigabitEthernet1/0/8
+        mac_address: null
+        type: physical
+        slot: 8
+  - boot_disk_size: null
+    configuration:
+      - name: iosxe_config.txt
+        content: "!\n! Last configuration change at 19:59:19 UTC Wed Mar 11 2026 by\
+          \ cisco\n!\nversion 17.15\nservice timestamps debug datetime msec\nservice\
+          \ timestamps log datetime msec\n!\nhostname Leaf-02\n!\n!\nvrf definition\
+          \ Mgmt-vrf\n !\n address-family ipv4\n exit-address-family\n !\n address-family\
+          \ ipv6\n exit-address-family\n!\nno logging console\naaa new-model\n!\n\
+          !\naaa authentication login default local\naaa authorization exec default\
+          \ local\n!\n!\naaa session-id common\n!\n!\n!\n!\nip routing\n!\n!\n!\n\
+          !\n!\nip domain name dcloud.cisco.com\n!\n!\n!\nlogin on-success log\n!\n\
+          !\n!\n!\n!\n!\n!\n!\ncrypto pki trustpoint TP-self-signed-1790765102\n enrollment\
+          \ selfsigned\n subject-name cn=IOS-Self-Signed-Certificate-1790765102\n\
+          \ revocation-check none\n rsakeypair TP-self-signed-1790765102\n hash sha512\n\
+          !\ncrypto pki trustpoint SLA-TrustPoint\n enrollment pkcs12\n revocation-check\
+          \ crl\n hash sha512\n!\n!\ncrypto pki certificate chain TP-self-signed-1790765102\n\
+          \ certificate self-signed 01\n  30820330 30820218 A0030201 02020101 300D0609\
+          \ 2A864886 F70D0101 0D050030\n  31312F30 2D060355 04030C26 494F532D 53656C66\
+          \ 2D536967 6E65642D 43657274\n  69666963 6174652D 31373930 37363531 3032301E\
+          \ 170D3236 30333039 32313536\n  31305A17 0D333630 33303832 31353631 305A3031\
+          \ 312F302D 06035504 030C2649\n  4F532D53 656C662D 5369676E 65642D43 65727469\
+          \ 66696361 74652D31 37393037\n  36353130 32308201 22300D06 092A8648 86F70D01\
+          \ 01010500 0382010F 00308201\n  0A028201 01009BE4 4B8A94C5 516BF4CE B962CCC3\
+          \ F1A5C0B6 4CDBB849 43C5AD16\n  D8E60EB9 C2214CC4 819030B8 08FDE972 309CB2A8\
+          \ 391F7D4D 5B3E5B83 623D64BD\n  DA833431 66C111F2 70C9B863 AD60C846 6B7B7999\
+          \ 6CDA95D6 A322AE0F 7D64E2A7\n  AFEFE73C 75EA5A69 66C80247 25D9E404 63D46F2D\
+          \ F5B8E11F 1EB90268 8D9A381E\n  2FDB0D32 55872CB9 3B6D5144 81FBCDC3 01AC6692\
+          \ 0238D407 E0C2B655 54682B91\n  7D55F452 4E0564DC 3A6A3783 4DA34695 8A7761C7\
+          \ 2C94E2F4 3CD50B39 FF9725A2\n  B8E6B386 E6D12F1C DD51E92D 6694374E BAC3A4D4\
+          \ FB0D6EDC 13B99DD2 C340B163\n  984D0E25 A34C7293 C43B476B B07E341C 6492E3F8\
+          \ 28A1751B 94A2D523 F5FB82CF\n  EC3842C6 E1410203 010001A3 53305130 1D060355\
+          \ 1D0E0416 04140442 9AB169D2\n  1F7FB4CD D044E93F 4496BAE2 66FB301F 0603551D\
+          \ 23041830 16801404 429AB169\n  D21F7FB4 CDD044E9 3F4496BA E266FB30 0F060355\
+          \ 1D130101 FF040530 030101FF\n  300D0609 2A864886 F70D0101 0D050003 82010100\
+          \ 9ABDD978 7CCD2338 93A21103\n  713E3EC2 85C7E117 8838E639 4B29E181 2A8958C9\
+          \ 5FE2606F F7207ADB B5DD52F1\n  BFE8CC96 29609C34 0769EAF1 EF48511F 57866F0C\
+          \ 43BEAF48 F46B2014 351A7B75\n  00F87611 9B9BE3BA 695EB9E0 75457EBF D1F4A886\
+          \ CC387AEE FEFBDFD1 26CACBBE\n  17B957C7 7F687421 E50AF122 DB290EF3 69062A6B\
+          \ 4767D5AA FC2583AD BFC5E52F\n  801CAEA2 CCE2DF57 CEB1B39F AF604B91 8FCCFD3A\
+          \ C7B4FAF3 62E8343E 5B8DA59B\n  DC034589 5AB66D29 AEF6065A 6C94CE80 7E4B09A8\
+          \ 88FDBC22 ED1F99FE B6F5BD5D\n  2969A17B F634121C 665C451C B3FC2EB1 45A03C5E\
+          \ 0A0AE16F 3849E373 BA5F8520\n  F001DDDF 5D8A31AD 70B9F082 BDBB8E61 D1F01046\n\
+          \  \tquit\ncrypto pki certificate chain SLA-TrustPoint\n certificate ca\
+          \ 01\n  30820321 30820209 A0030201 02020101 300D0609 2A864886 F70D0101 0B050030\n\
+          \  32310E30 0C060355 040A1305 43697363 6F312030 1E060355 04031317 43697363\n\
+          \  6F204C69 63656E73 696E6720 526F6F74 20434130 1E170D31 33303533 30313934\n\
+          \  3834375A 170D3338 30353330 31393438 34375A30 32310E30 0C060355 040A1305\n\
+          \  43697363 6F312030 1E060355 04031317 43697363 6F204C69 63656E73 696E6720\n\
+          \  526F6F74 20434130 82012230 0D06092A 864886F7 0D010101 05000382 010F0030\n\
+          \  82010A02 82010100 A6BCBD96 131E05F7 145EA72C 2CD686E6 17222EA1 F1EFF64D\n\
+          \  CBB4C798 212AA147 C655D8D7 9471380D 8711441E 1AAF071A 9CAE6388 8A38E520\n\
+          \  1C394D78 462EF239 C659F715 B98C0A59 5BBB5CBD 0CFEBEA3 700A8BF7 D8F256EE\n\
+          \  4AA4E80D DB6FD1C9 60B1FD18 FFC69C96 6FA68957 A2617DE7 104FDC5F EA2956AC\n\
+          \  7390A3EB 2B5436AD C847A2C5 DAB553EB 69A9A535 58E9F3E3 C0BD23CF 58BD7188\n\
+          \  68E69491 20F320E7 948E71D7 AE3BCC84 F10684C7 4BC8E00F 539BA42B 42C68BB7\n\
+          \  C7479096 B4CB2D62 EA2F505D C7B062A4 6811D95B E8250FC4 5D5D5FB8 8F27D191\n\
+          \  C55F0D76 61F9A4CD 3D992327 A8BB03BD 4E6D7069 7CBADF8B DF5F4368 95135E44\n\
+          \  DFC7C6CF 04DD7FD1 02030100 01A34230 40300E06 03551D0F 0101FF04 04030201\n\
+          \  06300F06 03551D13 0101FF04 05300301 01FF301D 0603551D 0E041604 1449DC85\n\
+          \  4B3D31E5 1B3E6A17 606AF333 3D3B4C73 E8300D06 092A8648 86F70D01 010B0500\n\
+          \  03820101 00507F24 D3932A66 86025D9F E838AE5C 6D4DF6B0 49631C78 240DA905\n\
+          \  604EDCDE FF4FED2B 77FC460E CD636FDB DD44681E 3A5673AB 9093D3B1 6C9E3D8B\n\
+          \  D98987BF E40CBD9E 1AECA0C2 2189BB5C 8FA85686 CD98B646 5575B146 8DFC66A8\n\
+          \  467A3DF4 4D565700 6ADF0F0D CF835015 3C04FF7C 21E878AC 11BA9CD2 55A9232C\n\
+          \  7CA7B7E6 C1AF74F6 152E99B7 B1FCF9BB E973DE7F 5BDDEB86 C71E3B49 1765308B\n\
+          \  5FB0DA06 B92AFE7F 494E8A9E 07B85737 F3A58BE1 1A48A229 C37C1E69 39F08678\n\
+          \  80DDCD16 D6BACECA EEBC7CF9 8428787B 35202CDC 60E4616A B623CDBD 230E3AFB\n\
+          \  418616A9 4093E049 4D10AB75 27E86F73 932E35B5 8862FDAE 0275156F 719BB2F0\n\
+          \  D697DF7F 28\n  \tquit\n!\n!\nlicense boot level network-advantage addon\
+          \ dna-advantage\nmemory free low-watermark processor 74370\n!\ndiagnostic\
+          \ bootup level minimal\n!\nspanning-tree mode rapid-pvst\nspanning-tree\
+          \ extend system-id\n!\n!\n!\nenable password 0 C1sco12345\n!\nusername net-admin\
+          \ privilege 15 password 0 C1sco12345\nusername cisco privilege 15 secret\
+          \ 9 $9$13K0IGFWzIUlrk$OjSyNbqMTUfUGT5T5OEodOSAuu49t/ApBFJmsrT02zQ\n!\nredundancy\n\
+          \ mode sso\ncrypto engine compliance shield disable\n!\n!\n!\n!\n!\n!\n\
+          class-map match-any system-cpp-police-ewlc-control\n description EWLC Control\n\
+          class-map match-any system-cpp-police-topology-control\n description Topology\
+          \ control\nclass-map match-any system-cpp-police-sw-forward\n description\
+          \ Sw forwarding, L2 LVX data packets, LOGGING, Transit Traffic\nclass-map\
+          \ match-any system-cpp-default\n description EWLC Data, Inter FED Traffic\n\
+          class-map match-any system-cpp-police-sys-data\n description Openflow, Exception,\
+          \ EGR Exception, NFL Sampled Data, RPF Failed\nclass-map match-any system-cpp-police-punt-webauth\n\
+          \ description Punt Webauth\nclass-map match-any system-cpp-police-l2lvx-control\n\
+          \ description L2 LVX control packets\nclass-map match-any system-cpp-police-forus\n\
+          \ description Forus traffic\nclass-map match-any system-cpp-police-multicast-end-station\n\
+          \ description MCAST END STATION\nclass-map match-any system-cpp-police-forus-addr-resolution\n\
+          \ description Forus address resolution\nclass-map match-any system-cpp-police-high-rate-app\n\
+          \ description High Rate Applications\nclass-map match-any system-cpp-police-multicast\n\
+          \ description MCAST Data\nclass-map match-any system-cpp-police-meraki-next-tunnel\n\
+          \ description Meraki Next tunnel\nclass-map match-any system-cpp-police-l2-control\n\
+          \ description L2 control\nclass-map match-any system-cpp-police-dot1x-auth\n\
+          \ description DOT1X Auth\nclass-map match-any system-cpp-police-data\n description\
+          \ ICMP redirect, ICMP_GEN and BROADCAST\nclass-map match-any system-cpp-police-stackwise-virt-control\n\
+          \ description Stackwise Virtual OOB\nclass-map match-any non-client-nrt-class\n\
+          class-map match-any system-cpp-police-routing-control\n description Routing\
+          \ control and Low Latency\nclass-map match-any system-cpp-police-protocol-snooping\n\
+          \ description Protocol snooping\nclass-map match-any system-cpp-police-dhcp-snooping\n\
+          \ description DHCP snooping\nclass-map match-any system-cpp-police-ios-routing\n\
+          \ description L2 control, Topology control, Routing control, Low Latency\n\
+          class-map match-any system-cpp-police-system-critical\n description System\
+          \ Critical and Gold Pkt\nclass-map match-any system-cpp-police-ios-feature\n\
+          \ description ICMPGEN,BROADCAST,ICMP,L2LVXCntrl,ProtoSnoop,PuntWebauth,MCASTData,Transit,DOT1XAuth,Swfwd,LOGGING,L2LVXData,ForusTraffic,ForusARP,McastEndStn,Openflow,Exception,EGRExcption,NflSampled,RpfFailed\n\
+          !\npolicy-map system-cpp-policy\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\ninterface\
+          \ Loopback0\n description Routing Loopback\n ip address 198.19.1.4 255.255.255.255\n\
+          \ ip ospf 1 area 0\n!\ninterface GigabitEthernet0/0\n vrf forwarding Mgmt-vrf\n\
+          \ ip address 198.18.1.104 255.255.255.0\n negotiation auto\n!\ninterface\
+          \ GigabitEthernet1/0/1\n description Backbone interface to Spine-01\n no\
+          \ switchport\n ip address 198.19.2.6 255.255.255.252\n ip pim sparse-mode\n\
+          \ ip ospf network point-to-point\n ip ospf 1 area 0\n!\ninterface GigabitEthernet1/0/2\n\
+          \ description Backbone interface to Spine-02\n no switchport\n ip address\
+          \ 198.19.2.22 255.255.255.252\n ip pim sparse-mode\n ip ospf network point-to-point\n\
+          \ ip ospf 1 area 0\n!\ninterface GigabitEthernet1/0/3\n!\ninterface GigabitEthernet1/0/4\n\
+          !\ninterface GigabitEthernet1/0/5\n!\ninterface GigabitEthernet1/0/6\n!\n\
+          interface GigabitEthernet1/0/7\n!\ninterface GigabitEthernet1/0/8\n!\ninterface\
+          \ Vlan1\n no ip address\n!\nrouter ospf 1\n router-id 198.19.1.4\n!\nip\
+          \ forward-protocol nd\nip tcp mss 1280\nip tcp window-size 212000\nip http\
+          \ server\nip http authentication local\nip http secure-server\nip route\
+          \ vrf Mgmt-vrf 0.0.0.0 0.0.0.0 198.18.1.1\nip ssh bulk-mode 131072\n!\n\
+          !\nsnmp-server community RO RO\nsnmp-server community RW RW\n!\n!\n!\n!\n\
+          control-plane\n service-policy input system-cpp-policy\n!\n!\n!\nline con\
+          \ 0\n exec-timeout 0 0\n stopbits 1\nline vty 0 4\n exec-timeout 0 0\n transport\
+          \ input ssh\nline vty 5 15\n transport input ssh\nexit\n!\nevent manager\
+          \ applet POST_STARTUP authorization bypass\nevent timer countdown time 60\n\
+          action 1.0 cli command \"enable\"\naction 1.1 cli command \"crypto key generate\
+          \ rsa usage-keys modulus 2048\"\naction 2.0 cli command \"config t\"\naction\
+          \ 2.1 cli command \"no event manager applet POST_STARTUP\"\naction 2.2 cli\
+          \ command \"end\"\naction 2.3 cli command \"wr\"\naction 2.4 cli command\
+          \ \"exit\"\nexit\nnetconf-yang\n!\nend"
+      - name: conf/vswitch.xml
+        content: |-
+          <?xml version="1.0"?>
+          <!-- Copyright (c) 2020-2023 by Cisco Systems, Inc.-->
+          <!-- All rights reserved. -->
+          <!-- Virtual Cat9k configuration information -->
+          <switch>
+          <!-- Virtual Board ID to indicate Q200 or UADP asic simulation -->
+            <board_id>20613</board_id>
+          <!-- Unique Serial# must be provided for each running instance -->
+            <prod_serial_number>CML12104Q200</prod_serial_number>
+          <!-- Number of ports must appear before other port information. Currently only 8 supported -->
+            <port_count>24</port_count>
+            <port lpn="1">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+           <port lpn="2">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="3">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="4">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="5">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="6">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="7">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="8">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="9">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="10">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="11">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="12">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="13">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="14">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="15">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="16">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="17">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="18">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="19">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="20">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="21">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="22">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="23">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="24">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+          </switch>
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n2
+    image_definition: null
+    label: leaf2
+    node_definition: cat9000v-q200
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - Campus Fabric
+      - leaf
+    x: 160
+    y: 160
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: GigabitEthernet0/0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: GigabitEthernet1/0/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: GigabitEthernet1/0/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: GigabitEthernet1/0/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: GigabitEthernet1/0/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: GigabitEthernet1/0/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: GigabitEthernet1/0/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: GigabitEthernet1/0/7
+        mac_address: null
+        type: physical
+        slot: 7
+      - id: i9
+        label: GigabitEthernet1/0/8
+        mac_address: null
+        type: physical
+        slot: 8
+  - boot_disk_size: null
+    configuration:
+      - name: iosxe_config.txt
+        content: "!\n! Last configuration change at 19:59:17 UTC Wed Mar 11 2026\n\
+          !\nversion 17.15\nservice timestamps debug datetime msec\nservice timestamps\
+          \ log datetime msec\n!\nhostname Leaf-01\n!\n!\nvrf definition Mgmt-vrf\n\
+          \ !\n address-family ipv4\n exit-address-family\n !\n address-family ipv6\n\
+          \ exit-address-family\n!\nno logging console\naaa new-model\n!\n!\naaa authentication\
+          \ login default local\naaa authorization exec default local\n!\n!\naaa session-id\
+          \ common\n!\n!\n!\n!\nip routing\n!\n!\n!\n!\n!\nip domain name dcloud.cisco.com\n\
+          !\n!\n!\nlogin on-success log\n!\n!\n!\n!\n!\n!\n!\n!\ncrypto pki trustpoint\
+          \ TP-self-signed-2758443780\n enrollment selfsigned\n subject-name cn=IOS-Self-Signed-Certificate-2758443780\n\
+          \ revocation-check none\n rsakeypair TP-self-signed-2758443780\n hash sha512\n\
+          !\ncrypto pki trustpoint SLA-TrustPoint\n enrollment pkcs12\n revocation-check\
+          \ crl\n hash sha512\n!\n!\ncrypto pki certificate chain TP-self-signed-2758443780\n\
+          \ certificate self-signed 01\n  30820330 30820218 A0030201 02020101 300D0609\
+          \ 2A864886 F70D0101 0D050030\n  31312F30 2D060355 04030C26 494F532D 53656C66\
+          \ 2D536967 6E65642D 43657274\n  69666963 6174652D 32373538 34343337 3830301E\
+          \ 170D3236 30333039 32333135\n  35355A17 0D333630 33303832 33313535 355A3031\
+          \ 312F302D 06035504 030C2649\n  4F532D53 656C662D 5369676E 65642D43 65727469\
+          \ 66696361 74652D32 37353834\n  34333738 30308201 22300D06 092A8648 86F70D01\
+          \ 01010500 0382010F 00308201\n  0A028201 0100C196 11937E7E 309C30DD 23202168\
+          \ E0E505B0 0354FA35 049AE217\n  F7007371 767E527A A95F01E1 B72A9833 DD89FF7B\
+          \ 823E23B0 504EB082 65F83A8D\n  941AE4D2 6310C02D 0054CA31 8533D09A 7D0CA843\
+          \ FB642DB4 74919F5C D6A788A5\n  5A954586 DD048DCE D178EC6E FC59980C 926D9E23\
+          \ F0166F86 192A7780 F078F615\n  D1165AEA 6D5EECA0 56568328 9A90AFAB 058A7BC4\
+          \ F48732F4 FD930CCC FEFA460A\n  16263636 D5FCE136 3E60561A 266426BC 304F99CF\
+          \ 320A3E71 61AE7CBC A612A5C8\n  F6658B59 5A19DFC7 B60FE453 7708B907 13B79982\
+          \ 618D84B5 335E67F2 E2AD8BE4\n  ED2D0990 BC9C8B12 CB11C1EC 24DA1554 CB724EA6\
+          \ 2BA1BBE9 72E09575 01E19382\n  A4E28B2E 43F10203 010001A3 53305130 1D060355\
+          \ 1D0E0416 0414A3E7 D35D0503\n  67196630 C41DD68E D6AB05ED 376E301F 0603551D\
+          \ 23041830 168014A3 E7D35D05\n  03671966 30C41DD6 8ED6AB05 ED376E30 0F060355\
+          \ 1D130101 FF040530 030101FF\n  300D0609 2A864886 F70D0101 0D050003 82010100\
+          \ 13E5A022 0FEFBAA6 BECCC428\n  D78E522A 0E7C91E0 F15327D4 499FB1C9 8618ABEA\
+          \ 167606D4 CB9FB968 739056D5\n  2B2779B6 92256324 77D531EF BCD77770 1A934F51\
+          \ 665A3D75 564C5A23 E5796DC8\n  721E926D 055ADC1E 087D5CA4 B63D7A4B EA2B8BDE\
+          \ 6C7C3497 DE377719 69F1ACDF\n  21BFFFA8 51E4C8A8 7B1746AC F787F53A D1B2369E\
+          \ 81B964E2 F599A763 0497B511\n  A7A6550C 9088F5FF 8EB9922D A259B1A4 0F63C6E0\
+          \ AE424AB1 531354F6 17316601\n  BE628A60 900165BF 07DCD64B D562FE5C F2791EE4\
+          \ ADEDF225 65358E1F E1080BF0\n  47853B0B 15A44598 C2A9391C 9487616D BC437464\
+          \ 41AF3D06 412787FA 5542B679\n  DC76F964 7945D6CB 9BAE46F2 7ABC33E4 57F91634\n\
+          \  \tquit\ncrypto pki certificate chain SLA-TrustPoint\n certificate ca\
+          \ 01\n  30820321 30820209 A0030201 02020101 300D0609 2A864886 F70D0101 0B050030\n\
+          \  32310E30 0C060355 040A1305 43697363 6F312030 1E060355 04031317 43697363\n\
+          \  6F204C69 63656E73 696E6720 526F6F74 20434130 1E170D31 33303533 30313934\n\
+          \  3834375A 170D3338 30353330 31393438 34375A30 32310E30 0C060355 040A1305\n\
+          \  43697363 6F312030 1E060355 04031317 43697363 6F204C69 63656E73 696E6720\n\
+          \  526F6F74 20434130 82012230 0D06092A 864886F7 0D010101 05000382 010F0030\n\
+          \  82010A02 82010100 A6BCBD96 131E05F7 145EA72C 2CD686E6 17222EA1 F1EFF64D\n\
+          \  CBB4C798 212AA147 C655D8D7 9471380D 8711441E 1AAF071A 9CAE6388 8A38E520\n\
+          \  1C394D78 462EF239 C659F715 B98C0A59 5BBB5CBD 0CFEBEA3 700A8BF7 D8F256EE\n\
+          \  4AA4E80D DB6FD1C9 60B1FD18 FFC69C96 6FA68957 A2617DE7 104FDC5F EA2956AC\n\
+          \  7390A3EB 2B5436AD C847A2C5 DAB553EB 69A9A535 58E9F3E3 C0BD23CF 58BD7188\n\
+          \  68E69491 20F320E7 948E71D7 AE3BCC84 F10684C7 4BC8E00F 539BA42B 42C68BB7\n\
+          \  C7479096 B4CB2D62 EA2F505D C7B062A4 6811D95B E8250FC4 5D5D5FB8 8F27D191\n\
+          \  C55F0D76 61F9A4CD 3D992327 A8BB03BD 4E6D7069 7CBADF8B DF5F4368 95135E44\n\
+          \  DFC7C6CF 04DD7FD1 02030100 01A34230 40300E06 03551D0F 0101FF04 04030201\n\
+          \  06300F06 03551D13 0101FF04 05300301 01FF301D 0603551D 0E041604 1449DC85\n\
+          \  4B3D31E5 1B3E6A17 606AF333 3D3B4C73 E8300D06 092A8648 86F70D01 010B0500\n\
+          \  03820101 00507F24 D3932A66 86025D9F E838AE5C 6D4DF6B0 49631C78 240DA905\n\
+          \  604EDCDE FF4FED2B 77FC460E CD636FDB DD44681E 3A5673AB 9093D3B1 6C9E3D8B\n\
+          \  D98987BF E40CBD9E 1AECA0C2 2189BB5C 8FA85686 CD98B646 5575B146 8DFC66A8\n\
+          \  467A3DF4 4D565700 6ADF0F0D CF835015 3C04FF7C 21E878AC 11BA9CD2 55A9232C\n\
+          \  7CA7B7E6 C1AF74F6 152E99B7 B1FCF9BB E973DE7F 5BDDEB86 C71E3B49 1765308B\n\
+          \  5FB0DA06 B92AFE7F 494E8A9E 07B85737 F3A58BE1 1A48A229 C37C1E69 39F08678\n\
+          \  80DDCD16 D6BACECA EEBC7CF9 8428787B 35202CDC 60E4616A B623CDBD 230E3AFB\n\
+          \  418616A9 4093E049 4D10AB75 27E86F73 932E35B5 8862FDAE 0275156F 719BB2F0\n\
+          \  D697DF7F 28\n  \tquit\n!\n!\nlicense boot level network-advantage addon\
+          \ dna-advantage\nmemory free low-watermark processor 74370\n!\ndiagnostic\
+          \ bootup level minimal\n!\nspanning-tree mode rapid-pvst\nspanning-tree\
+          \ extend system-id\n!\n!\n!\nenable password 0 C1sco12345\n!\nusername net-admin\
+          \ privilege 15 password 0 C1sco12345\nusername cisco privilege 15 secret\
+          \ 9 $9$czwnLw0RocNalU$Z8IVJOSenlLkt8uyD.Rn.sAXMyv99IgysRjVFxtK5qo\n!\nredundancy\n\
+          \ mode sso\ncrypto engine compliance shield disable\n!\n!\n!\n!\n!\n!\n\
+          class-map match-any system-cpp-police-ewlc-control\n description EWLC Control\n\
+          class-map match-any system-cpp-police-topology-control\n description Topology\
+          \ control\nclass-map match-any system-cpp-police-sw-forward\n description\
+          \ Sw forwarding, L2 LVX data packets, LOGGING, Transit Traffic\nclass-map\
+          \ match-any system-cpp-default\n description EWLC Data, Inter FED Traffic\n\
+          class-map match-any system-cpp-police-sys-data\n description Openflow, Exception,\
+          \ EGR Exception, NFL Sampled Data, RPF Failed\nclass-map match-any system-cpp-police-punt-webauth\n\
+          \ description Punt Webauth\nclass-map match-any system-cpp-police-l2lvx-control\n\
+          \ description L2 LVX control packets\nclass-map match-any system-cpp-police-forus\n\
+          \ description Forus traffic\nclass-map match-any system-cpp-police-multicast-end-station\n\
+          \ description MCAST END STATION\nclass-map match-any system-cpp-police-forus-addr-resolution\n\
+          \ description Forus address resolution\nclass-map match-any system-cpp-police-high-rate-app\n\
+          \ description High Rate Applications\nclass-map match-any system-cpp-police-multicast\n\
+          \ description MCAST Data\nclass-map match-any system-cpp-police-meraki-next-tunnel\n\
+          \ description Meraki Next tunnel\nclass-map match-any system-cpp-police-l2-control\n\
+          \ description L2 control\nclass-map match-any system-cpp-police-dot1x-auth\n\
+          \ description DOT1X Auth\nclass-map match-any system-cpp-police-data\n description\
+          \ ICMP redirect, ICMP_GEN and BROADCAST\nclass-map match-any system-cpp-police-stackwise-virt-control\n\
+          \ description Stackwise Virtual OOB\nclass-map match-any non-client-nrt-class\n\
+          class-map match-any system-cpp-police-routing-control\n description Routing\
+          \ control and Low Latency\nclass-map match-any system-cpp-police-protocol-snooping\n\
+          \ description Protocol snooping\nclass-map match-any system-cpp-police-dhcp-snooping\n\
+          \ description DHCP snooping\nclass-map match-any system-cpp-police-ios-routing\n\
+          \ description L2 control, Topology control, Routing control, Low Latency\n\
+          class-map match-any system-cpp-police-system-critical\n description System\
+          \ Critical and Gold Pkt\nclass-map match-any system-cpp-police-ios-feature\n\
+          \ description ICMPGEN,BROADCAST,ICMP,L2LVXCntrl,ProtoSnoop,PuntWebauth,MCASTData,Transit,DOT1XAuth,Swfwd,LOGGING,L2LVXData,ForusTraffic,ForusARP,McastEndStn,Openflow,Exception,EGRExcption,NflSampled,RpfFailed\n\
+          !\npolicy-map system-cpp-policy\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\ninterface\
+          \ Loopback0\n description Routing Loopback\n ip address 198.19.1.3 255.255.255.255\n\
+          \ ip ospf 1 area 0\n!\ninterface GigabitEthernet0/0\n vrf forwarding Mgmt-vrf\n\
+          \ ip address 198.18.1.103 255.255.255.0\n negotiation auto\n!\ninterface\
+          \ GigabitEthernet1/0/1\n description Backbone interface to Spine-01\n no\
+          \ switchport\n ip address 198.19.2.2 255.255.255.252\n ip pim sparse-mode\n\
+          \ ip ospf network point-to-point\n ip ospf 1 area 0\n!\ninterface GigabitEthernet1/0/2\n\
+          \ description Backbone interface to Spine-02\n no switchport\n ip address\
+          \ 198.19.2.18 255.255.255.252\n ip pim sparse-mode\n ip ospf network point-to-point\n\
+          \ ip ospf 1 area 0\n!\ninterface GigabitEthernet1/0/3\n!\ninterface GigabitEthernet1/0/4\n\
+          !\ninterface GigabitEthernet1/0/5\n!\ninterface GigabitEthernet1/0/6\n!\n\
+          interface GigabitEthernet1/0/7\n!\ninterface GigabitEthernet1/0/8\n!\ninterface\
+          \ Vlan1\n no ip address\n!\nrouter ospf 1\n router-id 198.19.1.3\n!\nip\
+          \ forward-protocol nd\nip tcp mss 1280\nip tcp window-size 212000\nip http\
+          \ server\nip http authentication local\nip http secure-server\nip route\
+          \ vrf Mgmt-vrf 0.0.0.0 0.0.0.0 198.18.1.1\nip ssh bulk-mode 131072\n!\n\
+          !\nsnmp-server community RO RO\nsnmp-server community RW RW\n!\n!\n!\n!\n\
+          control-plane\n service-policy input system-cpp-policy\n!\n!\n!\nline con\
+          \ 0\n exec-timeout 0 0\n stopbits 1\nline vty 0 4\n exec-timeout 0 0\n transport\
+          \ input ssh\nline vty 5 15\n transport input ssh\nexit\n!\nevent manager\
+          \ applet POST_STARTUP authorization bypass\nevent timer countdown time 60\n\
+          action 1.0 cli command \"enable\"\naction 1.1 cli command \"crypto key generate\
+          \ rsa usage-keys modulus 2048\"\naction 2.0 cli command \"config t\"\naction\
+          \ 2.1 cli command \"no event manager applet POST_STARTUP\"\naction 2.2 cli\
+          \ command \"end\"\naction 2.3 cli command \"wr\"\naction 2.4 cli command\
+          \ \"exit\"\nexit\n!\nnetconf-yang\nend"
+      - name: conf/vswitch.xml
+        content: |-
+          <?xml version="1.0"?>
+          <!-- Copyright (c) 2020-2023 by Cisco Systems, Inc.-->
+          <!-- All rights reserved. -->
+          <!-- Virtual Cat9k configuration information -->
+          <switch>
+          <!-- Virtual Board ID to indicate Q200 or UADP asic simulation -->
+            <board_id>20613</board_id>
+          <!-- Unique Serial# must be provided for each running instance -->
+            <prod_serial_number>CML12103Q200</prod_serial_number>
+          <!-- Number of ports must appear before other port information. Currently only 8 supported -->
+            <port_count>24</port_count>
+            <port lpn="1">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+           <port lpn="2">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="3">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="4">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="5">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="6">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="7">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="8">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="9">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="10">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="11">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="12">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="13">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="14">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="15">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="16">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="17">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="18">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="19">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="20">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="21">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="22">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="23">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="24">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+          </switch>
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n3
+    image_definition: null
+    label: leaf1
+    node_definition: cat9000v-q200
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - Campus Fabric
+      - leaf
+    x: -80
+    y: 160
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: GigabitEthernet0/0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: GigabitEthernet1/0/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: GigabitEthernet1/0/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: GigabitEthernet1/0/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: GigabitEthernet1/0/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: GigabitEthernet1/0/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: GigabitEthernet1/0/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: GigabitEthernet1/0/7
+        mac_address: null
+        type: physical
+        slot: 7
+      - id: i9
+        label: GigabitEthernet1/0/8
+        mac_address: null
+        type: physical
+        slot: 8
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname red02
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          ip addr flush dev eth0
+          ip link set dev eth0 address 00:00:00:01:01:02
+          ip addr add 198.18.101.20/24 dev eth0
+          ip route add default via 198.18.101.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n4
+    image_definition: null
+    label: red02
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - red
+      - red-101
+    x: -160
+    y: 400
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname red01
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          ip addr flush dev eth0
+          ip link set dev eth0 address 00:00:00:01:01:01
+          ip addr add 198.18.101.10/24 dev eth0
+          ip route add default via 198.18.101.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n5
+    image_definition: null
+    label: red01
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - red
+      - red-101
+    x: -400
+    y: 400
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: iosxe_config.txt
+        content: "Building configuration...\n\nCurrent configuration : 10863 bytes\n\
+          !\n! Last configuration change at 20:06:15 UTC Wed Mar 11 2026\n!\nversion\
+          \ 17.15\nservice timestamps debug datetime msec\nservice timestamps log\
+          \ datetime msec\n!\nhostname Spine-02\n!\n!\nvrf definition Mgmt-vrf\n !\n\
+          \ address-family ipv4\n exit-address-family\n !\n address-family ipv6\n\
+          \ exit-address-family\n!\nno logging console\naaa new-model\n!\n!\naaa authentication\
+          \ login default local\naaa authorization exec default local\n!\n!\naaa session-id\
+          \ common\n!\n!\n!\n!\nip routing\n!\n!\n!\n!\n!\nip domain name dcloud.cisco.com\n\
+          !\n!\n!\nlogin on-success log\n!\n!\n!\n!\n!\n!\n!\n!\ncrypto pki trustpoint\
+          \ TP-self-signed-2858564234\n enrollment selfsigned\n subject-name cn=IOS-Self-Signed-Certificate-2858564234\n\
+          \ revocation-check none\n rsakeypair TP-self-signed-2858564234\n hash sha512\n\
+          !\ncrypto pki trustpoint SLA-TrustPoint\n enrollment pkcs12\n revocation-check\
+          \ crl\n hash sha512\n!\n!\ncrypto pki certificate chain TP-self-signed-2858564234\n\
+          \ certificate self-signed 01\n  30820330 30820218 A0030201 02020101 300D0609\
+          \ 2A864886 F70D0101 0D050030\n  31312F30 2D060355 04030C26 494F532D 53656C66\
+          \ 2D536967 6E65642D 43657274\n  69666963 6174652D 32383538 35363432 3334301E\
+          \ 170D3236 30333131 32303031\n  34325A17 0D333630 33313032 30303134 325A3031\
+          \ 312F302D 06035504 030C2649\n  4F532D53 656C662D 5369676E 65642D43 65727469\
+          \ 66696361 74652D32 38353835\n  36343233 34308201 22300D06 092A8648 86F70D01\
+          \ 01010500 0382010F 00308201\n  0A028201 0100FE8F 272C28D1 F298D350 31670F97\
+          \ 102B577C F14E21C0 AC93E8A6\n  9BD6F7DD 3A2DE35F BA34A0E2 457C31AF 536573A9\
+          \ E229DF50 3229220D 2455DBD1\n  23F654CA 0B584E51 F2447E47 89652AB2 36B62563\
+          \ EEB5CABA 02B354F0 AA93A713\n  48A8CE98 487FE609 16FBA361 541BE611 2D217DA2\
+          \ 9D1CA86A 9897A9C7 F251FCAC\n  38BCDA9A B86F4BA1 125FF0C3 40B5F3E9 3664B0AD\
+          \ 5EF2B2CD B9BD85DE DB0244C0\n  F8BDB221 BE5E0542 6185AC66 71A20E65 CABDB13D\
+          \ 219F6E4B 8A27733E CECA49B1\n  FD1E4A91 B389A784 F0DB1496 D5430B9E 596AA75F\
+          \ 0377ECE1 F07198EC 75E40192\n  A352CEB7 920F2CC4 F48E717B 0A7C08A4 31D5D98F\
+          \ 62D342DA 790C322A C141895A\n  B2783B6C E7CD0203 010001A3 53305130 1D060355\
+          \ 1D0E0416 0414EA09 4A8B5FDA\n  9F220AC0 82A77143 EDB0E935 FE35301F 0603551D\
+          \ 23041830 168014EA 094A8B5F\n  DA9F220A C082A771 43EDB0E9 35FE3530 0F060355\
+          \ 1D130101 FF040530 030101FF\n  300D0609 2A864886 F70D0101 0D050003 82010100\
+          \ 21BE098D D13F1DBE 180057DF\n  BBC77FC2 0118D76D 0C0B1D27 6DA269F7 663481C1\
+          \ 1FF6A808 C453BF1D EA847D83\n  726CFEAF ADCAE474 2E01315A 7515F8A2 7ED63E9E\
+          \ 74627E99 681E1037 1C58FF22\n  E2F3FB76 03AF2624 672AAA97 93711F3F 5D6BA144\
+          \ 4FB94CEA 33770B25 D7133203\n  74AA66BC D6D11B99 3375169C D0CABFE9 35C6B2B4\
+          \ F1066BF2 354BF14F 53879791\n  7451F96B 4A782FB1 7061AC6B 34B97E1C 1E3720AA\
+          \ 2A4FC4F3 2B74B902 85340CA1\n  A5BE882F 3228B1E0 5CCDABE0 6D975221 3B7F9376\
+          \ 9B4EB1A6 AD47E014 B9727126\n  0268667F CE1D733C 04AF8115 23591043 A01BFE12\
+          \ 8A82396E 1C2F1716 EEF225C3\n  BD180931 6E898B46 DB461BF3 F37AEFFD 55E2D74F\n\
+          \  \tquit\ncrypto pki certificate chain SLA-TrustPoint\n certificate ca\
+          \ 01\n  30820321 30820209 A0030201 02020101 300D0609 2A864886 F70D0101 0B050030\n\
+          \  32310E30 0C060355 040A1305 43697363 6F312030 1E060355 04031317 43697363\n\
+          \  6F204C69 63656E73 696E6720 526F6F74 20434130 1E170D31 33303533 30313934\n\
+          \  3834375A 170D3338 30353330 31393438 34375A30 32310E30 0C060355 040A1305\n\
+          \  43697363 6F312030 1E060355 04031317 43697363 6F204C69 63656E73 696E6720\n\
+          \  526F6F74 20434130 82012230 0D06092A 864886F7 0D010101 05000382 010F0030\n\
+          \  82010A02 82010100 A6BCBD96 131E05F7 145EA72C 2CD686E6 17222EA1 F1EFF64D\n\
+          \  CBB4C798 212AA147 C655D8D7 9471380D 8711441E 1AAF071A 9CAE6388 8A38E520\n\
+          \  1C394D78 462EF239 C659F715 B98C0A59 5BBB5CBD 0CFEBEA3 700A8BF7 D8F256EE\n\
+          \  4AA4E80D DB6FD1C9 60B1FD18 FFC69C96 6FA68957 A2617DE7 104FDC5F EA2956AC\n\
+          \  7390A3EB 2B5436AD C847A2C5 DAB553EB 69A9A535 58E9F3E3 C0BD23CF 58BD7188\n\
+          \  68E69491 20F320E7 948E71D7 AE3BCC84 F10684C7 4BC8E00F 539BA42B 42C68BB7\n\
+          \  C7479096 B4CB2D62 EA2F505D C7B062A4 6811D95B E8250FC4 5D5D5FB8 8F27D191\n\
+          \  C55F0D76 61F9A4CD 3D992327 A8BB03BD 4E6D7069 7CBADF8B DF5F4368 95135E44\n\
+          \  DFC7C6CF 04DD7FD1 02030100 01A34230 40300E06 03551D0F 0101FF04 04030201\n\
+          \  06300F06 03551D13 0101FF04 05300301 01FF301D 0603551D 0E041604 1449DC85\n\
+          \  4B3D31E5 1B3E6A17 606AF333 3D3B4C73 E8300D06 092A8648 86F70D01 010B0500\n\
+          \  03820101 00507F24 D3932A66 86025D9F E838AE5C 6D4DF6B0 49631C78 240DA905\n\
+          \  604EDCDE FF4FED2B 77FC460E CD636FDB DD44681E 3A5673AB 9093D3B1 6C9E3D8B\n\
+          \  D98987BF E40CBD9E 1AECA0C2 2189BB5C 8FA85686 CD98B646 5575B146 8DFC66A8\n\
+          \  467A3DF4 4D565700 6ADF0F0D CF835015 3C04FF7C 21E878AC 11BA9CD2 55A9232C\n\
+          \  7CA7B7E6 C1AF74F6 152E99B7 B1FCF9BB E973DE7F 5BDDEB86 C71E3B49 1765308B\n\
+          \  5FB0DA06 B92AFE7F 494E8A9E 07B85737 F3A58BE1 1A48A229 C37C1E69 39F08678\n\
+          \  80DDCD16 D6BACECA EEBC7CF9 8428787B 35202CDC 60E4616A B623CDBD 230E3AFB\n\
+          \  418616A9 4093E049 4D10AB75 27E86F73 932E35B5 8862FDAE 0275156F 719BB2F0\n\
+          \  D697DF7F 28\n  \tquit\n!\n!\nlicense boot level network-advantage addon\
+          \ dna-advantage\nmemory free low-watermark processor 74370\n!\ndiagnostic\
+          \ bootup level minimal\n!\nspanning-tree mode rapid-pvst\nspanning-tree\
+          \ extend system-id\n!\n!\n!\nenable password 0 C1sco12345\n!\nusername net-admin\
+          \ privilege 15 password 0 C1sco12345\nusername cisco privilege 15 secret\
+          \ 9 $9$t9DcRw757CNEGE$MmtPN9HBBEzZjXhRaibunNCGD5/PlyAlgO7PcWdw0kU\n!\nredundancy\n\
+          \ mode sso\ncrypto engine compliance shield disable\n!\n!\n!\n!\n!\n!\n\
+          class-map match-any system-cpp-police-ewlc-control\n description EWLC Control\n\
+          class-map match-any system-cpp-police-topology-control\n description Topology\
+          \ control\nclass-map match-any system-cpp-police-sw-forward\n description\
+          \ Sw forwarding, L2 LVX data packets, LOGGING, Transit Traffic\nclass-map\
+          \ match-any system-cpp-default\n description EWLC Data, Inter FED Traffic\n\
+          class-map match-any system-cpp-police-sys-data\n description Openflow, Exception,\
+          \ EGR Exception, NFL Sampled Data, RPF Failed\nclass-map match-any system-cpp-police-punt-webauth\n\
+          \ description Punt Webauth\nclass-map match-any system-cpp-police-l2lvx-control\n\
+          \ description L2 LVX control packets\nclass-map match-any system-cpp-police-forus\n\
+          \ description Forus traffic\nclass-map match-any system-cpp-police-multicast-end-station\n\
+          \ description MCAST END STATION\nclass-map match-any system-cpp-police-forus-addr-resolution\n\
+          \ description Forus address resolution\nclass-map match-any system-cpp-police-high-rate-app\n\
+          \ description High Rate Applications\nclass-map match-any system-cpp-police-multicast\n\
+          \ description MCAST Data\nclass-map match-any system-cpp-police-meraki-next-tunnel\n\
+          \ description Meraki Next tunnel\nclass-map match-any system-cpp-police-l2-control\n\
+          \ description L2 control\nclass-map match-any system-cpp-police-dot1x-auth\n\
+          \ description DOT1X Auth\nclass-map match-any system-cpp-police-data\n description\
+          \ ICMP redirect, ICMP_GEN and BROADCAST\nclass-map match-any system-cpp-police-stackwise-virt-control\n\
+          \ description Stackwise Virtual OOB\nclass-map match-any non-client-nrt-class\n\
+          class-map match-any system-cpp-police-routing-control\n description Routing\
+          \ control and Low Latency\nclass-map match-any system-cpp-police-protocol-snooping\n\
+          \ description Protocol snooping\nclass-map match-any system-cpp-police-dhcp-snooping\n\
+          \ description DHCP snooping\nclass-map match-any system-cpp-police-ios-routing\n\
+          \ description L2 control, Topology control, Routing control, Low Latency\n\
+          class-map match-any system-cpp-police-system-critical\n description System\
+          \ Critical and Gold Pkt\nclass-map match-any system-cpp-police-ios-feature\n\
+          \ description ICMPGEN,BROADCAST,ICMP,L2LVXCntrl,ProtoSnoop,PuntWebauth,MCASTData,Transit,DOT1XAuth,Swfwd,LOGGING,L2LVXData,ForusTraffic,ForusARP,McastEndStn,Openflow,Exception,EGRExcption,NflSampled,RpfFailed\n\
+          !\npolicy-map system-cpp-policy\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\ninterface\
+          \ Loopback0\n description Routing Loopback\n ip address 198.19.1.2 255.255.255.255\n\
+          \ ip ospf 1 area 0\n!\ninterface GigabitEthernet0/0\n vrf forwarding Mgmt-vrf\n\
+          \ ip address 198.18.1.102 255.255.255.0\n negotiation auto\n!\ninterface\
+          \ GigabitEthernet1/0/1\n description Backbone interface to Leaf-01\n no\
+          \ switchport\n ip address 198.19.2.17 255.255.255.252\n ip pim sparse-mode\n\
+          \ ip ospf network point-to-point\n ip ospf 1 area 0\n!\ninterface GigabitEthernet1/0/2\n\
+          \ description Backbone interface to Leaf-02\n no switchport\n ip address\
+          \ 198.19.2.21 255.255.255.252\n ip pim sparse-mode\n ip ospf network point-to-point\n\
+          \ ip ospf 1 area 0\n!\ninterface GigabitEthernet1/0/3\n description unused\n\
+          \ shutdown\n!\ninterface GigabitEthernet1/0/4\n description unused\n shutdown\n\
+          !\ninterface GigabitEthernet1/0/5\n description Core-01\n no switchport\n\
+          \ ip address 198.19.2.41 255.255.255.252\n ip ospf network point-to-point\n\
+          !\ninterface GigabitEthernet1/0/6\n description Core-02\n no switchport\n\
+          \ ip address 198.19.2.45 255.255.255.252\n ip ospf network point-to-point\n\
+          !\ninterface GigabitEthernet1/0/7\n!\ninterface GigabitEthernet1/0/8\n!\n\
+          interface Vlan1\n no ip address\n!\nrouter ospf 1\n router-id 198.19.1.2\n\
+          \ redistribute bgp 65001 metric-type 1 route-map BGP-TO-OSPF\n default-information\
+          \ originate\n!\nrouter bgp 65001\n template peer-policy CORE-POLICY\n  soft-reconfiguration\
+          \ inbound\n  send-community both\n exit-peer-policy\n !\n template peer-session\
+          \ CORE-SESSION\n  remote-as 65002\n exit-peer-session\n !\n bgp router-id\
+          \ interface Loopback0\n bgp log-neighbor-changes\n no bgp default ipv4-unicast\n\
+          \ neighbor 198.19.2.42 inherit peer-session CORE-SESSION\n neighbor 198.19.2.46\
+          \ inherit peer-session CORE-SESSION\n !\n address-family ipv4\n  redistribute\
+          \ ospf 1 route-map OSPF-TO-BGP\n  neighbor 198.19.2.42 activate\n  neighbor\
+          \ 198.19.2.42 inherit peer-policy CORE-POLICY\n  neighbor 198.19.2.46 activate\n\
+          \  neighbor 198.19.2.46 inherit peer-policy CORE-POLICY\n exit-address-family\n\
+          !\nip forward-protocol nd\nip tcp mss 1280\nip tcp window-size 212000\n\
+          ip http server\nip http authentication local\nip http secure-server\nip\
+          \ route vrf Mgmt-vrf 0.0.0.0 0.0.0.0 198.18.1.1\nip ssh bulk-mode 131072\n\
+          !\n!\n!\nip prefix-list DEFAULTRT seq 10 permit 0.0.0.0/0\n!\n!\n!\n!\n\
+          route-map BGP-TO-OSPF permit 20\n match ip address prefix-list DEFAULTRT\n\
+          !\n!\nroute-map OSPF-TO-BGP permit 10\n match ip address prefix-list FABRIC-LOOPBACKS\n\
+          !\nsnmp-server community RO RO\nsnmp-server community RW RW\n!\n!\n!\n!\n\
+          control-plane\n service-policy input system-cpp-policy\n!\n!\n!\nline con\
+          \ 0\n exec-timeout 0 0\n stopbits 1\nline vty 0 4\n exec-timeout 0 0\n transport\
+          \ input ssh\nline vty 5 15\n transport input ssh\nexit\n!\nevent manager\
+          \ applet POST_STARTUP authorization bypass\nevent timer countdown time 60\n\
+          action 1.0 cli command \"enable\"\naction 1.1 cli command \"crypto key generate\
+          \ rsa usage-keys modulus 2048\"\naction 2.0 cli command \"config t\"\naction\
+          \ 2.1 cli command \"no event manager applet POST_STARTUP\"\naction 2.2 cli\
+          \ command \"end\"\naction 2.3 cli command \"wr\"\naction 2.4 cli command\
+          \ \"exit\"\nexit\n!\nnetconf-yang\nend"
+      - name: conf/vswitch.xml
+        content: |-
+          <?xml version="1.0"?>
+          <!-- Copyright (c) 2020-2023 by Cisco Systems, Inc.-->
+          <!-- All rights reserved. -->
+          <!-- Virtual Cat9k configuration information -->
+          <switch>
+          <!-- Virtual Board ID to indicate Q200 or UADP asic simulation -->
+            <board_id>20613</board_id>
+          <!-- Unique Serial# must be provided for each running instance -->
+            <prod_serial_number>CML12102Q200</prod_serial_number>
+          <!-- Number of ports must appear before other port information. Currently only 8 supported -->
+            <port_count>24</port_count>
+            <port lpn="1">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+           <port lpn="2">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="3">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="4">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="5">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="6">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="7">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="8">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="9">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="10">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="11">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="12">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="13">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="14">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="15">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="16">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="17">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="18">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="19">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="20">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="21">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="22">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="23">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+            <port lpn="24">
+              <asic_id>0</asic_id>
+              <asic_ifg>0</asic_ifg>
+              <asic_slice>0</asic_slice>
+            </port>
+          </switch>
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n6
+    image_definition: null
+    label: spine2
+    node_definition: cat9000v-q200
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - Campus Fabric
+      - spine
+    x: 160
+    y: -80
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: GigabitEthernet0/0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: GigabitEthernet1/0/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: GigabitEthernet1/0/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: GigabitEthernet1/0/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: GigabitEthernet1/0/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: GigabitEthernet1/0/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: GigabitEthernet1/0/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: GigabitEthernet1/0/7
+        mac_address: null
+        type: physical
+        slot: 7
+      - id: i9
+        label: GigabitEthernet1/0/8
+        mac_address: null
+        type: physical
+        slot: 8
+  - boot_disk_size: null
+    configuration:
+      - name: nxos_config.txt
+        content: |-
+          ! Host: Core-01
+          ! Collected: 20260706-194412
+          !Command: show running-config
+          !Running configuration last done at: Mon Jul  6 23:33:21 2026
+          !Time: Mon Jul  6 23:40:04 2026
+
+          version 10.5(3) Bios:version
+          hostname core1
+          vdc core1 id 1
+            limit-resource vlan minimum 16 maximum 4094
+            limit-resource vrf minimum 2 maximum 4096
+            limit-resource port-channel minimum 0 maximum 511
+            limit-resource m4route-mem minimum 58 maximum 58
+            limit-resource m6route-mem minimum 8 maximum 8
+
+          feature ospf
+          feature bgp
+          feature pim
+          feature lldp
+
+          no password strength-check
+          username admin password 5 $5$KHODLK$EykfFL5opVyI/8EhK3WzsYL9djgBCuHwP2oGtG6dYR4  role network-admin
+          username cisco password 5 $5$AEAAJB$IGXd9RG4GcNKnLW/8NP7qIFfqNCOeKc0p2GRGcfBqPB  role network-admin
+          username cisco passphrase  lifetime 99999 warntime 14 gracetime 3
+          username net-admin password 5 $5$PFHBCB$VU2cDo6273zhZZQ9oosMeUr4PMevFf/3m2c5BwLdV.3  role network-operator
+          username net-admin role network-admin
+          username net-admin passphrase  lifetime 99999 warntime 14 gracetime 3
+          ip domain-lookup
+          ip domain-name dcloud.cisco.com
+          crypto key generate rsa label core1 modulus 2048
+          copp profile strict
+          snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
+          snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
+          snmp-server user net-admin network-admin
+          rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
+          rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
+          rmon event 3 log trap public description ERROR(3) owner PMON@ERROR
+          rmon event 4 log trap public description WARNING(4) owner PMON@WARNING
+          rmon event 5 log trap public description INFORMATION(5) owner PMON@INFO
+
+          ip pim rp-address 198.19.1.254 group-list 224.0.0.0/4
+          ip pim ssm range 232.0.0.0/8
+          ip pim anycast-rp 198.19.1.254 198.19.1.9
+          vlan 1
+
+          ip prefix-list LOOPBACKS seq 10 permit 198.19.1.1/32
+          ip prefix-list LOOPBACKS seq 20 permit 198.19.1.2/32
+          ip prefix-list LOOPBACKS seq 30 permit 198.19.1.3/32
+          ip prefix-list LOOPBACKS seq 40 permit 198.19.1.4/32
+          route-map BGP-TO-OSPF permit 10
+            match ip address prefix-list LOOPBACKS
+          ip prefix-list ENTERPRISE-RP seq 10 permit 198.19.1.254/32
+          route-map ENTERPRISE-RP-TO-VRF permit 10
+            match ip address prefix-list ENTERPRISE-RP
+          ip prefix-list TENANT-TO-GLOBAL seq 10 permit 198.18.100.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 20 permit 198.18.101.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 30 permit 198.18.102.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 40 permit 198.18.200.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 50 permit 198.18.201.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 60 permit 198.18.220.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 70 permit 198.18.221.0/24
+          route-map TENANT-EXPORT-TO-GLOBAL permit 10
+            match ip address prefix-list TENANT-TO-GLOBAL
+          route-map CAMPUS-UNDERLAY-OUT deny 10
+            match ip address prefix-list TENANT-TO-GLOBAL
+          route-map CAMPUS-UNDERLAY-OUT permit 20
+          vrf context management
+            ip route 0.0.0.0/0 198.18.1.1
+          vrf context red
+            address-family ipv4 unicast
+              import vrf default map ENTERPRISE-RP-TO-VRF
+              export vrf default map TENANT-EXPORT-TO-GLOBAL
+          vrf context green
+            address-family ipv4 unicast
+              import vrf default map ENTERPRISE-RP-TO-VRF
+              export vrf default map TENANT-EXPORT-TO-GLOBAL
+          vrf context blue
+            address-family ipv4 unicast
+              import vrf default map ENTERPRISE-RP-TO-VRF
+              export vrf default map TENANT-EXPORT-TO-GLOBAL
+
+
+          interface Ethernet1/1
+            description Spine-01
+            no switchport
+            ip address 198.19.2.34/30
+            no shutdown
+
+          interface Ethernet1/1.2
+            description campus red to Spine-01 Gi1/0/5.2
+            encapsulation dot1q 2
+            vrf member red
+            ip address 198.19.2.49/30
+            no shutdown
+
+          interface Ethernet1/1.3
+            description campus green to Spine-01 Gi1/0/5.3
+            encapsulation dot1q 3
+            vrf member green
+            ip address 198.19.5.1/30
+            no shutdown
+
+          interface Ethernet1/1.4
+            description campus blue to Spine-01 Gi1/0/5.4
+            encapsulation dot1q 4
+            vrf member blue
+            ip address 198.19.5.17/30
+            no shutdown
+
+          interface Ethernet1/2
+            description Spine-02
+            no switchport
+            ip address 198.19.2.42/30
+            no shutdown
+
+          interface Ethernet1/2.2
+            description campus red to Spine-02 Gi1/0/5.2
+            encapsulation dot1q 2
+            vrf member red
+            ip address 198.19.2.57/30
+            no shutdown
+
+          interface Ethernet1/2.3
+            description campus green to Spine-02 Gi1/0/5.3
+            encapsulation dot1q 3
+            vrf member green
+            ip address 198.19.5.9/30
+            no shutdown
+
+          interface Ethernet1/2.4
+            description campus blue to Spine-02 Gi1/0/5.4
+            encapsulation dot1q 4
+            vrf member blue
+            ip address 198.19.5.25/30
+            no shutdown
+
+          interface Ethernet1/3
+            description dhcp-server Gi2
+            no switchport
+            no shutdown
+
+          interface Ethernet1/3.100
+            description DHCP green to dhcp-server Gi2.100
+            encapsulation dot1q 100
+            vrf member green
+            ip address 198.18.143.1/24
+            no shutdown
+
+          interface Ethernet1/3.110
+            description DHCP blue to dhcp-server Gi2.110
+            encapsulation dot1q 110
+            vrf member blue
+            ip address 198.18.144.1/24
+            no shutdown
+
+          interface Ethernet1/3.120
+            description DHCP red to dhcp-server Gi2.120
+            encapsulation dot1q 120
+            vrf member red
+            ip address 198.19.2.77/30
+            no shutdown
+
+          interface Ethernet1/4
+            description External Network
+            no switchport
+            ip address 198.18.1.111/24
+            ip ospf priority 255
+            ip router ospf 1 area 0.0.0.0
+            no shutdown
+
+          interface Ethernet1/5
+            description core2
+            no switchport
+            ip address 198.19.2.81/30
+            ip ospf network point-to-point
+            ip router ospf 1 area 0.0.0.0
+            no shutdown
+
+          interface Ethernet1/6
+            description dc-border2 Ethernet1/3
+            no switchport
+            ip address 198.19.2.105/30
+            no shutdown
+
+          interface Ethernet1/6.2
+            description DC red to dc-border2 Ethernet1/3.2
+            encapsulation dot1q 2
+            vrf member red
+            ip address 198.19.4.26/30
+            no shutdown
+
+          interface Ethernet1/6.3
+            description DC green to dc-border2 Ethernet1/3.3
+            encapsulation dot1q 3
+            vrf member green
+            ip address 198.19.4.30/30
+            no shutdown
+
+          interface Ethernet1/6.4
+            description DC blue to dc-border2 Ethernet1/3.4
+            encapsulation dot1q 4
+            vrf member blue
+            ip address 198.19.4.34/30
+            no shutdown
+
+          interface Ethernet1/7
+            description dc-border1 Eth1/3
+            no switchport
+            ip address 198.19.2.97/30
+            no shutdown
+
+          interface Ethernet1/7.2
+            description DC red to dc-border1 Ethernet1/3.2
+            encapsulation dot1q 2
+            vrf member red
+            ip address 198.19.4.2/30
+            no shutdown
+
+          interface Ethernet1/7.3
+            description DC green to dc-border1 Ethernet1/3.3
+            encapsulation dot1q 3
+            vrf member green
+            ip address 198.19.4.6/30
+            no shutdown
+
+          interface Ethernet1/7.4
+            description DC blue to dc-border1 Ethernet1/3.4
+            encapsulation dot1q 4
+            vrf member blue
+            ip address 198.19.4.10/30
+            no shutdown
+
+          interface Ethernet1/8
+
+          interface Ethernet1/9
+
+          interface Ethernet1/10
+
+          interface Ethernet1/11
+
+          interface Ethernet1/12
+
+          interface Ethernet1/13
+
+          interface Ethernet1/14
+
+          interface Ethernet1/15
+
+          interface Ethernet1/16
+
+          interface Ethernet1/17
+
+          interface Ethernet1/18
+
+          interface Ethernet1/19
+
+          interface Ethernet1/20
+
+          interface Ethernet1/21
+
+          interface Ethernet1/22
+
+          interface Ethernet1/23
+
+          interface Ethernet1/24
+
+          interface Ethernet1/25
+
+          interface Ethernet1/26
+
+          interface Ethernet1/27
+
+          interface Ethernet1/28
+
+          interface Ethernet1/29
+
+          interface Ethernet1/30
+
+          interface Ethernet1/31
+
+          interface Ethernet1/32
+
+          interface Ethernet1/33
+
+          interface Ethernet1/34
+
+          interface Ethernet1/35
+
+          interface Ethernet1/36
+
+          interface Ethernet1/37
+
+          interface Ethernet1/38
+
+          interface Ethernet1/39
+
+          interface Ethernet1/40
+
+          interface Ethernet1/41
+
+          interface Ethernet1/42
+
+          interface Ethernet1/43
+
+          interface Ethernet1/44
+
+          interface Ethernet1/45
+
+          interface Ethernet1/46
+
+          interface Ethernet1/47
+
+          interface Ethernet1/48
+
+          interface Ethernet1/49
+
+          interface Ethernet1/50
+
+          interface Ethernet1/51
+
+          interface Ethernet1/52
+
+          interface Ethernet1/53
+
+          interface Ethernet1/54
+
+          interface Ethernet1/55
+
+          interface Ethernet1/56
+
+          interface Ethernet1/57
+
+          interface Ethernet1/58
+
+          interface Ethernet1/59
+
+          interface Ethernet1/60
+
+          interface Ethernet1/61
+
+          interface Ethernet1/62
+
+          interface Ethernet1/63
+
+          interface Ethernet1/64
+
+          interface mgmt0
+            vrf member management
+            ip address 198.18.1.108/24
+
+          interface loopback0
+            description Routing Loopback
+            ip address 198.19.1.8/32
+            ip ospf network point-to-point
+            ip router ospf 1 area 0.0.0.0
+            ip pim sparse-mode
+
+          interface loopback1
+            description AnycastRP
+            ip address 198.19.1.254/32
+            ip router ospf 1 area 0.0.0.0
+            ip pim sparse-mode
+          icam monitor scale
+
+          line console
+            exec-timeout 0
+          line vty
+            exec-timeout 0
+          boot nxos bootflash:/nxos64-
+          router ospf 1
+            router-id 198.19.1.8
+            redistribute bgp 65002 route-map BGP-TO-OSPF
+          router bgp 65002
+            router-id 198.19.1.8
+            address-family ipv4 unicast
+              network 0.0.0.0/0
+              network 198.19.1.254/32
+            template peer-session FABRIC-SESSION
+              remote-as 65001
+            template peer-session PEER-SESSION
+              remote-as 65002
+              update-source loopback0
+              ebgp-multihop 4
+            neighbor 198.19.1.9
+              inherit peer-session PEER-SESSION
+              remote-as 65002
+              address-family ipv4 unicast
+            neighbor 198.19.2.33
+              inherit peer-session FABRIC-SESSION
+              remote-as 65001
+              address-family ipv4 unicast
+                route-map CAMPUS-UNDERLAY-OUT out
+            neighbor 198.19.2.41
+              inherit peer-session FABRIC-SESSION
+              remote-as 65001
+              address-family ipv4 unicast
+                route-map CAMPUS-UNDERLAY-OUT out
+            vrf red
+              address-family ipv4 unicast
+                maximum-paths 2
+                network 198.19.2.76/30
+              neighbor 198.19.2.50
+                remote-as 65001
+                description Spine-01 red
+                address-family ipv4 unicast
+              neighbor 198.19.2.58
+                remote-as 65001
+                description Spine-02 red
+                address-family ipv4 unicast
+              neighbor 198.19.4.1
+                remote-as 65005
+                description dc-border1 red
+                address-family ipv4 unicast
+              neighbor 198.19.4.25
+                remote-as 65005
+                description dc-border2 red
+                address-family ipv4 unicast
+            vrf green
+              address-family ipv4 unicast
+                maximum-paths 2
+                network 198.18.143.0/24
+              neighbor 198.19.5.2
+                remote-as 65001
+                description Spine-01 green
+                address-family ipv4 unicast
+              neighbor 198.19.5.10
+                remote-as 65001
+                description Spine-02 green
+                address-family ipv4 unicast
+              neighbor 198.19.4.5
+                remote-as 65005
+                description dc-border1 green
+                address-family ipv4 unicast
+              neighbor 198.19.4.29
+                remote-as 65005
+                description dc-border2 green
+                address-family ipv4 unicast
+            vrf blue
+              address-family ipv4 unicast
+                maximum-paths 2
+                network 198.18.144.0/24
+              neighbor 198.19.5.18
+                remote-as 65001
+                description Spine-01 blue
+                address-family ipv4 unicast
+              neighbor 198.19.5.26
+                remote-as 65001
+                description Spine-02 blue
+                address-family ipv4 unicast
+              neighbor 198.19.4.9
+                remote-as 65005
+                description dc-border1 blue
+                address-family ipv4 unicast
+              neighbor 198.19.4.33
+                remote-as 65005
+                description dc-border2 blue
+                address-family ipv4 unicast
+
+          no logging console
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n7
+    image_definition: null
+    label: core1
+    node_definition: nxosv9000
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - IP Core
+    x: 520
+    y: -360
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: mgmt0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: Ethernet1/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: Ethernet1/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: Ethernet1/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: Ethernet1/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: Ethernet1/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: Ethernet1/7
+        mac_address: null
+        type: physical
+        slot: 7
+  - boot_disk_size: null
+    configuration:
+      - name: nxos_config.txt
+        content: |2-
+
+          !Command: show running-config
+          !Running configuration last done at: Mon Jul  6 23:33:17 2026
+          !Time: Mon Jul  6 23:33:17 2026
+
+          version 10.5(3) Bios:version
+          hostname core2
+          vdc core2 id 1
+            limit-resource vlan minimum 16 maximum 4094
+            limit-resource vrf minimum 2 maximum 4096
+            limit-resource port-channel minimum 0 maximum 511
+            limit-resource m4route-mem minimum 58 maximum 58
+            limit-resource m6route-mem minimum 8 maximum 8
+
+          feature ospf
+          feature bgp
+          feature pim
+          feature lldp
+
+          no password strength-check
+          username admin password 5 $5$KALFHA$lBBpWQ1gfsEB7bpJu8gsmasDDi599STYqKr0AKY94Q2  role network-admin
+          username cisco password 5 $5$MFDHNL$QS.VbGeUOvwJKKsfpKvQYcBXRjxWJhp1ZR8vjEuLC6B  role network-admin
+          username cisco passphrase  lifetime 99999 warntime 14 gracetime 3
+          username net-admin password 5 $5$FHPGCA$HyS4ot9Iodi7sHmLJZjPBSVNdYtFEqYRdfhaCAh/weA  role network-operator
+          username net-admin role network-admin
+          username net-admin passphrase  lifetime 99999 warntime 14 gracetime 3
+          ip domain-lookup
+          ip domain-name dcloud.cisco.com
+          crypto key generate rsa label core2 modulus 2048
+          copp profile strict
+          snmp-server user admin network-admin auth md5 043B01C1C082D4127892929DE92747C381CB priv aes-128 331D5E98D1FD83167D8EB4C1EC2B00CEBFA3 localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
+          snmp-server user net-admin network-admin
+          rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
+          rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
+          rmon event 3 log trap public description ERROR(3) owner PMON@ERROR
+          rmon event 4 log trap public description WARNING(4) owner PMON@WARNING
+          rmon event 5 log trap public description INFORMATION(5) owner PMON@INFO
+
+          ip pim rp-address 198.19.1.254 group-list 224.0.0.0/4
+          ip pim ssm range 232.0.0.0/8
+          ip pim anycast-rp 198.19.1.254 198.19.1.8
+          vlan 1
+
+          ip prefix-list LOOPBACKS seq 10 permit 198.19.1.1/32
+          ip prefix-list LOOPBACKS seq 20 permit 198.19.1.2/32
+          ip prefix-list LOOPBACKS seq 30 permit 198.19.1.3/32
+          ip prefix-list LOOPBACKS seq 40 permit 198.19.1.4/32
+          route-map BGP-TO-OSPF permit 10
+            match ip address prefix-list LOOPBACKS
+          ip prefix-list ENTERPRISE-RP seq 10 permit 198.19.1.254/32
+          route-map ENTERPRISE-RP-TO-VRF permit 10
+            match ip address prefix-list ENTERPRISE-RP
+          ip prefix-list TENANT-TO-GLOBAL seq 10 permit 198.18.100.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 20 permit 198.18.101.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 30 permit 198.18.102.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 40 permit 198.18.200.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 50 permit 198.18.201.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 60 permit 198.18.220.0/24
+          ip prefix-list TENANT-TO-GLOBAL seq 70 permit 198.18.221.0/24
+          route-map TENANT-EXPORT-TO-GLOBAL permit 10
+            match ip address prefix-list TENANT-TO-GLOBAL
+          route-map CAMPUS-UNDERLAY-OUT deny 10
+            match ip address prefix-list TENANT-TO-GLOBAL
+          route-map CAMPUS-UNDERLAY-OUT permit 20
+          vrf context management
+            ip route 0.0.0.0/0 198.18.1.1
+          vrf context red
+            address-family ipv4 unicast
+              import vrf default map ENTERPRISE-RP-TO-VRF
+              export vrf default map TENANT-EXPORT-TO-GLOBAL
+          vrf context green
+            address-family ipv4 unicast
+              import vrf default map ENTERPRISE-RP-TO-VRF
+              export vrf default map TENANT-EXPORT-TO-GLOBAL
+          vrf context blue
+            address-family ipv4 unicast
+              import vrf default map ENTERPRISE-RP-TO-VRF
+              export vrf default map TENANT-EXPORT-TO-GLOBAL
+
+
+          interface Ethernet1/1
+            description Spine-01
+            no switchport
+            ip address 198.19.2.38/30
+            no shutdown
+
+          interface Ethernet1/1.2
+            description campus red to Spine-01 Gi1/0/6.2
+            encapsulation dot1q 2
+            vrf member red
+            ip address 198.19.2.53/30
+            no shutdown
+
+          interface Ethernet1/1.3
+            description campus green to Spine-01 Gi1/0/6.3
+            encapsulation dot1q 3
+            vrf member green
+            ip address 198.19.5.5/30
+            no shutdown
+
+          interface Ethernet1/1.4
+            description campus blue to Spine-01 Gi1/0/6.4
+            encapsulation dot1q 4
+            vrf member blue
+            ip address 198.19.5.21/30
+            no shutdown
+
+          interface Ethernet1/2
+            description Spine-02
+            no switchport
+            ip address 198.19.2.46/30
+            no shutdown
+
+          interface Ethernet1/2.2
+            description campus red to Spine-02 Gi1/0/6.2
+            encapsulation dot1q 2
+            vrf member red
+            ip address 198.19.2.61/30
+            no shutdown
+
+          interface Ethernet1/2.3
+            description campus green to Spine-02 Gi1/0/6.3
+            encapsulation dot1q 3
+            vrf member green
+            ip address 198.19.5.13/30
+            no shutdown
+
+          interface Ethernet1/2.4
+            description campus blue to Spine-02 Gi1/0/6.4
+            encapsulation dot1q 4
+            vrf member blue
+            ip address 198.19.5.29/30
+            no shutdown
+
+          interface Ethernet1/3
+            description dhcp-server Gi3
+            no switchport
+            no shutdown
+
+          interface Ethernet1/3.101
+            description DHCP green to dhcp-server Gi3.101
+            encapsulation dot1q 101
+            vrf member green
+            ip address 198.18.145.1/24
+            no shutdown
+
+          interface Ethernet1/3.111
+            description DHCP blue to dhcp-server Gi3.111
+            encapsulation dot1q 111
+            vrf member blue
+            ip address 198.18.146.1/24
+            no shutdown
+
+          interface Ethernet1/3.121
+            description DHCP red to dhcp-server Gi3.121
+            encapsulation dot1q 121
+            vrf member red
+            ip address 198.19.5.33/30
+            no shutdown
+
+          interface Ethernet1/4
+            description External Network
+            no switchport
+            ip address 198.18.1.112/24
+            ip ospf priority 200
+            ip router ospf 1 area 0.0.0.0
+            no shutdown
+
+          interface Ethernet1/5
+            description core1
+            no switchport
+            ip address 198.19.2.82/30
+            ip ospf network point-to-point
+            ip router ospf 1 area 0.0.0.0
+            no shutdown
+
+          interface Ethernet1/6
+            description dc-border2 Ethernet1/4
+            no switchport
+            ip address 198.19.2.109/30
+            no shutdown
+
+          interface Ethernet1/6.2
+            description DC red to dc-border2 Ethernet1/4.2
+            encapsulation dot1q 2
+            vrf member red
+            ip address 198.19.4.38/30
+            no shutdown
+
+          interface Ethernet1/6.3
+            description DC green to dc-border2 Ethernet1/4.3
+            encapsulation dot1q 3
+            vrf member green
+            ip address 198.19.4.42/30
+            no shutdown
+
+          interface Ethernet1/6.4
+            description DC blue to dc-border2 Ethernet1/4.4
+            encapsulation dot1q 4
+            vrf member blue
+            ip address 198.19.4.46/30
+            no shutdown
+
+          interface Ethernet1/7
+            description dc-border1 Eth1/4
+            no switchport
+            ip address 198.19.2.101/30
+            no shutdown
+
+          interface Ethernet1/7.2
+            description DC red to dc-border1 Ethernet1/4.2
+            encapsulation dot1q 2
+            vrf member red
+            ip address 198.19.4.14/30
+            no shutdown
+
+          interface Ethernet1/7.3
+            description DC green to dc-border1 Ethernet1/4.3
+            encapsulation dot1q 3
+            vrf member green
+            ip address 198.19.4.18/30
+            no shutdown
+
+          interface Ethernet1/7.4
+            description DC blue to dc-border1 Ethernet1/4.4
+            encapsulation dot1q 4
+            vrf member blue
+            ip address 198.19.4.22/30
+            no shutdown
+
+          interface Ethernet1/8
+
+          interface Ethernet1/9
+
+          interface Ethernet1/10
+
+          interface Ethernet1/11
+
+          interface Ethernet1/12
+
+          interface Ethernet1/13
+
+          interface Ethernet1/14
+
+          interface Ethernet1/15
+
+          interface Ethernet1/16
+
+          interface Ethernet1/17
+
+          interface Ethernet1/18
+
+          interface Ethernet1/19
+
+          interface Ethernet1/20
+
+          interface Ethernet1/21
+
+          interface Ethernet1/22
+
+          interface Ethernet1/23
+
+          interface Ethernet1/24
+
+          interface Ethernet1/25
+
+          interface Ethernet1/26
+
+          interface Ethernet1/27
+
+          interface Ethernet1/28
+
+          interface Ethernet1/29
+
+          interface Ethernet1/30
+
+          interface Ethernet1/31
+
+          interface Ethernet1/32
+
+          interface Ethernet1/33
+
+          interface Ethernet1/34
+
+          interface Ethernet1/35
+
+          interface Ethernet1/36
+
+          interface Ethernet1/37
+
+          interface Ethernet1/38
+
+          interface Ethernet1/39
+
+          interface Ethernet1/40
+
+          interface Ethernet1/41
+
+          interface Ethernet1/42
+
+          interface Ethernet1/43
+
+          interface Ethernet1/44
+
+          interface Ethernet1/45
+
+          interface Ethernet1/46
+
+          interface Ethernet1/47
+
+          interface Ethernet1/48
+
+          interface Ethernet1/49
+
+          interface Ethernet1/50
+
+          interface Ethernet1/51
+
+          interface Ethernet1/52
+
+          interface Ethernet1/53
+
+          interface Ethernet1/54
+
+          interface Ethernet1/55
+
+          interface Ethernet1/56
+
+          interface Ethernet1/57
+
+          interface Ethernet1/58
+
+          interface Ethernet1/59
+
+          interface Ethernet1/60
+
+          interface Ethernet1/61
+
+          interface Ethernet1/62
+
+          interface Ethernet1/63
+
+          interface Ethernet1/64
+
+          interface mgmt0
+            vrf member management
+            ip address 198.18.1.109/24
+
+          interface loopback0
+            description Routing Loopback
+            ip address 198.19.1.9/32
+            ip ospf network point-to-point
+            ip router ospf 1 area 0.0.0.0
+            ip pim sparse-mode
+
+          interface loopback1
+            description AnycastRP
+            ip address 198.19.1.254/32
+            ip router ospf 1 area 0.0.0.0
+            ip pim sparse-mode
+          icam monitor scale
+
+          line console
+            exec-timeout 0
+          line vty
+            exec-timeout 0
+          boot nxos bootflash:/nxos64-
+          router ospf 1
+            router-id 198.19.1.9
+            redistribute bgp 65002 route-map BGP-TO-OSPF
+          router bgp 65002
+            router-id 198.19.1.9
+            address-family ipv4 unicast
+              network 0.0.0.0/0
+              network 198.19.1.254/32
+            template peer-session FABRIC-SESSION
+              remote-as 65001
+            template peer-session PEER-SESSION
+              remote-as 65002
+              update-source loopback0
+              ebgp-multihop 4
+            neighbor 198.19.1.8
+              inherit peer-session PEER-SESSION
+              remote-as 65002
+              address-family ipv4 unicast
+            neighbor 198.19.2.37
+              inherit peer-session FABRIC-SESSION
+              remote-as 65001
+              address-family ipv4 unicast
+                route-map CAMPUS-UNDERLAY-OUT out
+            neighbor 198.19.2.45
+              inherit peer-session FABRIC-SESSION
+              remote-as 65001
+              address-family ipv4 unicast
+                route-map CAMPUS-UNDERLAY-OUT out
+            vrf red
+              address-family ipv4 unicast
+                maximum-paths 2
+                network 198.19.5.32/30
+              neighbor 198.19.2.54
+                remote-as 65001
+                description Spine-01 red
+                address-family ipv4 unicast
+              neighbor 198.19.2.62
+                remote-as 65001
+                description Spine-02 red
+                address-family ipv4 unicast
+              neighbor 198.19.4.13
+                remote-as 65005
+                description dc-border1 red
+                address-family ipv4 unicast
+              neighbor 198.19.4.37
+                remote-as 65005
+                description dc-border2 red
+                address-family ipv4 unicast
+            vrf green
+              address-family ipv4 unicast
+                maximum-paths 2
+                network 198.18.145.0/24
+              neighbor 198.19.5.6
+                remote-as 65001
+                description Spine-01 green
+                address-family ipv4 unicast
+              neighbor 198.19.5.14
+                remote-as 65001
+                description Spine-02 green
+                address-family ipv4 unicast
+              neighbor 198.19.4.17
+                remote-as 65005
+                description dc-border1 green
+                address-family ipv4 unicast
+              neighbor 198.19.4.41
+                remote-as 65005
+                description dc-border2 green
+                address-family ipv4 unicast
+            vrf blue
+              address-family ipv4 unicast
+                maximum-paths 2
+                network 198.18.146.0/24
+              neighbor 198.19.5.22
+                remote-as 65001
+                description Spine-01 blue
+                address-family ipv4 unicast
+              neighbor 198.19.5.30
+                remote-as 65001
+                description Spine-02 blue
+                address-family ipv4 unicast
+              neighbor 198.19.4.21
+                remote-as 65005
+                description dc-border1 blue
+                address-family ipv4 unicast
+              neighbor 198.19.4.45
+                remote-as 65005
+                description dc-border2 blue
+                address-family ipv4 unicast
+
+          no logging console
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n8
+    image_definition: null
+    label: core2
+    node_definition: nxosv9000
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - IP Core
+    x: 720
+    y: -360
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: mgmt0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: Ethernet1/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: Ethernet1/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: Ethernet1/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: Ethernet1/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: Ethernet1/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: Ethernet1/7
+        mac_address: null
+        type: physical
+        slot: 7
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname blue01
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          ip addr flush dev eth0
+          ip link set dev eth0 address 00:00:00:02:01:01
+          ip addr add 198.18.201.10/24 dev eth0
+          ip route add default via 198.18.201.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n9
+    image_definition: null
+    label: blue01
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - blue-201
+    x: -200
+    y: 640
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname green01
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          ip addr flush dev eth0
+          ip link set dev eth0 address 00:00:00:02:21:01
+          ip addr add 198.18.221.10/24 dev eth0
+          ip route add default via 198.18.221.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n10
+    image_definition: null
+    label: green01
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - green-202
+    x: 360
+    y: 400
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname blue02
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          ip addr flush dev eth0
+          ip link set dev eth0 address 00:00:00:02:01:02
+          ip addr add 198.18.201.20/24 dev eth0
+          ip route add default via 198.18.201.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n11
+    image_definition: null
+    label: blue02
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - blue-201
+    x: 200
+    y: 640
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: iosxe_config.txt
+        content: "! Host: dhcp-server\n! Collected: 20260706-194412\nBuilding configuration...\n\
+          \nCurrent configuration : 7800 bytes\n!\n! Last configuration change at\
+          \ 14:32:23 UTC Mon Jul 6 2026 by net-admin\n!\nversion 17.16\nservice timestamps\
+          \ debug datetime msec\nservice timestamps log datetime msec\nplatform qfp\
+          \ utilization monitor load 80\nplatform sslvpn use-pd\nplatform console\
+          \ serial\n!\nhostname dhcp-server\n!\nboot-start-marker\nboot-end-marker\n\
+          !\n!\nvrf definition Mgmt-vrf\n !\n address-family ipv4\n exit-address-family\n\
+          !\nvrf definition blue\n !\n address-family ipv4\n exit-address-family\n\
+          !\nvrf definition green\n !\n address-family ipv4\n exit-address-family\n\
+          !\nvrf definition iot\n !\n address-family ipv4\n exit-address-family\n\
+          !\nvrf definition red\n !\n address-family ipv4\n exit-address-family\n\
+          !\nno logging console\naaa new-model\n!\n!\naaa authentication login default\
+          \ local\naaa authorization exec default local\n!\n!\naaa session-id common\n\
+          !\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\nno ip domain lookup\nip domain name\
+          \ dcloud.cisco.com\nip dhcp relay information option vpn\nip dhcp relay\
+          \ information trust-all\nip dhcp excluded-address vrf blue 198.18.201.1\
+          \ 198.18.201.200\nip dhcp excluded-address vrf green 198.18.221.1 198.18.221.200\n\
+          ip dhcp excluded-address vrf red 198.18.101.1 198.18.101.200\nip dhcp excluded-address\
+          \ vrf red 198.18.102.1 198.18.102.200\nip dhcp excluded-address vrf red\
+          \ 198.18.103.1 198.18.103.200\n!\nip dhcp pool red-101\n vrf red\n network\
+          \ 198.18.101.0 255.255.255.0\n default-router 198.18.101.1\n dns-server\
+          \ 8.8.8.8\n!\nip dhcp pool red-102\n vrf red\n network 198.18.102.0 255.255.255.0\n\
+          \ default-router 198.18.102.1\n dns-server 8.8.8.8\n!\nip dhcp pool red-103\n\
+          \ vrf red\n network 198.18.103.0 255.255.255.0\n default-router 198.18.103.1\n\
+          \ dns-server 8.8.8.8\n!\nip dhcp pool blue-201\n vrf blue\n network 198.18.201.0\
+          \ 255.255.255.0\n default-router 198.18.201.1\n dns-server 8.8.8.8\n!\n\
+          ip dhcp pool green-221\n vrf green\n network 198.18.221.0 255.255.255.0\n\
+          \ default-router 198.18.221.1\n dns-server 8.8.8.8\n!\n!\n!\nlogin on-success\
+          \ log\n!\n!\nsubscriber templating\n!\n!\n!\ncrypto pki trustpoint SLA-TrustPoint\n\
+          \ enrollment pkcs12\n revocation-check crl\n hash sha256\n!\ncrypto pki\
+          \ trustpoint TP-self-signed-1388023157\n enrollment selfsigned\n subject-name\
+          \ cn=IOS-Self-Signed-Certificate-1388023157\n revocation-check none\n rsakeypair\
+          \ TP-self-signed-1388023157\n hash sha512\n!\n!\ncrypto pki certificate\
+          \ chain SLA-TrustPoint\n certificate ca 01\n  30820321 30820209 A0030201\
+          \ 02020101 300D0609 2A864886 F70D0101 0B050030\n  32310E30 0C060355 040A1305\
+          \ 43697363 6F312030 1E060355 04031317 43697363\n  6F204C69 63656E73 696E6720\
+          \ 526F6F74 20434130 1E170D31 33303533 30313934\n  3834375A 170D3338 30353330\
+          \ 31393438 34375A30 32310E30 0C060355 040A1305\n  43697363 6F312030 1E060355\
+          \ 04031317 43697363 6F204C69 63656E73 696E6720\n  526F6F74 20434130 82012230\
+          \ 0D06092A 864886F7 0D010101 05000382 010F0030\n  82010A02 82010100 A6BCBD96\
+          \ 131E05F7 145EA72C 2CD686E6 17222EA1 F1EFF64D\n  CBB4C798 212AA147 C655D8D7\
+          \ 9471380D 8711441E 1AAF071A 9CAE6388 8A38E520\n  1C394D78 462EF239 C659F715\
+          \ B98C0A59 5BBB5CBD 0CFEBEA3 700A8BF7 D8F256EE\n  4AA4E80D DB6FD1C9 60B1FD18\
+          \ FFC69C96 6FA68957 A2617DE7 104FDC5F EA2956AC\n  7390A3EB 2B5436AD C847A2C5\
+          \ DAB553EB 69A9A535 58E9F3E3 C0BD23CF 58BD7188\n  68E69491 20F320E7 948E71D7\
+          \ AE3BCC84 F10684C7 4BC8E00F 539BA42B 42C68BB7\n  C7479096 B4CB2D62 EA2F505D\
+          \ C7B062A4 6811D95B E8250FC4 5D5D5FB8 8F27D191\n  C55F0D76 61F9A4CD 3D992327\
+          \ A8BB03BD 4E6D7069 7CBADF8B DF5F4368 95135E44\n  DFC7C6CF 04DD7FD1 02030100\
+          \ 01A34230 40300E06 03551D0F 0101FF04 04030201\n  06300F06 03551D13 0101FF04\
+          \ 05300301 01FF301D 0603551D 0E041604 1449DC85\n  4B3D31E5 1B3E6A17 606AF333\
+          \ 3D3B4C73 E8300D06 092A8648 86F70D01 010B0500\n  03820101 00507F24 D3932A66\
+          \ 86025D9F E838AE5C 6D4DF6B0 49631C78 240DA905\n  604EDCDE FF4FED2B 77FC460E\
+          \ CD636FDB DD44681E 3A5673AB 9093D3B1 6C9E3D8B\n  D98987BF E40CBD9E 1AECA0C2\
+          \ 2189BB5C 8FA85686 CD98B646 5575B146 8DFC66A8\n  467A3DF4 4D565700 6ADF0F0D\
+          \ CF835015 3C04FF7C 21E878AC 11BA9CD2 55A9232C\n  7CA7B7E6 C1AF74F6 152E99B7\
+          \ B1FCF9BB E973DE7F 5BDDEB86 C71E3B49 1765308B\n  5FB0DA06 B92AFE7F 494E8A9E\
+          \ 07B85737 F3A58BE1 1A48A229 C37C1E69 39F08678\n  80DDCD16 D6BACECA EEBC7CF9\
+          \ 8428787B 35202CDC 60E4616A B623CDBD 230E3AFB\n  418616A9 4093E049 4D10AB75\
+          \ 27E86F73 932E35B5 8862FDAE 0275156F 719BB2F0\n  D697DF7F 28\n  \tquit\n\
+          crypto pki certificate chain TP-self-signed-1388023157\n certificate self-signed\
+          \ 01\n  30820330 30820218 A0030201 02020101 300D0609 2A864886 F70D0101 0D050030\n\
+          \  31312F30 2D060355 04030C26 494F532D 53656C66 2D536967 6E65642D 43657274\n\
+          \  69666963 6174652D 31333838 30323331 3537301E 170D3236 30373036 31323037\n\
+          \  35325A17 0D333630 37303531 32303735 325A3031 312F302D 06035504 030C2649\n\
+          \  4F532D53 656C662D 5369676E 65642D43 65727469 66696361 74652D31 33383830\n\
+          \  32333135 37308201 22300D06 092A8648 86F70D01 01010500 0382010F 00308201\n\
+          \  0A028201 01008BC7 0BC3663E 9F374432 BE3BC502 1D6DB3D9 D1C6A1FB 4672F590\n\
+          \  10D2C3B2 7B53E8FE 236FFC8E AB000D53 855FCC7A C41FB698 47F1E655 1CF55BA2\n\
+          \  A971CD5B 3A719B8B DF7F045B 54754B20 C87B4BC8 17D8CE2D 1B03CAA3 9FC3E338\n\
+          \  1B4572A2 9BB509C0 2CA1579D 756C910D 900715E9 5AEEFAA6 6A7A7E5B 0B613420\n\
+          \  0735F4B9 6226350D ADBD8E6F D13DDD9E 39A98771 F48D70C2 C8D4CDDD A28D037E\n\
+          \  4E166F59 08304CBA EA985D18 337562B3 E2F7E41B 86B59959 8BC592F5 BEE86604\n\
+          \  E59419C9 F2CF7263 16291C60 DE895F2A 0333C2CA 7605C3CE 5176CA37 FB77FFE0\n\
+          \  ABD5ADEA 3529CFAA 2E918173 70945256 6C8061DE 78E29537 04CA8D65 8745CC45\n\
+          \  337CD4A3 D9410203 010001A3 53305130 1D060355 1D0E0416 04147EB6 7643CE04\n\
+          \  98E2B786 BD8B8111 ADA9E8E6 0404301F 0603551D 23041830 1680147E B67643CE\n\
+          \  0498E2B7 86BD8B81 11ADA9E8 E6040430 0F060355 1D130101 FF040530 030101FF\n\
+          \  300D0609 2A864886 F70D0101 0D050003 82010100 69A62CD1 59612C40 A0E2C694\n\
+          \  733011A6 B94E210F 39ADBCAC E6FD5778 F6B93ECB 28BC4D19 D45597E9 D1D9DF8F\n\
+          \  598BF409 BCC930E8 45CADBB0 0C7FADE9 C36EDE84 07953F21 243D8FB9 0D001CC0\n\
+          \  9B306C4E BFC75214 BD395A59 F35BD78D F62CE05E 28CA0DD4 6A152C67 8030A775\n\
+          \  402DEC05 CFCAFB31 CB5C319F C2B20232 B4833A48 19741D64 8E280F33 08A37A01\n\
+          \  2F95DE2E C0F93FF5 D601F351 7E0C07B9 AD457154 7F4A0A34 24B05393 3604A0A4\n\
+          \  37ECA0C1 D43F2D93 6C3AE985 734C7916 BFA5918F 46C6E228 808B3325 232BD31C\n\
+          \  CC32D0EE A63EDD35 0DD1C212 59780411 82634C7B 850797D0 88AC71B0 6429CEA4\n\
+          \  503037F3 1C882D1E 0515612F EA6286D8 DC6AC81F\n  \tquit\n!\n!\nlicense\
+          \ udi pid C8000V sn 9VMV2THCMEW\nmemory free low-watermark processor 201711\n\
+          diagnostic bootup level minimal\n!\n!\n!\nenable password C1sco12345\n!\n\
+          username cisco privilege 15 password 0 cisco\nusername net-admin privilege\
+          \ 15 password 0 C1sco12345\n!\nredundancy\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n\
+          interface GigabitEthernet1\n vrf forwarding Mgmt-vrf\n ip address 198.18.1.110\
+          \ 255.255.255.0\n negotiation auto\n no shutdown\n!\ninterface GigabitEthernet2\n\
+          \ no ip address\n negotiation auto\n no shutdown\n!\ninterface GigabitEthernet2.100\n\
+          \ description dhcp-server-green\n encapsulation dot1Q 100\n vrf forwarding\
+          \ green\n ip address 198.18.143.100 255.255.255.0\n!\ninterface GigabitEthernet2.110\n\
+          \ description dhcp-server-blue\n encapsulation dot1Q 110\n vrf forwarding\
+          \ blue\n ip address 198.18.144.100 255.255.255.0\n!\ninterface GigabitEthernet2.120\n\
+          \ description dhcp-server-red-core1\n encapsulation dot1Q 120\n ip address\
+          \ 198.19.2.78 255.255.255.252\n!\ninterface GigabitEthernet3\n no ip address\n\
+          \ negotiation auto\n no shutdown\n!\ninterface GigabitEthernet3.101\n description\
+          \ dhcp-server-green-core2\n encapsulation dot1Q 101\n vrf forwarding green\n\
+          \ ip address 198.18.145.100 255.255.255.0\n!\ninterface GigabitEthernet3.111\n\
+          \ description dhcp-server-blue-core2\n encapsulation dot1Q 111\n vrf forwarding\
+          \ blue\n ip address 198.18.146.100 255.255.255.0\n!\ninterface GigabitEthernet3.121\n\
+          \ description dhcp-server-red-core2\n encapsulation dot1Q 121\n ip address\
+          \ 198.19.5.34 255.255.255.252\n!\ninterface GigabitEthernet4\n no ip address\n\
+          \ shutdown\n negotiation auto\n!\nip forward-protocol nd\nip forward-protocol\
+          \ udp\n!\nno ip http server\nip http secure-server\nip route 0.0.0.0 0.0.0.0\
+          \ 198.19.2.77\nip route vrf Mgmt-vrf 0.0.0.0 0.0.0.0 198.18.1.1\nip route\
+          \ vrf blue 0.0.0.0 0.0.0.0 198.18.144.1\nip route vrf green 0.0.0.0 0.0.0.0\
+          \ 198.18.143.1\nip route 0.0.0.0 0.0.0.0 198.19.5.33\nip route vrf blue\
+          \ 0.0.0.0 0.0.0.0 198.18.146.1\nip route vrf green 0.0.0.0 0.0.0.0 198.18.145.1\n\
+          ip ssh bulk-mode 131072\n!\n!\n!\n!\n!\ncontrol-plane\n!\n!\nline con 0\n\
+          \ exec-timeout 0 0\n stopbits 1\nline aux 0\nline vty 0 4\n exec-timeout\
+          \ 0 0\n transport input ssh\n!\n!\n!\n!\n!\n!\n!\nnetconf-yang\nend"
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n12
+    image_definition: null
+    label: dhcp-server
+    node_definition: cat8000v
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - dhcp-server
+    x: 600
+    y: -40
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: GigabitEthernet1
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: GigabitEthernet2
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: GigabitEthernet3
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: GigabitEthernet4
+        mac_address: null
+        type: physical
+        slot: 3
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname green02
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+          ip link set dev eth0 address 00:00:00:02:21:02
+
+          # Bring interface up before starting DHCP
+          ip link set eth0 up
+
+          # Start DHCP client in background with timeout and retries
+          # -t 3   = 3 attempts before giving up
+          # -T 1   = 1 sec initial timeout
+          # -A 1   = 1 sec retry timeout
+          # -b     = background if no lease obtained
+          # -R     = release old lease on restart
+          udhcpc -i eth0 -t 3 -T 1 -A 1 -b -R &
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n13
+    image_definition: null
+    label: green02(dhcp)
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - green-202
+      - dhcp-client
+    x: 360
+    y: 520
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname blue-03
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          # Set MAC address
+          ip link set dev eth0 address 00:00:00:02:01:03
+
+          # Bring interface up before starting DHCP
+          ip link set eth0 up
+
+          # Start DHCP client in background with timeout and retries
+          # -t 3   = 3 attempts before giving up
+          # -T 1   = 1 sec initial timeout
+          # -A 1   = 1 sec retry timeout
+          # -b     = background if no lease obtained
+          # -R     = release old lease on restart
+          udhcpc -i eth0 -t 3 -T 1 -A 1 -b -R &
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n14
+    image_definition: null
+    label: blue03(dhcp)
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - blue-201
+    x: 0
+    y: 760
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname green03
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          ip addr flush dev eth0
+          ip link set dev eth0 address 00:00:00:02:21:03
+          ip addr add 198.18.221.20/24 dev eth0
+          ip route add default via 198.18.221.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n15
+    image_definition: null
+    label: green-03
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - green-202
+    x: 560
+    y: 400
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: nxos_config.txt
+        content: |-
+          !Command: show running-config
+
+          version 10.5(3) Bios:version
+          hostname dc-spine1
+          vdc dc-spine1 id 1
+            limit-resource vlan minimum 16 maximum 4094
+            limit-resource vrf minimum 2 maximum 4096
+            limit-resource port-channel minimum 0 maximum 511
+            limit-resource m4route-mem minimum 58 maximum 58
+            limit-resource m6route-mem minimum 8 maximum 8
+
+          feature lldp
+
+          no password strength-check
+          username admin password 5 $5$KHODLK$EykfFL5opVyI/8EhK3WzsYL9djgBCuHwP2oGtG6dYR4  role network-admin
+          username cisco password 5 $5$AEAAJB$IGXd9RG4GcNKnLW/8NP7qIFfqNCOeKc0p2GRGcfBqPB  role network-admin
+          username cisco passphrase  lifetime 99999 warntime 14 gracetime 3
+          username net-admin password 5 $5$PFHBCB$VU2cDo6273zhZZQ9oosMeUr4PMevFf/3m2c5BwLdV.3  role network-operator
+          username net-admin role network-admin
+          username net-admin passphrase  lifetime 99999 warntime 14 gracetime 3
+          ip domain-lookup
+          ip domain-name dcloud.cisco.com
+          crypto key generate rsa label dc-spine1 modulus 2048
+          copp profile strict
+          snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
+          snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
+          snmp-server user net-admin network-admin
+          rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
+          rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
+          rmon event 3 log trap public description ERROR(3) owner PMON@ERROR
+          rmon event 4 log trap public description WARNING(4) owner PMON@WARNING
+          rmon event 5 log trap public description INFORMATION(5) owner PMON@INFO
+
+          vlan 1
+
+          vrf context management
+            ip route 0.0.0.0/0 198.18.1.1
+
+          interface Ethernet1/1
+            description dc-leaf1 Eth1/1
+            no switchport
+            ip address 198.19.3.1/30
+            no shutdown
+
+          interface Ethernet1/2
+            description dc-leaf2 Eth1/1
+            no switchport
+            ip address 198.19.3.5/30
+            no shutdown
+
+          interface Ethernet1/3
+            description dc-border1 Eth1/1
+            no switchport
+            ip address 198.19.3.9/30
+            no shutdown
+
+          interface Ethernet1/4
+            description dc-border2 Eth1/1
+            no switchport
+            ip address 198.19.3.25/30
+            no shutdown
+
+          interface mgmt0
+            vrf member management
+            ip address 198.18.1.115/24
+
+          interface loopback0
+            description Routing Loopback
+            ip address 198.19.1.11/32
+
+          line console
+            exec-timeout 0
+          line vty
+            exec-timeout 0
+          boot nxos bootflash:/nxos64-
+
+          no logging console
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n16
+    image_definition: null
+    label: dc-spine1
+    node_definition: nxosv9000
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - dc-spine
+    x: 960
+    y: -40
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: mgmt0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: Ethernet1/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: Ethernet1/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: Ethernet1/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+  - boot_disk_size: null
+    configuration:
+      - name: nxos_config.txt
+        content: |-
+          !Command: show running-config
+
+          version 10.5(3) Bios:version
+          hostname dc-spine2
+          vdc dc-spine2 id 1
+            limit-resource vlan minimum 16 maximum 4094
+            limit-resource vrf minimum 2 maximum 4096
+            limit-resource port-channel minimum 0 maximum 511
+            limit-resource m4route-mem minimum 58 maximum 58
+            limit-resource m6route-mem minimum 8 maximum 8
+
+          feature lldp
+
+          no password strength-check
+          username admin password 5 $5$KHODLK$EykfFL5opVyI/8EhK3WzsYL9djgBCuHwP2oGtG6dYR4  role network-admin
+          username cisco password 5 $5$AEAAJB$IGXd9RG4GcNKnLW/8NP7qIFfqNCOeKc0p2GRGcfBqPB  role network-admin
+          username cisco passphrase  lifetime 99999 warntime 14 gracetime 3
+          username net-admin password 5 $5$PFHBCB$VU2cDo6273zhZZQ9oosMeUr4PMevFf/3m2c5BwLdV.3  role network-operator
+          username net-admin role network-admin
+          username net-admin passphrase  lifetime 99999 warntime 14 gracetime 3
+          ip domain-lookup
+          ip domain-name dcloud.cisco.com
+          crypto key generate rsa label dc-spine2 modulus 2048
+          copp profile strict
+          snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
+          snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
+          snmp-server user net-admin network-admin
+          rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
+          rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
+          rmon event 3 log trap public description ERROR(3) owner PMON@ERROR
+          rmon event 4 log trap public description WARNING(4) owner PMON@WARNING
+          rmon event 5 log trap public description INFORMATION(5) owner PMON@INFO
+
+          vlan 1
+
+          vrf context management
+            ip route 0.0.0.0/0 198.18.1.1
+
+          interface Ethernet1/1
+            description dc-leaf1 Eth1/2
+            no switchport
+            ip address 198.19.3.13/30
+            no shutdown
+
+          interface Ethernet1/2
+            description dc-leaf2 Eth1/2
+            no switchport
+            ip address 198.19.3.17/30
+            no shutdown
+
+          interface Ethernet1/3
+            description dc-border1 Eth1/2
+            no switchport
+            ip address 198.19.3.21/30
+            no shutdown
+
+          interface Ethernet1/4
+            description dc-border2 Eth1/2
+            no switchport
+            ip address 198.19.3.29/30
+            no shutdown
+
+          interface mgmt0
+            vrf member management
+            ip address 198.18.1.116/24
+
+          interface loopback0
+            description Routing Loopback
+            ip address 198.19.1.12/32
+
+          line console
+            exec-timeout 0
+          line vty
+            exec-timeout 0
+          boot nxos bootflash:/nxos64-
+
+          no logging console
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n17
+    image_definition: null
+    label: dc-spine2
+    node_definition: nxosv9000
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - dc-spine
+    x: 1200
+    y: -40
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: mgmt0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: Ethernet1/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: Ethernet1/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: Ethernet1/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+  - boot_disk_size: null
+    configuration:
+      - name: nxos_config.txt
+        content: |-
+          !Command: show running-config
+
+          version 10.5(3) Bios:version
+          hostname dc-border1
+          vdc dc-border1 id 1
+            limit-resource vlan minimum 16 maximum 4094
+            limit-resource vrf minimum 2 maximum 4096
+            limit-resource port-channel minimum 0 maximum 511
+            limit-resource m4route-mem minimum 58 maximum 58
+            limit-resource m6route-mem minimum 8 maximum 8
+
+          feature lldp
+
+          no password strength-check
+          username admin password 5 $5$KHODLK$EykfFL5opVyI/8EhK3WzsYL9djgBCuHwP2oGtG6dYR4  role network-admin
+          username cisco password 5 $5$AEAAJB$IGXd9RG4GcNKnLW/8NP7qIFfqNCOeKc0p2GRGcfBqPB  role network-admin
+          username cisco passphrase  lifetime 99999 warntime 14 gracetime 3
+          username net-admin password 5 $5$PFHBCB$VU2cDo6273zhZZQ9oosMeUr4PMevFf/3m2c5BwLdV.3  role network-operator
+          username net-admin role network-admin
+          username net-admin passphrase  lifetime 99999 warntime 14 gracetime 3
+          ip domain-lookup
+          ip domain-name dcloud.cisco.com
+          crypto key generate rsa label dc-border1 modulus 2048
+          copp profile strict
+          snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
+          snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
+          snmp-server user net-admin network-admin
+          rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
+          rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
+          rmon event 3 log trap public description ERROR(3) owner PMON@ERROR
+          rmon event 4 log trap public description WARNING(4) owner PMON@WARNING
+          rmon event 5 log trap public description INFORMATION(5) owner PMON@INFO
+
+          vlan 1
+
+          vrf context management
+            ip route 0.0.0.0/0 198.18.1.1
+
+          interface Ethernet1/1
+            description dc-spine1 Eth1/3
+            no switchport
+            ip address 198.19.3.10/30
+            no shutdown
+
+          interface Ethernet1/2
+            description dc-spine2 Eth1/3
+            no switchport
+            ip address 198.19.3.22/30
+            no shutdown
+
+          interface Ethernet1/3
+            description core1 Eth1/7
+            no switchport
+            ip address 198.19.2.98/30
+            no shutdown
+
+          interface Ethernet1/4
+            description core2 Eth1/7
+            no switchport
+            ip address 198.19.2.102/30
+            no shutdown
+
+          interface mgmt0
+            vrf member management
+            ip address 198.18.1.117/24
+
+          interface loopback0
+            description Routing Loopback
+            ip address 198.19.1.13/32
+
+          line console
+            exec-timeout 0
+          line vty
+            exec-timeout 0
+          boot nxos bootflash:/nxos64-
+
+          no logging console
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n18
+    image_definition: null
+    label: dc-border1
+    node_definition: nxosv9000
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - dc-border
+    x: 960
+    y: -280
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: mgmt0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: Ethernet1/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: Ethernet1/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: Ethernet1/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+  - boot_disk_size: null
+    configuration:
+      - name: nxos_config.txt
+        content: |-
+          !Command: show running-config
+
+          version 10.5(3) Bios:version
+          hostname dc-border2
+          vdc dc-border2 id 1
+            limit-resource vlan minimum 16 maximum 4094
+            limit-resource vrf minimum 2 maximum 4096
+            limit-resource port-channel minimum 0 maximum 511
+            limit-resource m4route-mem minimum 58 maximum 58
+            limit-resource m6route-mem minimum 8 maximum 8
+
+          feature lldp
+
+          no password strength-check
+          username admin password 5 $5$KHODLK$EykfFL5opVyI/8EhK3WzsYL9djgBCuHwP2oGtG6dYR4  role network-admin
+          username cisco password 5 $5$AEAAJB$IGXd9RG4GcNKnLW/8NP7qIFfqNCOeKc0p2GRGcfBqPB  role network-admin
+          username cisco passphrase  lifetime 99999 warntime 14 gracetime 3
+          username net-admin password 5 $5$PFHBCB$VU2cDo6273zhZZQ9oosMeUr4PMevFf/3m2c5BwLdV.3  role network-operator
+          username net-admin role network-admin
+          username net-admin passphrase  lifetime 99999 warntime 14 gracetime 3
+          ip domain-lookup
+          ip domain-name dcloud.cisco.com
+          crypto key generate rsa label dc-border2 modulus 2048
+          copp profile strict
+          snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
+          snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
+          snmp-server user net-admin network-admin
+          rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
+          rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
+          rmon event 3 log trap public description ERROR(3) owner PMON@ERROR
+          rmon event 4 log trap public description WARNING(4) owner PMON@WARNING
+          rmon event 5 log trap public description INFORMATION(5) owner PMON@INFO
+
+          vlan 1
+
+          vrf context management
+            ip route 0.0.0.0/0 198.18.1.1
+
+          interface Ethernet1/1
+            description dc-spine1 Eth1/4
+            no switchport
+            ip address 198.19.3.26/30
+            no shutdown
+
+          interface Ethernet1/2
+            description dc-spine2 Eth1/4
+            no switchport
+            ip address 198.19.3.30/30
+            no shutdown
+
+          interface Ethernet1/3
+            description core1 Eth1/6
+            no switchport
+            ip address 198.19.2.106/30
+            no shutdown
+
+          interface Ethernet1/4
+            description core2 Eth1/6
+            no switchport
+            ip address 198.19.2.110/30
+            no shutdown
+
+          interface mgmt0
+            vrf member management
+            ip address 198.18.1.120/24
+
+          interface loopback0
+            description Routing Loopback
+            ip address 198.19.1.16/32
+
+          line console
+            exec-timeout 0
+          line vty
+            exec-timeout 0
+          boot nxos bootflash:/nxos64-
+
+          no logging console
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n19
+    image_definition: null
+    label: dc-border2
+    node_definition: nxosv9000
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - dc-border
+    x: 1200
+    y: -280
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: mgmt0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: Ethernet1/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: Ethernet1/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: Ethernet1/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+  - boot_disk_size: null
+    configuration:
+      - name: nxos_config.txt
+        content: |-
+          !Command: show running-config
+
+          version 10.5(3) Bios:version
+          hostname dc-leaf1
+          vdc dc-leaf1 id 1
+            limit-resource vlan minimum 16 maximum 4094
+            limit-resource vrf minimum 2 maximum 4096
+            limit-resource port-channel minimum 0 maximum 511
+            limit-resource m4route-mem minimum 58 maximum 58
+            limit-resource m6route-mem minimum 8 maximum 8
+
+          feature lldp
+
+          no password strength-check
+          username admin password 5 $5$KHODLK$EykfFL5opVyI/8EhK3WzsYL9djgBCuHwP2oGtG6dYR4  role network-admin
+          username cisco password 5 $5$AEAAJB$IGXd9RG4GcNKnLW/8NP7qIFfqNCOeKc0p2GRGcfBqPB  role network-admin
+          username cisco passphrase  lifetime 99999 warntime 14 gracetime 3
+          username net-admin password 5 $5$PFHBCB$VU2cDo6273zhZZQ9oosMeUr4PMevFf/3m2c5BwLdV.3  role network-operator
+          username net-admin role network-admin
+          username net-admin passphrase  lifetime 99999 warntime 14 gracetime 3
+          ip domain-lookup
+          ip domain-name dcloud.cisco.com
+          crypto key generate rsa label dc-leaf1 modulus 2048
+          copp profile strict
+          snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
+          snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
+          snmp-server user net-admin network-admin
+          rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
+          rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
+          rmon event 3 log trap public description ERROR(3) owner PMON@ERROR
+          rmon event 4 log trap public description WARNING(4) owner PMON@WARNING
+          rmon event 5 log trap public description INFORMATION(5) owner PMON@INFO
+
+          vlan 1
+
+          vrf context management
+            ip route 0.0.0.0/0 198.18.1.1
+
+          interface Ethernet1/1
+            description dc-spine1 Eth1/1
+            no switchport
+            ip address 198.19.3.2/30
+            no shutdown
+
+          interface Ethernet1/2
+            description dc-spine2 Eth1/1
+            no switchport
+            ip address 198.19.3.14/30
+            no shutdown
+
+          interface mgmt0
+            vrf member management
+            ip address 198.18.1.118/24
+
+          interface loopback0
+            description Routing Loopback
+            ip address 198.19.1.14/32
+
+          line console
+            exec-timeout 0
+          line vty
+            exec-timeout 0
+          boot nxos bootflash:/nxos64-
+
+          no logging console
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n20
+    image_definition: null
+    label: dc-leaf1
+    node_definition: nxosv9000
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - dc-leaf
+    x: 960
+    y: 200
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: mgmt0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: Ethernet1/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: Ethernet1/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: Ethernet1/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: Ethernet1/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: Ethernet1/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: Ethernet1/7
+        mac_address: null
+        type: physical
+        slot: 7
+  - boot_disk_size: null
+    configuration:
+      - name: nxos_config.txt
+        content: |-
+          !Command: show running-config
+
+          version 10.5(3) Bios:version
+          hostname dc-leaf2
+          vdc dc-leaf2 id 1
+            limit-resource vlan minimum 16 maximum 4094
+            limit-resource vrf minimum 2 maximum 4096
+            limit-resource port-channel minimum 0 maximum 511
+            limit-resource m4route-mem minimum 58 maximum 58
+            limit-resource m6route-mem minimum 8 maximum 8
+
+          feature lldp
+
+          no password strength-check
+          username admin password 5 $5$KHODLK$EykfFL5opVyI/8EhK3WzsYL9djgBCuHwP2oGtG6dYR4  role network-admin
+          username cisco password 5 $5$AEAAJB$IGXd9RG4GcNKnLW/8NP7qIFfqNCOeKc0p2GRGcfBqPB  role network-admin
+          username cisco passphrase  lifetime 99999 warntime 14 gracetime 3
+          username net-admin password 5 $5$PFHBCB$VU2cDo6273zhZZQ9oosMeUr4PMevFf/3m2c5BwLdV.3  role network-operator
+          username net-admin role network-admin
+          username net-admin passphrase  lifetime 99999 warntime 14 gracetime 3
+          ip domain-lookup
+          ip domain-name dcloud.cisco.com
+          crypto key generate rsa label dc-leaf2 modulus 2048
+          copp profile strict
+          snmp-server user admin network-admin auth md5 532007C6AC4AEBDC29076BEFEB7D56023538 priv aes-128 004575ABD72B8DA1490946CE79FACB8B1803 localizedV2key
+          snmp-server user cisco network-admin auth md5 320CE342FF45E59BA144C2AF5B673C761C26 priv aes-128 056F8675EC70E9A68070F48F74B4F99BA713 localizedV2key
+          snmp-server user net-admin network-operator auth md5 C1sco12345 priv aes-128 C1sco12345
+          snmp-server user net-admin network-admin
+          rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
+          rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
+          rmon event 3 log trap public description ERROR(3) owner PMON@ERROR
+          rmon event 4 log trap public description WARNING(4) owner PMON@WARNING
+          rmon event 5 log trap public description INFORMATION(5) owner PMON@INFO
+
+          vlan 1
+
+          vrf context management
+            ip route 0.0.0.0/0 198.18.1.1
+
+          interface Ethernet1/1
+            description dc-spine1 Eth1/2
+            no switchport
+            ip address 198.19.3.6/30
+            no shutdown
+
+          interface Ethernet1/2
+            description dc-spine2 Eth1/2
+            no switchport
+            ip address 198.19.3.18/30
+            no shutdown
+
+          interface mgmt0
+            vrf member management
+            ip address 198.18.1.119/24
+
+          interface loopback0
+            description Routing Loopback
+            ip address 198.19.1.15/32
+
+          line console
+            exec-timeout 0
+          line vty
+            exec-timeout 0
+          boot nxos bootflash:/nxos64-
+
+          no logging console
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n21
+    image_definition: null
+    label: dc-leaf2
+    node_definition: nxosv9000
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - dc-leaf
+    x: 1200
+    y: 200
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: mgmt0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: Ethernet1/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: Ethernet1/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: Ethernet1/3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i5
+        label: Ethernet1/4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i6
+        label: Ethernet1/5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i7
+        label: Ethernet1/6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i8
+        label: Ethernet1/7
+        mac_address: null
+        type: physical
+        slot: 7
+  - boot_disk_size: null
+    configuration: []
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: true
+    id: n22
+    image_definition: null
+    label: dc-mgmt-sw
+    node_definition: unmanaged_switch
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags: []
+    x: 1000
+    y: -520
+    interfaces:
+      - id: i0
+        label: port0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i1
+        label: port1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i2
+        label: port2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i3
+        label: port3
+        mac_address: null
+        type: physical
+        slot: 3
+      - id: i4
+        label: port4
+        mac_address: null
+        type: physical
+        slot: 4
+      - id: i5
+        label: port5
+        mac_address: null
+        type: physical
+        slot: 5
+      - id: i6
+        label: port6
+        mac_address: null
+        type: physical
+        slot: 6
+      - id: i7
+        label: port7
+        mac_address: null
+        type: physical
+        slot: 7
+      - id: i8
+        label: port8
+        mac_address: null
+        type: physical
+        slot: 8
+      - id: i9
+        label: port9
+        mac_address: null
+        type: physical
+        slot: 9
+      - id: i10
+        label: port10
+        mac_address: null
+        type: physical
+        slot: 10
+      - id: i11
+        label: port11
+        mac_address: null
+        type: physical
+        slot: 11
+      - id: i12
+        label: port12
+        mac_address: null
+        type: physical
+        slot: 12
+      - id: i13
+        label: port13
+        mac_address: null
+        type: physical
+        slot: 13
+      - id: i14
+        label: port14
+        mac_address: null
+        type: physical
+        slot: 14
+      - id: i15
+        label: port15
+        mac_address: null
+        type: physical
+        slot: 15
+      - id: i16
+        label: port16
+        mac_address: null
+        type: physical
+        slot: 16
+      - id: i17
+        label: port17
+        mac_address: null
+        type: physical
+        slot: 17
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname dc-red01
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          # LACP bond across dc-leaf1 and dc-leaf2 (vPC port-channel on the leaves)
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          modprobe bonding 2>/dev/null
+          ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast
+          ip link set dev eth0 down
+          ip link set dev eth1 down
+          ip link set dev eth0 master bond0
+          ip link set dev eth1 master bond0
+          ip link set dev bond0 address 00:00:00:20:10:10
+          ip link set dev bond0 up
+          ip addr add 10.200.10.10/24 dev bond0
+          ip route add default via 10.200.10.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n23
+    image_definition: null
+    label: dc-red01
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - red
+    x: 900
+    y: 440
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i1
+        label: eth1
+        mac_address: null
+        type: physical
+        slot: 1
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname dc-green01
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          # LACP bond across dc-leaf1 and dc-leaf2 (vPC port-channel on the leaves)
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          modprobe bonding 2>/dev/null
+          ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast
+          ip link set dev eth0 down
+          ip link set dev eth1 down
+          ip link set dev eth0 master bond0
+          ip link set dev eth1 master bond0
+          ip link set dev bond0 address 00:00:00:20:20:10
+          ip link set dev bond0 up
+          ip addr add 10.200.20.10/24 dev bond0
+          ip route add default via 10.200.20.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n24
+    image_definition: null
+    label: dc-green01
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - green
+    x: 1080
+    y: 440
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i1
+        label: eth1
+        mac_address: null
+        type: physical
+        slot: 1
+  - boot_disk_size: null
+    configuration:
+      - name: node.cfg
+        content: |-
+          # this is a shell script which will be sourced at boot
+          hostname dc-blue01
+          # configurable user account
+          USERNAME=cisco
+          PASSWORD=cisco
+
+          # LACP bond across dc-leaf1 and dc-leaf2 (vPC port-channel on the leaves)
+          kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
+          modprobe bonding 2>/dev/null
+          ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast
+          ip link set dev eth0 down
+          ip link set dev eth1 down
+          ip link set dev eth0 master bond0
+          ip link set dev eth1 master bond0
+          ip link set dev bond0 address 00:00:00:20:30:10
+          ip link set dev bond0 up
+          ip addr add 10.200.30.10/24 dev bond0
+          ip route add default via 10.200.30.1
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n25
+    image_definition: null
+    label: dc-blue01
+    node_definition: alpine
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags:
+      - DC Fabric
+      - blue
+    x: 1260
+    y: 440
+    interfaces:
+      - id: i0
+        label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i1
+        label: eth1
+        mac_address: null
+        type: physical
+        slot: 1
+links:
+  - id: l0
+    n1: n3
+    n2: n1
+    i1: i2
+    i2: i2
+    conditioning: {}
+    label: leaf1-GigabitEthernet1/0/1<->spine1-GigabitEthernet1/0/1
+  - id: l1
+    n1: n2
+    n2: n1
+    i1: i2
+    i2: i3
+    conditioning: {}
+    label: leaf2-GigabitEthernet1/0/1<->spine1-GigabitEthernet1/0/2
+  - id: l2
+    n1: n3
+    n2: n6
+    i1: i3
+    i2: i2
+    conditioning: {}
+    label: leaf1-GigabitEthernet1/0/2<->spine2-GigabitEthernet1/0/1
+  - id: l3
+    n1: n2
+    n2: n6
+    i1: i3
+    i2: i3
+    conditioning: {}
+    label: leaf2-GigabitEthernet1/0/2<->spine2-GigabitEthernet1/0/2
+  - id: l4
+    n1: n1
+    n2: n7
+    i1: i6
+    i2: i2
+    conditioning: {}
+    label: spine1-GigabitEthernet1/0/5<->core1-Ethernet1/1
+  - id: l5
+    n1: n1
+    n2: n8
+    i1: i7
+    i2: i2
+    conditioning: {}
+    label: spine1-GigabitEthernet1/0/6<->core2-Ethernet1/1
+  - id: l6
+    n1: n6
+    n2: n7
+    i1: i6
+    i2: i3
+    conditioning: {}
+    label: spine2-GigabitEthernet1/0/5<->core1-Ethernet1/2
+  - id: l7
+    n1: n6
+    n2: n8
+    i1: i7
+    i2: i3
+    conditioning: {}
+    label: spine2-GigabitEthernet1/0/6<->core2-Ethernet1/2
+  - id: l8
+    n1: n7
+    n2: n8
+    i1: i6
+    i2: i6
+    conditioning: {}
+    label: core1-Ethernet1/5<->core2-Ethernet1/5
+  - id: l9
+    n1: n5
+    n2: n3
+    i1: i0
+    i2: i4
+    conditioning: {}
+    label: red01-eth0<->leaf1-GigabitEthernet1/0/3
+  - id: l10
+    n1: n4
+    n2: n2
+    i1: i0
+    i2: i4
+    conditioning: {}
+    label: red02-eth0<->leaf2-GigabitEthernet1/0/3
+  - id: l11
+    n1: n9
+    n2: n3
+    i1: i0
+    i2: i6
+    conditioning: {}
+    label: blue01-eth0<->leaf1-GigabitEthernet1/0/5
+  - id: l12
+    n1: n11
+    n2: n2
+    i1: i0
+    i2: i6
+    conditioning: {}
+    label: blue02-eth0<->leaf2-GigabitEthernet1/0/5
+  - id: l13
+    n1: n10
+    n2: n3
+    i1: i0
+    i2: i7
+    conditioning: {}
+    label: green01-eth0<->leaf1-GigabitEthernet1/0/6
+  - id: l14
+    n1: n13
+    n2: n2
+    i1: i0
+    i2: i7
+    conditioning: {}
+    label: green02(dhcp)-eth0<->leaf2-GigabitEthernet1/0/6
+  - id: l15
+    n1: n14
+    n2: n3
+    i1: i0
+    i2: i8
+    conditioning: {}
+    label: blue03(dhcp)-eth0<->leaf1-GigabitEthernet1/0/7
+  - id: l16
+    n1: n15
+    n2: n2
+    i1: i0
+    i2: i8
+    conditioning: {}
+    label: green-03-eth0<->leaf2-GigabitEthernet1/0/7
+  - id: l17
+    n1: n16
+    n2: n22
+    i1: i1
+    i2: i1
+    conditioning: {}
+    label: dc-spine1-mgmt0<->dc-mgmt-sw-port1
+  - id: l18
+    n1: n17
+    n2: n22
+    i1: i1
+    i2: i2
+    conditioning: {}
+    label: dc-spine2-mgmt0<->dc-mgmt-sw-port2
+  - id: l19
+    n1: n18
+    n2: n22
+    i1: i1
+    i2: i3
+    conditioning: {}
+    label: dc-border1-mgmt0<->dc-mgmt-sw-port3
+  - id: l20
+    n1: n20
+    n2: n22
+    i1: i1
+    i2: i4
+    conditioning: {}
+    label: dc-leaf1-mgmt0<->dc-mgmt-sw-port4
+  - id: l21
+    n1: n21
+    n2: n22
+    i1: i1
+    i2: i5
+    conditioning: {}
+    label: dc-leaf2-mgmt0<->dc-mgmt-sw-port5
+  - id: l22
+    n1: n16
+    n2: n20
+    i1: i2
+    i2: i2
+    conditioning: {}
+    label: dc-spine1-Ethernet1/1<->dc-leaf1-Ethernet1/1
+  - id: l23
+    n1: n16
+    n2: n21
+    i1: i3
+    i2: i2
+    conditioning: {}
+    label: dc-spine1-Ethernet1/2<->dc-leaf2-Ethernet1/1
+  - id: l24
+    n1: n16
+    n2: n18
+    i1: i4
+    i2: i2
+    conditioning: {}
+    label: dc-spine1-Ethernet1/3<->dc-border1-Ethernet1/1
+  - id: l25
+    n1: n17
+    n2: n20
+    i1: i2
+    i2: i3
+    conditioning: {}
+    label: dc-spine2-Ethernet1/1<->dc-leaf1-Ethernet1/2
+  - id: l26
+    n1: n17
+    n2: n21
+    i1: i3
+    i2: i3
+    conditioning: {}
+    label: dc-spine2-Ethernet1/2<->dc-leaf2-Ethernet1/2
+  - id: l27
+    n1: n17
+    n2: n18
+    i1: i4
+    i2: i3
+    conditioning: {}
+    label: dc-spine2-Ethernet1/3<->dc-border1-Ethernet1/2
+  - id: l28
+    n1: n7
+    n2: n18
+    i1: i8
+    i2: i4
+    conditioning: {}
+    label: core1-Ethernet1/7<->dc-border1-Ethernet1/3
+  - id: l29
+    n1: n8
+    n2: n18
+    i1: i8
+    i2: i5
+    conditioning: {}
+    label: core2-Ethernet1/7<->dc-border1-Ethernet1/4
+  - id: l30
+    n1: n20
+    n2: n21
+    i1: i4
+    i2: i4
+    conditioning: {}
+    label: dc-leaf1-Ethernet1/3<->dc-leaf2-Ethernet1/3
+  - id: l31
+    n1: n20
+    n2: n21
+    i1: i5
+    i2: i5
+    conditioning: {}
+    label: dc-leaf1-Ethernet1/4<->dc-leaf2-Ethernet1/4
+  - id: l32
+    n1: n23
+    n2: n20
+    i1: i0
+    i2: i6
+    conditioning: {}
+    label: dc-red01-eth0<->dc-leaf1-Ethernet1/5
+  - id: l33
+    n1: n23
+    n2: n21
+    i1: i1
+    i2: i6
+    conditioning: {}
+    label: dc-red01-eth1<->dc-leaf2-Ethernet1/5
+  - id: l34
+    n1: n24
+    n2: n20
+    i1: i0
+    i2: i7
+    conditioning: {}
+    label: dc-green01-eth0<->dc-leaf1-Ethernet1/6
+  - id: l35
+    n1: n24
+    n2: n21
+    i1: i1
+    i2: i7
+    conditioning: {}
+    label: dc-green01-eth1<->dc-leaf2-Ethernet1/6
+  - id: l36
+    n1: n25
+    n2: n20
+    i1: i0
+    i2: i8
+    conditioning: {}
+    label: dc-blue01-eth0<->dc-leaf1-Ethernet1/7
+  - id: l37
+    n1: n25
+    n2: n21
+    i1: i1
+    i2: i8
+    conditioning: {}
+    label: dc-blue01-eth1<->dc-leaf2-Ethernet1/7
+  - id: l38
+    n1: n12
+    n2: n7
+    i1: i2
+    i2: i4
+    conditioning: {}
+    label: dhcp-server-GigabitEthernet2<->core1-Ethernet1/3
+  - id: l39
+    n1: n12
+    n2: n8
+    i1: i3
+    i2: i4
+    conditioning: {}
+    label: dhcp-server-GigabitEthernet3<->core2-Ethernet1/3
+  - id: l40
+    n1: n19
+    n2: n22
+    i1: i1
+    i2: i6
+    conditioning: {}
+    label: dc-border2-mgmt0<->dc-mgmt-sw-port6
+  - id: l41
+    n1: n16
+    n2: n19
+    i1: i5
+    i2: i2
+    conditioning: {}
+    label: dc-spine1-Ethernet1/4<->dc-border2-Ethernet1/1
+  - id: l42
+    n1: n17
+    n2: n19
+    i1: i5
+    i2: i3
+    conditioning: {}
+    label: dc-spine2-Ethernet1/4<->dc-border2-Ethernet1/2
+  - id: l43
+    n1: n7
+    n2: n19
+    i1: i7
+    i2: i4
+    conditioning: {}
+    label: core1-Ethernet1/6<->dc-border2-Ethernet1/3
+  - id: l44
+    n1: n8
+    n2: n19
+    i1: i7
+    i2: i5
+    conditioning: {}
+    label: core2-Ethernet1/6<->dc-border2-Ethernet1/4
+  - id: l45
+    n1: n7
+    n2: n22
+    i1: i5
+    i2: i0
+    conditioning: {}
+    label: core1-Ethernet1/4<->dc-mgmt-sw-port0
+  - id: l46
+    n1: n8
+    n2: n22
+    i1: i5
+    i2: i7
+    conditioning: {}
+    label: core2-Ethernet1/4<->dc-mgmt-sw-port7
+  - id: l47
+    n1: n7
+    n2: n22
+    i1: i1
+    i2: i8
+    conditioning: {}
+    label: core1-mgmt0<->dc-mgmt-sw-port8
+  - id: l48
+    n1: n8
+    n2: n22
+    i1: i1
+    i2: i9
+    conditioning: {}
+    label: core2-mgmt0<->dc-mgmt-sw-port9
+  - id: l49
+    n1: n1
+    n2: n22
+    i1: i1
+    i2: i10
+    conditioning: {}
+    label: spine1-GigabitEthernet0/0<->dc-mgmt-sw-port10
+  - id: l50
+    n1: n6
+    n2: n22
+    i1: i1
+    i2: i11
+    conditioning: {}
+    label: spine2-GigabitEthernet0/0<->dc-mgmt-sw-port11
+  - id: l51
+    n1: n3
+    n2: n22
+    i1: i1
+    i2: i12
+    conditioning: {}
+    label: leaf1-GigabitEthernet0/0<->dc-mgmt-sw-port12
+  - id: l52
+    n1: n2
+    n2: n22
+    i1: i1
+    i2: i13
+    conditioning: {}
+    label: leaf2-GigabitEthernet0/0<->dc-mgmt-sw-port13
+  - id: l53
+    n1: n12
+    n2: n22
+    i1: i1
+    i2: i14
+    conditioning: {}
+    label: dhcp-server-GigabitEthernet1<->dc-mgmt-sw-port14
+  - id: l54
+    n1: n22
+    n2: n0
+    i1: i15
+    i2: i0
+    conditioning: {}
+    label: dc-mgmt-sw-port15<->ext-to-dcloud-port
+lab:
+  description: To be used for BGP EVPN Fabric Builds with GitOps via Ansible and or
+    Cisco Workflows
+  notes: ''
+  title: BGP EVPN Campus
+  node_staging:
+    enabled: false
+    start_remaining: true
+    abort_on_failure: false
+  version: 0.3.1

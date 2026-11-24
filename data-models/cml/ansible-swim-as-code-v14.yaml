@@ -301,7 +301,7 @@ smart_annotations:
   - tag: dc-border
     is_on: true
     padding: 35
-    label: dc-border
+    label: BORDER
     tag_offset_x: 0
     tag_offset_y: 0
     tag_size: 14
@@ -314,7 +314,7 @@ smart_annotations:
   - tag: dc-leaf
     is_on: true
     padding: 35
-    label: dc-leaf
+    label: LEAF
     tag_offset_x: 0
     tag_offset_y: 0
     tag_size: 14
@@ -327,7 +327,7 @@ smart_annotations:
   - tag: dc-spine
     is_on: true
     padding: 35
-    label: dc-spine
+    label: SPINE
     tag_offset_x: 0
     tag_offset_y: 0
     tag_size: 14
@@ -405,7 +405,7 @@ smart_annotations:
   - tag: leaf
     is_on: true
     padding: 35
-    label: edge node
+    label: ACCESS
     tag_offset_x: 0
     tag_offset_y: 0
     tag_size: 14
@@ -444,7 +444,7 @@ smart_annotations:
   - tag: spine
     is_on: true
     padding: 35
-    label: cp-border
+    label: DISTRIBUTION
     tag_offset_x: 0
     tag_offset_y: 0
     tag_size: 14
@@ -1496,159 +1496,6 @@ nodes:
         slot: 8
   - boot_disk_size: null
     configuration:
-      - name: ios_config.txt
-        content: "Building configuration...\n\nCurrent configuration : 3340 bytes\n\
-          !\n! Last configuration change at 17:32:17 UTC Tue Jul 8 2025\n!\nversion\
-          \ 17.12\nservice timestamps debug datetime msec\nservice timestamps log\
-          \ datetime msec\n!\nhostname ios-l2\n!\nboot-start-marker\nboot-end-marker\n\
-          !\n!\nno logging console\nno aaa new-model\n!\n!\n!\n!\n!\n!\n!\n!\n!\n\
-          !\n!\n!\n!\nip audit notify log\nip audit po max-events 100\nip cef\nlogin\
-          \ on-success log\nno ipv6 cef\n!\n!\n!\n!\n!\n!\n!\nvtp version 1\nmultilink\
-          \ bundle-name authenticated\n!\ncrypto pki trustpoint TP-self-signed-131184644\n\
-          \ enrollment selfsigned\n subject-name cn=IOS-Self-Signed-Certificate-131184644\n\
-          \ revocation-check none\n rsakeypair TP-self-signed-131184644\n hash sha256\n\
-          !\n!\ncrypto pki certificate chain TP-self-signed-131184644\n certificate\
-          \ self-signed 01\n  3082032E 30820216 A0030201 02020101 300D0609 2A864886\
-          \ F70D0101 0B050030\n  30312E30 2C060355 04030C25 494F532D 53656C66 2D536967\
-          \ 6E65642D 43657274\n  69666963 6174652D 31333131 38343634 34301E17 0D323530\
-          \ 36303231 35323632\n  355A170D 33353036 30323135 32363235 5A303031 2E302C06\
-          \ 03550403 0C25494F\n  532D5365 6C662D53 69676E65 642D4365 72746966 69636174\
-          \ 652D3133 31313834\n  36343430 82012230 0D06092A 864886F7 0D010101 05000382\
-          \ 010F0030 82010A02\n  82010100 B24AAC2A 024606A2 9CD6D8C9 CB4578B3 5A2B786A\
-          \ F0C2E686 CD9F9FDC\n  52D4988C C28F6A5C 5D9C793C 30A3D83D 7CED0663 BEF24A28\
-          \ 32EAE751 2E23F198\n  49167D50 74B10CFE 389C3DA3 75DAB174 91C774A4 A768E7CE\
-          \ 92487695 653D83EE\n  FEBD7852 BFC11CC1 743ECC1E F4985229 2340993A C81718BB\
-          \ 52E6BC94 E60DF1C5\n  A87DD919 D3733D27 0614EBAE AB4945FE 98157771 790E0491\
-          \ BF56397D 0ACFD678\n  D5CB3632 F6F98210 DAF23E5A B7A06D49 1334496D B1B01AA3\
-          \ 64AA8E88 6C8D301C\n  47368B85 6B9E5A65 24E7D8CE D0B452D5 3547DCD7 4C179F7B\
-          \ 80E3F43F 183B4000\n  50204EB8 96AB67E1 BFE2B83C ADBE80B9 16A59304 17BFDCB6\
-          \ 4C05EE11 EE8A8BBB\n  60AD39F7 02030100 01A35330 51301D06 03551D0E 04160414\
-          \ 5839C398 7BDBCF64\n  1809E974 7CAF4B54 3EF87CF3 301F0603 551D2304 18301680\
-          \ 145839C3 987BDBCF\n  641809E9 747CAF4B 543EF87C F3300F06 03551D13 0101FF04\
-          \ 05300301 01FF300D\n  06092A86 4886F70D 01010B05 00038201 01001BDE 7DC633B7\
-          \ 926FF89A 14209232\n  8E5EB7E6 43697933 779B334B B365B4E1 E7E5DBFA 56AD98E9\
-          \ 5E74FCA9 01DF5916\n  7AD06662 81F71F04 F5B5E9A5 0D2EF1F6 6C66F355 B9268303\
-          \ 674D5D14 4319B269\n  526641D9 4C41A6C1 4B4713C5 8427895B 1E1969EB 5ACF970B\
-          \ E214C0F1 3E750314\n  CBA720E0 A99FA080 49898191 051AD782 764C3263 F1250BBE\
-          \ 703366B0 842145DB\n  E6E2800B CAD8FDF9 32CC79CC 12774DEC 6E897AA6 133085B7\
-          \ 4F92C4E5 147307CF\n  954E8865 18E9B88B 49218210 ABEFBECA 279E12EB 2F0495AB\
-          \ 4FB0FEF4 C886839D\n  01C906B3 DF1EF752 C7ABCB65 277CE36A E20BB150 E3E72698\
-          \ DA536B8A 9A3EFF7B\n  36157773 A5B5682C A66EB419 7C33C880 DF8D\n  \tquit\n\
-          !\n!\nmemory free low-watermark processor 80589\n!\n!\nspanning-tree mode\
-          \ rapid-pvst\nspanning-tree extend system-id\n!\n!\nvlan internal allocation\
-          \ policy ascending\n!\n!\n!\n!\n!\ninterface Ethernet0/0\n!\ninterface Ethernet0/1\n\
-          !\ninterface Ethernet0/2\n!\ninterface Ethernet0/3\n!\ninterface Ethernet1/0\n\
-          !\ninterface Ethernet1/1\n!\ninterface Ethernet1/2\n!\ninterface Ethernet1/3\n\
-          !\ninterface Ethernet2/0\n!\ninterface Ethernet2/1\n!\ninterface Ethernet2/2\n\
-          !\ninterface Ethernet2/3\n!\nip forward-protocol nd\n!\n!\nip http server\n\
-          ip http secure-server\nip ssh bulk-mode 131072\n!\n!\n!\n!\n!\n!\ncontrol-plane\n\
-          !\n!\n!\nline con 0\n exec-timeout 0 0\n logging synchronous\nline aux 0\n\
-          line vty 0 4\n exec-timeout 0 0\n login\n transport input ssh\n!\n!\nend"
-    cpu_limit: null
-    cpus: null
-    data_volume: null
-    hide_links: true
-    id: n4
-    image_definition: null
-    label: iol-l2-0
-    node_definition: ioll2-xe
-    parameters: {}
-    priority: null
-    pyats:
-      username: null
-      password: null
-      enable_password: null
-    ram: null
-    tags: []
-    x: 988
-    y: -524
-    interfaces:
-      - id: i0
-        label: Loopback0
-        mac_address: null
-        type: loopback
-      - id: i1
-        label: Ethernet0/0
-        mac_address: null
-        type: physical
-        slot: 0
-      - id: i2
-        label: Ethernet0/1
-        mac_address: null
-        type: physical
-        slot: 1
-      - id: i3
-        label: Ethernet0/2
-        mac_address: null
-        type: physical
-        slot: 2
-      - id: i4
-        label: Ethernet0/3
-        mac_address: null
-        type: physical
-        slot: 3
-      - id: i5
-        label: Ethernet1/0
-        mac_address: null
-        type: physical
-        slot: 4
-      - id: i6
-        label: Ethernet1/1
-        mac_address: null
-        type: physical
-        slot: 5
-      - id: i7
-        label: Ethernet1/2
-        mac_address: null
-        type: physical
-        slot: 6
-      - id: i8
-        label: Ethernet1/3
-        mac_address: null
-        type: physical
-        slot: 7
-      - id: i9
-        label: Ethernet2/0
-        mac_address: null
-        type: physical
-        slot: 8
-      - id: i10
-        label: Ethernet2/1
-        mac_address: null
-        type: physical
-        slot: 9
-      - id: i11
-        label: Ethernet2/2
-        mac_address: null
-        type: physical
-        slot: 10
-      - id: i12
-        label: Ethernet2/3
-        mac_address: null
-        type: physical
-        slot: 11
-      - id: i13
-        label: Ethernet3/0
-        mac_address: null
-        type: physical
-        slot: 12
-      - id: i14
-        label: Ethernet3/1
-        mac_address: null
-        type: physical
-        slot: 13
-      - id: i15
-        label: Ethernet3/2
-        mac_address: null
-        type: physical
-        slot: 14
-      - id: i16
-        label: Ethernet3/3
-        mac_address: null
-        type: physical
-        slot: 15
-  - boot_disk_size: null
-    configuration:
       - name: node.cfg
         content: |-
           # this is a shell script which will be sourced at boot
@@ -1666,7 +1513,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n5
+    id: n4
     image_definition: null
     label: red02
     node_definition: alpine
@@ -1707,7 +1554,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n6
+    id: n5
     image_definition: null
     label: red01
     node_definition: alpine
@@ -2012,7 +1859,7 @@ nodes:
     cpus: 6
     data_volume: null
     hide_links: false
-    id: n7
+    id: n6
     image_definition: null
     label: spine2
     node_definition: cat9000v-q200
@@ -2546,7 +2393,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n8
+    id: n7
     image_definition: null
     label: core1
     node_definition: nxosv9000
@@ -3072,7 +2919,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n9
+    id: n8
     image_definition: null
     label: core2
     node_definition: nxosv9000
@@ -3151,7 +2998,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n10
+    id: n9
     image_definition: null
     label: blue01
     node_definition: alpine
@@ -3191,7 +3038,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n11
+    id: n10
     image_definition: null
     label: green01
     node_definition: alpine
@@ -3231,7 +3078,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n12
+    id: n11
     image_definition: null
     label: blue02
     node_definition: alpine
@@ -3374,7 +3221,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n13
+    id: n12
     image_definition: null
     label: dhcp-server
     node_definition: cat8000v
@@ -3439,7 +3286,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n14
+    id: n13
     image_definition: null
     label: green02(dhcp)
     node_definition: alpine
@@ -3488,7 +3335,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n15
+    id: n14
     image_definition: null
     label: blue03(dhcp)
     node_definition: alpine
@@ -3528,7 +3375,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n16
+    id: n15
     image_definition: null
     label: green-03
     node_definition: alpine
@@ -3635,7 +3482,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n17
+    id: n16
     image_definition: null
     label: dc-spine1
     node_definition: nxosv9000
@@ -3767,7 +3614,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n18
+    id: n17
     image_definition: null
     label: dc-spine2
     node_definition: nxosv9000
@@ -3899,7 +3746,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n19
+    id: n18
     image_definition: null
     label: dc-border1
     node_definition: nxosv9000
@@ -4031,7 +3878,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n20
+    id: n19
     image_definition: null
     label: dc-border2
     node_definition: nxosv9000
@@ -4151,7 +3998,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n21
+    id: n20
     image_definition: null
     label: dc-leaf1
     node_definition: nxosv9000
@@ -4286,7 +4133,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n22
+    id: n21
     image_definition: null
     label: dc-leaf2
     node_definition: nxosv9000
@@ -4353,7 +4200,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: true
-    id: n23
+    id: n22
     image_definition: null
     label: dc-mgmt-sw
     node_definition: unmanaged_switch
@@ -4365,7 +4212,7 @@ nodes:
       enable_password: null
     ram: null
     tags: []
-    x: 920
+    x: 1000
     y: -520
     interfaces:
       - id: i0
@@ -4403,6 +4250,51 @@ nodes:
         mac_address: null
         type: physical
         slot: 6
+      - id: i7
+        label: port7
+        mac_address: null
+        type: physical
+        slot: 7
+      - id: i8
+        label: port8
+        mac_address: null
+        type: physical
+        slot: 8
+      - id: i9
+        label: port9
+        mac_address: null
+        type: physical
+        slot: 9
+      - id: i10
+        label: port10
+        mac_address: null
+        type: physical
+        slot: 10
+      - id: i11
+        label: port11
+        mac_address: null
+        type: physical
+        slot: 11
+      - id: i12
+        label: port12
+        mac_address: null
+        type: physical
+        slot: 12
+      - id: i13
+        label: port13
+        mac_address: null
+        type: physical
+        slot: 13
+      - id: i14
+        label: port14
+        mac_address: null
+        type: physical
+        slot: 14
+      - id: i15
+        label: port15
+        mac_address: null
+        type: physical
+        slot: 15
   - boot_disk_size: null
     configuration:
       - name: node.cfg
@@ -4416,17 +4308,9 @@ nodes:
           # LACP bond across dc-leaf1 and dc-leaf2 (vPC port-channel on the leaves)
           kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
           modprobe bonding 2>/dev/null
-          # BusyBox ip cannot set bond options, so set them in sysfs while bond0 is down with no slaves.
-          [ -d /sys/class/net/bond0 ] || echo +bond0 > /sys/class/net/bonding_masters
-          ip link set dev bond0 down
-          echo 802.3ad > /sys/class/net/bond0/bonding/mode
-          echo fast > /sys/class/net/bond0/bonding/lacp_rate
-          echo 100 > /sys/class/net/bond0/bonding/miimon
+          ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast
           ip link set dev eth0 down
           ip link set dev eth1 down
-          # 802.3ad keeps a slave down until it reports speed/duplex; CML virtio NICs report none.
-          ethtool -s eth0 speed 10000 duplex full
-          ethtool -s eth1 speed 10000 duplex full
           ip link set dev eth0 master bond0
           ip link set dev eth1 master bond0
           ip link set dev bond0 address 00:00:00:20:10:10
@@ -4437,7 +4321,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n24
+    id: n23
     image_definition: null
     label: dc-red01
     node_definition: alpine
@@ -4477,17 +4361,9 @@ nodes:
           # LACP bond across dc-leaf1 and dc-leaf2 (vPC port-channel on the leaves)
           kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
           modprobe bonding 2>/dev/null
-          # BusyBox ip cannot set bond options, so set them in sysfs while bond0 is down with no slaves.
-          [ -d /sys/class/net/bond0 ] || echo +bond0 > /sys/class/net/bonding_masters
-          ip link set dev bond0 down
-          echo 802.3ad > /sys/class/net/bond0/bonding/mode
-          echo fast > /sys/class/net/bond0/bonding/lacp_rate
-          echo 100 > /sys/class/net/bond0/bonding/miimon
+          ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast
           ip link set dev eth0 down
           ip link set dev eth1 down
-          # 802.3ad keeps a slave down until it reports speed/duplex; CML virtio NICs report none.
-          ethtool -s eth0 speed 10000 duplex full
-          ethtool -s eth1 speed 10000 duplex full
           ip link set dev eth0 master bond0
           ip link set dev eth1 master bond0
           ip link set dev bond0 address 00:00:00:20:20:10
@@ -4498,7 +4374,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n25
+    id: n24
     image_definition: null
     label: dc-green01
     node_definition: alpine
@@ -4538,17 +4414,9 @@ nodes:
           # LACP bond across dc-leaf1 and dc-leaf2 (vPC port-channel on the leaves)
           kill $(cat /var/run/udhcpc.eth0.pid 2>/dev/null) 2>/dev/null
           modprobe bonding 2>/dev/null
-          # BusyBox ip cannot set bond options, so set them in sysfs while bond0 is down with no slaves.
-          [ -d /sys/class/net/bond0 ] || echo +bond0 > /sys/class/net/bonding_masters
-          ip link set dev bond0 down
-          echo 802.3ad > /sys/class/net/bond0/bonding/mode
-          echo fast > /sys/class/net/bond0/bonding/lacp_rate
-          echo 100 > /sys/class/net/bond0/bonding/miimon
+          ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast
           ip link set dev eth0 down
           ip link set dev eth1 down
-          # 802.3ad keeps a slave down until it reports speed/duplex; CML virtio NICs report none.
-          ethtool -s eth0 speed 10000 duplex full
-          ethtool -s eth1 speed 10000 duplex full
           ip link set dev eth0 master bond0
           ip link set dev eth1 master bond0
           ip link set dev bond0 address 00:00:00:20:30:10
@@ -4559,7 +4427,7 @@ nodes:
     cpus: null
     data_volume: null
     hide_links: false
-    id: n26
+    id: n25
     image_definition: null
     label: dc-blue01
     node_definition: alpine
@@ -4588,397 +4456,390 @@ nodes:
         slot: 1
 links:
   - id: l0
-    n1: n4
-    n2: n0
-    i1: i1
-    i2: i0
-    conditioning: {}
-    label: iol-l2-0-Ethernet0/0<->ext-to-dcloud-port
-  - id: l1
-    n1: n3
-    n2: n4
-    i1: i1
-    i2: i2
-    conditioning: {}
-    label: leaf1-GigabitEthernet0/0<->iol-l2-0-Ethernet0/1
-  - id: l2
-    n1: n1
-    n2: n4
-    i1: i1
-    i2: i3
-    conditioning: {}
-    label: spine1-GigabitEthernet0/0<->iol-l2-0-Ethernet0/2
-  - id: l3
-    n1: n2
-    n2: n4
-    i1: i1
-    i2: i4
-    conditioning: {}
-    label: leaf2-GigabitEthernet0/0<->iol-l2-0-Ethernet0/3
-  - id: l4
     n1: n3
     n2: n1
     i1: i2
     i2: i2
     conditioning: {}
     label: leaf1-GigabitEthernet1/0/1<->spine1-GigabitEthernet1/0/1
-  - id: l5
+  - id: l1
     n1: n2
     n2: n1
     i1: i2
     i2: i3
     conditioning: {}
     label: leaf2-GigabitEthernet1/0/1<->spine1-GigabitEthernet1/0/2
-  - id: l6
-    n1: n7
-    n2: n4
-    i1: i1
-    i2: i5
-    conditioning: {}
-    label: spine2-GigabitEthernet0/0<->iol-l2-0-Ethernet1/0
-  - id: l7
+  - id: l2
     n1: n3
-    n2: n7
+    n2: n6
     i1: i3
     i2: i2
     conditioning: {}
     label: leaf1-GigabitEthernet1/0/2<->spine2-GigabitEthernet1/0/1
-  - id: l8
+  - id: l3
     n1: n2
-    n2: n7
+    n2: n6
     i1: i3
     i2: i3
     conditioning: {}
     label: leaf2-GigabitEthernet1/0/2<->spine2-GigabitEthernet1/0/2
-  - id: l9
-    n1: n8
-    n2: n4
-    i1: i1
-    i2: i8
-    conditioning: {}
-    label: core1-mgmt0<->iol-l2-0-Ethernet1/3
-  - id: l10
-    n1: n9
-    n2: n4
-    i1: i1
-    i2: i9
-    conditioning: {}
-    label: core2-mgmt0<->iol-l2-0-Ethernet2/0
-  - id: l11
+  - id: l4
     n1: n1
-    n2: n8
+    n2: n7
     i1: i6
     i2: i2
     conditioning: {}
     label: spine1-GigabitEthernet1/0/5<->core1-Ethernet1/1
-  - id: l12
+  - id: l5
     n1: n1
-    n2: n9
+    n2: n8
     i1: i7
     i2: i2
     conditioning: {}
     label: spine1-GigabitEthernet1/0/6<->core2-Ethernet1/1
-  - id: l13
-    n1: n7
-    n2: n8
+  - id: l6
+    n1: n6
+    n2: n7
     i1: i6
     i2: i3
     conditioning: {}
     label: spine2-GigabitEthernet1/0/5<->core1-Ethernet1/2
-  - id: l14
-    n1: n7
-    n2: n9
+  - id: l7
+    n1: n6
+    n2: n8
     i1: i7
     i2: i3
     conditioning: {}
     label: spine2-GigabitEthernet1/0/6<->core2-Ethernet1/2
-  - id: l15
-    n1: n13
-    n2: n4
-    i1: i1
-    i2: i11
-    conditioning: {}
-    label: dhcp-server-GigabitEthernet1<->iol-l2-0-Ethernet2/2
-  - id: l16
-    n1: n9
-    n2: n4
-    i1: i5
-    i2: i13
-    conditioning: {}
-    label: core2-Ethernet1/4<->iol-l2-0-Ethernet3/0
-  - id: l17
-    n1: n8
-    n2: n4
-    i1: i5
-    i2: i14
-    conditioning: {}
-    label: core1-Ethernet1/4<->iol-l2-0-Ethernet3/1
-  - id: l18
-    n1: n8
-    n2: n9
+  - id: l8
+    n1: n7
+    n2: n8
     i1: i6
     i2: i6
     conditioning: {}
     label: core1-Ethernet1/5<->core2-Ethernet1/5
-  - id: l19
-    n1: n6
+  - id: l9
+    n1: n5
     n2: n3
     i1: i0
     i2: i4
     conditioning: {}
     label: red01-eth0<->leaf1-GigabitEthernet1/0/3
-  - id: l20
-    n1: n5
+  - id: l10
+    n1: n4
     n2: n2
     i1: i0
     i2: i4
     conditioning: {}
     label: red02-eth0<->leaf2-GigabitEthernet1/0/3
-  - id: l21
-    n1: n10
+  - id: l11
+    n1: n9
     n2: n3
     i1: i0
     i2: i6
     conditioning: {}
     label: blue01-eth0<->leaf1-GigabitEthernet1/0/5
-  - id: l22
-    n1: n12
+  - id: l12
+    n1: n11
     n2: n2
     i1: i0
     i2: i6
     conditioning: {}
     label: blue02-eth0<->leaf2-GigabitEthernet1/0/5
-  - id: l23
-    n1: n11
+  - id: l13
+    n1: n10
     n2: n3
     i1: i0
     i2: i7
     conditioning: {}
     label: green01-eth0<->leaf1-GigabitEthernet1/0/6
-  - id: l24
-    n1: n14
+  - id: l14
+    n1: n13
     n2: n2
     i1: i0
     i2: i7
     conditioning: {}
     label: green02(dhcp)-eth0<->leaf2-GigabitEthernet1/0/6
-  - id: l25
-    n1: n15
+  - id: l15
+    n1: n14
     n2: n3
     i1: i0
     i2: i8
     conditioning: {}
     label: blue03(dhcp)-eth0<->leaf1-GigabitEthernet1/0/7
-  - id: l26
-    n1: n16
+  - id: l16
+    n1: n15
     n2: n2
     i1: i0
     i2: i8
     conditioning: {}
     label: green-03-eth0<->leaf2-GigabitEthernet1/0/7
-  - id: l27
-    n1: n4
-    n2: n23
-    i1: i16
-    i2: i0
-    conditioning: {}
-    label: iol-l2-0-Ethernet3/3<->dc-mgmt-sw-port0
-  - id: l28
-    n1: n17
-    n2: n23
+  - id: l17
+    n1: n16
+    n2: n22
     i1: i1
     i2: i1
     conditioning: {}
     label: dc-spine1-mgmt0<->dc-mgmt-sw-port1
-  - id: l29
-    n1: n18
-    n2: n23
+  - id: l18
+    n1: n17
+    n2: n22
     i1: i1
     i2: i2
     conditioning: {}
     label: dc-spine2-mgmt0<->dc-mgmt-sw-port2
-  - id: l30
-    n1: n19
-    n2: n23
+  - id: l19
+    n1: n18
+    n2: n22
     i1: i1
     i2: i3
     conditioning: {}
     label: dc-border1-mgmt0<->dc-mgmt-sw-port3
-  - id: l31
-    n1: n21
-    n2: n23
+  - id: l20
+    n1: n20
+    n2: n22
     i1: i1
     i2: i4
     conditioning: {}
     label: dc-leaf1-mgmt0<->dc-mgmt-sw-port4
-  - id: l32
-    n1: n22
-    n2: n23
+  - id: l21
+    n1: n21
+    n2: n22
     i1: i1
     i2: i5
     conditioning: {}
     label: dc-leaf2-mgmt0<->dc-mgmt-sw-port5
-  - id: l33
-    n1: n17
-    n2: n21
+  - id: l22
+    n1: n16
+    n2: n20
     i1: i2
     i2: i2
     conditioning: {}
     label: dc-spine1-Ethernet1/1<->dc-leaf1-Ethernet1/1
-  - id: l34
-    n1: n17
-    n2: n22
+  - id: l23
+    n1: n16
+    n2: n21
     i1: i3
     i2: i2
     conditioning: {}
     label: dc-spine1-Ethernet1/2<->dc-leaf2-Ethernet1/1
-  - id: l35
-    n1: n17
-    n2: n19
+  - id: l24
+    n1: n16
+    n2: n18
     i1: i4
     i2: i2
     conditioning: {}
     label: dc-spine1-Ethernet1/3<->dc-border1-Ethernet1/1
-  - id: l36
-    n1: n18
-    n2: n21
+  - id: l25
+    n1: n17
+    n2: n20
     i1: i2
     i2: i3
     conditioning: {}
     label: dc-spine2-Ethernet1/1<->dc-leaf1-Ethernet1/2
-  - id: l37
-    n1: n18
-    n2: n22
+  - id: l26
+    n1: n17
+    n2: n21
     i1: i3
     i2: i3
     conditioning: {}
     label: dc-spine2-Ethernet1/2<->dc-leaf2-Ethernet1/2
-  - id: l38
-    n1: n18
-    n2: n19
+  - id: l27
+    n1: n17
+    n2: n18
     i1: i4
     i2: i3
     conditioning: {}
     label: dc-spine2-Ethernet1/3<->dc-border1-Ethernet1/2
-  - id: l39
-    n1: n8
-    n2: n19
+  - id: l28
+    n1: n7
+    n2: n18
     i1: i8
     i2: i4
     conditioning: {}
     label: core1-Ethernet1/7<->dc-border1-Ethernet1/3
-  - id: l40
-    n1: n9
-    n2: n19
+  - id: l29
+    n1: n8
+    n2: n18
     i1: i8
     i2: i5
     conditioning: {}
     label: core2-Ethernet1/7<->dc-border1-Ethernet1/4
-  - id: l41
-    n1: n21
-    n2: n22
+  - id: l30
+    n1: n20
+    n2: n21
     i1: i4
     i2: i4
     conditioning: {}
     label: dc-leaf1-Ethernet1/3<->dc-leaf2-Ethernet1/3
-  - id: l42
-    n1: n21
-    n2: n22
+  - id: l31
+    n1: n20
+    n2: n21
     i1: i5
     i2: i5
     conditioning: {}
     label: dc-leaf1-Ethernet1/4<->dc-leaf2-Ethernet1/4
-  - id: l43
-    n1: n24
-    n2: n21
+  - id: l32
+    n1: n23
+    n2: n20
     i1: i0
     i2: i6
     conditioning: {}
     label: dc-red01-eth0<->dc-leaf1-Ethernet1/5
-  - id: l44
-    n1: n24
-    n2: n22
+  - id: l33
+    n1: n23
+    n2: n21
     i1: i1
     i2: i6
     conditioning: {}
     label: dc-red01-eth1<->dc-leaf2-Ethernet1/5
-  - id: l45
-    n1: n25
-    n2: n21
+  - id: l34
+    n1: n24
+    n2: n20
     i1: i0
     i2: i7
     conditioning: {}
     label: dc-green01-eth0<->dc-leaf1-Ethernet1/6
-  - id: l46
-    n1: n25
-    n2: n22
+  - id: l35
+    n1: n24
+    n2: n21
     i1: i1
     i2: i7
     conditioning: {}
     label: dc-green01-eth1<->dc-leaf2-Ethernet1/6
-  - id: l47
-    n1: n26
-    n2: n21
+  - id: l36
+    n1: n25
+    n2: n20
     i1: i0
     i2: i8
     conditioning: {}
     label: dc-blue01-eth0<->dc-leaf1-Ethernet1/7
-  - id: l48
-    n1: n26
-    n2: n22
+  - id: l37
+    n1: n25
+    n2: n21
     i1: i1
     i2: i8
     conditioning: {}
     label: dc-blue01-eth1<->dc-leaf2-Ethernet1/7
-  - id: l49
-    n1: n13
-    n2: n8
+  - id: l38
+    n1: n12
+    n2: n7
     i1: i2
     i2: i4
     conditioning: {}
     label: dhcp-server-GigabitEthernet2<->core1-Ethernet1/3
-  - id: l50
-    n1: n13
-    n2: n9
+  - id: l39
+    n1: n12
+    n2: n8
     i1: i3
     i2: i4
     conditioning: {}
     label: dhcp-server-GigabitEthernet3<->core2-Ethernet1/3
-  - id: l51
-    n1: n20
-    n2: n23
+  - id: l40
+    n1: n19
+    n2: n22
     i1: i1
     i2: i6
     conditioning: {}
     label: dc-border2-mgmt0<->dc-mgmt-sw-port6
-  - id: l52
-    n1: n17
-    n2: n20
+  - id: l41
+    n1: n16
+    n2: n19
     i1: i5
     i2: i2
     conditioning: {}
     label: dc-spine1-Ethernet1/4<->dc-border2-Ethernet1/1
-  - id: l53
-    n1: n18
-    n2: n20
+  - id: l42
+    n1: n17
+    n2: n19
     i1: i5
     i2: i3
     conditioning: {}
     label: dc-spine2-Ethernet1/4<->dc-border2-Ethernet1/2
-  - id: l54
-    n1: n8
-    n2: n20
+  - id: l43
+    n1: n7
+    n2: n19
     i1: i7
     i2: i4
     conditioning: {}
     label: core1-Ethernet1/6<->dc-border2-Ethernet1/3
-  - id: l55
-    n1: n9
-    n2: n20
+  - id: l44
+    n1: n8
+    n2: n19
     i1: i7
     i2: i5
     conditioning: {}
     label: core2-Ethernet1/6<->dc-border2-Ethernet1/4
+  - id: l45
+    n1: n7
+    n2: n22
+    i1: i5
+    i2: i0
+    conditioning: {}
+    label: core1-Ethernet1/4<->dc-mgmt-sw-port0
+  - id: l46
+    n1: n8
+    n2: n22
+    i1: i5
+    i2: i7
+    conditioning: {}
+    label: core2-Ethernet1/4<->dc-mgmt-sw-port7
+  - id: l47
+    n1: n7
+    n2: n22
+    i1: i1
+    i2: i8
+    conditioning: {}
+    label: core1-mgmt0<->dc-mgmt-sw-port8
+  - id: l48
+    n1: n8
+    n2: n22
+    i1: i1
+    i2: i9
+    conditioning: {}
+    label: core2-mgmt0<->dc-mgmt-sw-port9
+  - id: l49
+    n1: n1
+    n2: n22
+    i1: i1
+    i2: i10
+    conditioning: {}
+    label: spine1-GigabitEthernet0/0<->dc-mgmt-sw-port10
+  - id: l50
+    n1: n6
+    n2: n22
+    i1: i1
+    i2: i11
+    conditioning: {}
+    label: spine2-GigabitEthernet0/0<->dc-mgmt-sw-port11
+  - id: l51
+    n1: n3
+    n2: n22
+    i1: i1
+    i2: i12
+    conditioning: {}
+    label: leaf1-GigabitEthernet0/0<->dc-mgmt-sw-port12
+  - id: l52
+    n1: n2
+    n2: n22
+    i1: i1
+    i2: i13
+    conditioning: {}
+    label: leaf2-GigabitEthernet0/0<->dc-mgmt-sw-port13
+  - id: l53
+    n1: n12
+    n2: n22
+    i1: i1
+    i2: i14
+    conditioning: {}
+    label: dhcp-server-GigabitEthernet1<->dc-mgmt-sw-port14
+  - id: l54
+    n1: n22
+    n2: n0
+    i1: i15
+    i2: i0
+    conditioning: {}
+    label: dc-mgmt-sw-port15<->ext-to-dcloud-port
 lab:
   description: To be used for BGP EVPN Fabric Builds with GitOps via Ansible and or
     Cisco Workflows

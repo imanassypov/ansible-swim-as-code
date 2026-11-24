@@ -31,7 +31,8 @@ campus EVPN pipeline.
   `0.0-stage-script-server/roles/`. There is no root `roles/` folder.
 - `ansible/dc-evpn/playbooks/host_vars` is a symlink to
   `../../../data-models/dc-evpn/host_vars`.
-- `data-models/cml/` holds the CML topology export, managed by the user.
+- `data-models/cml/` holds the CML topology exports, created by the user;
+  agents may commit them (see "Secrets and vaults").
 
 ## Catalyst Center data model (functional YAML, no settings.json)
 
@@ -436,8 +437,15 @@ campus EVPN pipeline.
 - Agents must not commit secrets, even when the user authorizes it; tell the
   user and give them the command to commit it themselves.
 - The CML export `data-models/cml/ansible-swim-as-code-v12.yaml` embeds lab
-  device credentials; **the user committed it** (`71aea5e`). Agents must not
-  edit it to add credentials or commit new exports.
+  device credentials; **the user committed it** (`71aea5e`).
+- **CML exports may be committed by agents (user decision 2026-11-24):** new or
+  updated exports under `data-models/cml/` (e.g. `ansible-swim-as-code-v15.yaml`)
+  can be staged by explicit path and committed. Before committing, compare the
+  export's credential lines with the last committed export: the existing CML
+  image logins (`cisco`/`cisco`, `admin`), NX-OS `$5$` hashes, SNMP `RO`/`RW`
+  communities and the approved lab default below may be carried forward. If a
+  credential not already in a committed export appears, stop and hand the
+  commit to the user. Agents still must not edit an export to add credentials.
 - The user committed lab default values (`C1sco12345`, SNMP `RO`) into
   `campus-evpn/vaults/device_credentials.yml.example` and
   `network_settings.yml.example` (`73e3cf5`).
@@ -445,8 +453,9 @@ campus EVPN pipeline.
   is approved and may appear in tracked lab files, such as the CML
   topologies under `data-models/cml/` (for example the NX-OS `net-admin` SNMP
   user in v13). Agents may write it into lab files when the lab needs it. The
-  user still makes those commits: give the user the exact `git add <path>` /
-  `git commit` command. Agents must not add any other password or secret.
+  user still makes those commits, except CML exports (see above): give the user
+  the exact `git add <path>` / `git commit` command. Agents must not add any
+  other password or secret.
 - Stage files by explicit path (never `git add -A` / `git add .` / a broad
   directory) and check `git status` / `git diff --cached` before every commit,
   so user-made credential edits are never swept into an agent commit. If that
