@@ -2,6 +2,9 @@
 # cisco.nd for dc-evpn only, from its develop branch at a tested commit.
 # It is not released yet, so the bootstrap installs it into this folder rather than
 # the shared venv; dc-evpn/ansible.cfg looks here first.
+# Planned update: cisco.nd is expected to leave pre-release by the end of 2026. Then
+# pin the release in ../../requirements.yml and delete this file; see the checklist in
+# the dc-evpn README ("cisco.nd pre-release").
 collections:
   - name: https://github.com/CiscoDevNet/ansible-nd.git
     type: git

@@ -235,9 +235,25 @@ Dashboard 4.2.1:
 - **Chassis serial.** Use the chassis serial from `show inventory | json`. On
   Nexus 9000v, `show version` reports the supervisor board ID instead. The
   `name` field arrives with literal quotes, so it is matched by substring.
-- **`cisco.nd` pre-release.** `cisco.nd` is pinned to commit `671e596` of
-  `CiscoDevNet/ansible-nd` develop; the released 1.5.0 has no `nd_manage_*`
-  modules. When `cisco.nd` 2.0.0 ships, move it to `requirements.yml`.
+- **`cisco.nd` pre-release (planned update, end of 2026).** `cisco.nd` is pinned
+  to commit `671e596` of `CiscoDevNet/ansible-nd` develop; the released 1.5.0 has
+  no `nd_manage_*` modules. The collection is expected to move from pre-release
+  to a full release (2.0.0) by the end of 2026, and this project must then be
+  updated:
+  - Pin the released version in [`../requirements.yml`](../requirements.yml) and
+    delete [`collections/requirements-cisco-nd.yml`](collections/requirements-cisco-nd.yml),
+    the vendored `collections/ansible_collections/`, and the `collections_path`
+    override in [`ansible.cfg`](ansible.cfg).
+  - Remove the pre-release install task from the
+    [script-server bootstrap](../0.0-stage-script-server/roles/script_server_bootstrap/tasks/main.yml),
+    and its protect filter from [`sync-stage-server.sh`](../../sync-stage-server.sh)
+    (and the separate collections path in the AWX execution environment, once built).
+  - Re-test stages 03, 04, 05 and 07 (they use the `nd_manage_*` modules and
+    `nd_rest`), since module arguments may change between the pinned commit and
+    the release; re-check the workarounds noted here (L3Out paging, telemetry).
+  - Check whether a `cisco.nac_dc_vxlan` release then runs on `cisco.nd`; if so,
+    stages 02 and 06 (Nexus as Code, today on `cisco.dcnm.dcnm`) can move to the
+    `cisco.nd.nd` connection as well.
 - **L3Out `local-as`.** Stage 05 sets no DC-side `local_asn`. ND renders it
   as `local-as <ASN>` even when it equals the fabric's own AS (65005), which
   prepends 65005 to every route from the cores; the border leaves then never

@@ -230,6 +230,17 @@ campus EVPN pipeline.
 
 ## DC EVPN (dc-evpn pipeline)
 
+- **Planned update, end of 2026: `cisco.nd` leaves pre-release** (user note,
+  2026-11-24). dc-evpn pins `cisco.nd` to develop commit `671e596`
+  (`collections/requirements-cisco-nd.yml`, vendored into
+  `dc-evpn/collections/`) because only develop has the `nd_manage_*` modules.
+  When the full release (2.0.0) ships, the project must be updated: pin it in
+  `ansible/requirements.yml`, drop the vendored copy, the `collections_path`
+  override, the bootstrap's pre-release task, the sync protect filter and the
+  AWX EE's separate path, then re-test stages 03/04/05/07. Stages 02/06 stay on
+  `cisco.dcnm.dcnm` because `cisco.nac_dc_vxlan` 0.9.0 depends on `cisco.dcnm`
+  (~100 module calls) unless a Nexus as Code release moves to `cisco.nd`.
+  Checklist: dc-evpn README, "`cisco.nd` pre-release".
 - **ND device credentials come from stage 02.** `02_create_dc_fabric.yml` runs
   Network as Code (`cisco.nac_dc_vxlan` validate + `dtc.create`). Its switch
   import (`cisco.dcnm.dcnm_inventory`, `discoveryCredForLan`) saves a `custom`
