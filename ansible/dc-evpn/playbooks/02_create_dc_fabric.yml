@@ -4,6 +4,11 @@
 # All else is only saved on the controller until stage 06.
 # Run from ansible/dc-evpn: ansible-playbook playbooks/02_create_dc_fabric.yml
 
+- name: Read the switch serial numbers, unless already on disk
+  ansible.builtin.import_playbook: shared/discover_serials.yml
+  # always: a tag-filtered run (--tags ...) still needs the serials.
+  tags: [always]
+
 - name: Stage 02 - create the DC fabric intent
   hosts: TECOPS-DC1
   gather_facts: false

@@ -10,7 +10,9 @@
 #
 # This play only translates the data model into the role's nd_* variables:
 # fabric, image, upgrade group settings, and switch serials resolved from the
-# names in swim.yaml via dc-evpn stage 01's dc_device_serials.yml.
+# names in swim.yaml via dc-evpn's dc_device_serials.yml. The first play (dc-evpn
+# serial discovery) writes that file over SSH when it is missing or incomplete, for
+# example after a lab restart; otherwise it is skipped.
 #
 # Run it from ansible/dc-swim/:
 #   ansible-playbook playbooks/swim.yml --tags setup   # storage, image, group, stage; no reload
@@ -20,6 +22,11 @@
 # Credentials (dc-evpn vault): dc_nd_username, dc_nd_api_key,
 # dc_swim_scp_password. See ansible/dc-swim/README.md.
 # =============================================================================
+- name: Read the switch serial numbers, unless already on disk
+  ansible.builtin.import_playbook: ../../dc-evpn/playbooks/shared/discover_serials.yml
+  # always: phase runs (--tags setup, --tags start_upgrade) still need the serials.
+  tags: [always]
+
 - name: Nexus Dashboard fabric software image management
   hosts: nexus_dashboard
   gather_facts: false
@@ -34,19 +41,20 @@
         name: _dc_swim_model
       tags: [always]
 
-    - name: Require the switch serial numbers from dc-evpn stage 01
+    - name: Require the switch serial numbers from dc-evpn serial discovery
       ansible.builtin.stat:
         path: "{{ dc_swim_serials_file }}"
       register: _dc_swim_serials_stat
       tags: [always]
 
-    - name: Stop when stage 01 has not run
+    - name: Stop when serial discovery wrote no lookup
       ansible.builtin.assert:
         that: _dc_swim_serials_stat.stat.exists
         fail_msg: >-
-          {{ dc_swim_serials_file }} is missing. Run dc-evpn stage 01
-          (ansible-playbook playbooks/01_discover_serials.yml from ansible/dc-evpn)
-          to read the switch serial numbers first.
+          {{ dc_swim_serials_file }} is missing after serial discovery. Check that
+          dc_swim_serials_file points at ansible/dc-evpn/inventory/group_vars/all/dc_device_serials.yml,
+          or run dc-evpn stage 01 (ansible-playbook playbooks/01_discover_serials.yml
+          from ansible/dc-evpn).
       tags: [always]
 
     - name: Load the switch serial numbers

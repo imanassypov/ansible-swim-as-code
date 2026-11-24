@@ -3,6 +3,11 @@
 # plus eBGP). Data checks run before any write. It creates and attaches the L3Outs; stage 06 pushes them.
 # Run from ansible/dc-evpn: ansible-playbook playbooks/05_l3out.yml
 
+- name: Read the switch serial numbers, unless already on disk
+  ansible.builtin.import_playbook: shared/discover_serials.yml
+  # always: a tag-filtered run (--tags ...) still needs the serials.
+  tags: [always]
+
 - name: Stage 05 - create and attach the L3Outs on the border leaves
   hosts: TECOPS-DC1
   gather_facts: false

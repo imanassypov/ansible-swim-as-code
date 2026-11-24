@@ -148,7 +148,7 @@ stops at the first failure. Each stage's full output is saved under
 
 | # | Playbook | Collection | Outcome |
 |---|---|---|---|
-| 01 | `01_discover_serials.yml` | `cisco.nxos` | Reads chassis serials from the 6 DC switches in `dc_switches.yml` and both cores over SSH, then generates `topology_switches.nac.yaml` and `inventory/group_vars/all/dc_device_serials.yml` (both git-ignored) |
+| 01 | `01_discover_serials.yml` | `cisco.nxos` | Reads chassis serials from the 6 DC switches in `dc_switches.yml` and both cores over SSH, then generates `topology_switches.nac.yaml` and `inventory/group_vars/all/dc_device_serials.yml` (both git-ignored). Always reads, even when both files exist |
 | 02 | `02_create_dc_fabric.yml` | `cisco.nac_dc_vxlan` | Validates the model, then creates the fabric, imports the switches, and adds the vPC pair, port-channels, VRFs, networks and attachments |
 | 03 | `03_fabric_advanced_settings.yml` | `cisco.nd` | VRF-Lite manual mode, telemetry off, location (license tier left at the default) |
 | 04 | `04_external_fabric.yml` | `cisco.nd` | `TECOPS-External` fabric in Monitor Mode, adds core1/core2, and builds one `ebgpVrfLite` link per `dc_vrf_lite_links` row (each border leaf to each core) |
@@ -157,6 +157,26 @@ stops at the first failure. Each stage's full output is saved under
 | 07 | `07_cleanup.yml` | `cisco.nd` / `cisco.nxos` | Destructive teardown, not run by the orchestrator. Needs `-e dc_cleanup_confirm=CLEANUP_OK` |
 
 Every stage can also be run on its own in the order above.
+
+### Serial discovery in every stage that needs serials
+
+CML gives the N9Kv nodes new serial numbers each time the lab starts, and they
+cannot be pinned, so they are read off the devices instead of being stored in
+git. The logic is in
+[`playbooks/shared/discover_serials.yml`](playbooks/shared/discover_serials.yml).
+Stage 01 imports it and always reads. Stages 02, 04 and 05, and the
+[dc-swim](../dc-swim/README.md) pipeline, import it as their first play
+(tagged `always`):
+
+- When both generated files exist and hold a serial for every device in
+  `dc_switches.yml` and `dc_external_settings.yml` (and the switch model carries
+  the same serials and roles), it skips the SSH reads (about a second).
+- Otherwise, for example after a lab restart or on a fresh checkout such as an
+  AWX job, it reads the serials over SSH and writes both files first.
+- `-e dc_rediscover=true` forces a fresh read from any of these playbooks.
+
+Either way it sets `dc_device_serials` on every host of the run, because
+Ansible does not re-read `group_vars` files written during a run.
 
 ## Intent and configuration
 

@@ -44,9 +44,13 @@ Run it from `ansible/dc-swim/`.
 | `fabrics[].switches` | Switch **names** from `ansible/dc-evpn/inventory/group_vars/all/dc_switches.yml` |
 
 ND identifies switches by serial number. The playbook resolves the names through
-`ansible/dc-evpn/inventory/group_vars/all/dc_device_serials.yml`, which dc-evpn
-stage 01 (`01_discover_serials.yml`) writes, so no serials are kept in the data
-model.
+`ansible/dc-evpn/inventory/group_vars/all/dc_device_serials.yml`, so no serials
+are kept in the data model. The first play of `swim.yml` is dc-evpn's
+[serial discovery](../dc-evpn/README.md#serial-discovery-in-every-stage-that-needs-serials):
+it skips the SSH reads when that file and the switch model already hold every
+serial, and otherwise (for example after a lab restart) reads them from the
+switches with the dc-evpn vault's `dc_switch_username` / `dc_switch_password`.
+`-e dc_rediscover=true` forces a fresh read.
 
 One fabric is upgraded per run. With several fabrics enabled, pick one with
 `-e dc_swim_fabric=<name>`.
@@ -64,7 +68,9 @@ One fabric is upgraded per run. With several fabrics enabled, pick one with
 
 ## Prerequisites
 
-- dc-evpn has built the fabric and stage 01 has written `dc_device_serials.yml`.
+- dc-evpn has built the fabric. The switch serials are read automatically when
+  `dc_device_serials.yml` is missing or incomplete (the switches must then be
+  reachable over SSH from the script server).
 - The dc-evpn vault (`ansible/dc-evpn/inventory/group_vars/all/vault.yml`) holds
   `dc_nd_username`, `dc_nd_api_key` (ND UI: user menu → API Keys) and
   `dc_swim_scp_password` (the script server `dcloud` password ND uses for SCP);
@@ -106,8 +112,10 @@ described in the [role README](roles/nd_swim_upgrade/README.md).
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `dc_device_serials.yml is missing` | dc-evpn stage 01 has not run | Run `ansible-playbook playbooks/01_discover_serials.yml` from `ansible/dc-evpn` |
-| `no serial for <switch>` | Name not in `dc_switches.yml`, or the switch was unreachable in stage 01 | Fix the name in `swim.yaml` or re-run stage 01 |
+| `UNREACHABLE` rows, `Require a serial for every declared device` fails | Serial discovery could not log in to a switch or core | Check reachability of 198.18.1.x and the switch login in the dc-evpn vault |
+| `dc_switch_username / dc_switch_password are not set` | Discovery had to run, but no dc-evpn vault | Create the dc-evpn vault (see the repository README) |
+| `dc_device_serials.yml is missing after serial discovery` | `dc_swim_serials_file` points elsewhere | Point it at `ansible/dc-evpn/inventory/group_vars/all/dc_device_serials.yml` |
+| `no serial for <switch>` | Name in `swim.yaml` is not in `dc_switches.yml` | Fix the name in `swim.yaml` |
 | `image id ... is not in catalog.images` | `fabrics[].image` typo | Use an id from `catalog.images` |
 | `N fabrics are enabled` | More than one enabled fabric | Add `-e dc_swim_fabric=<name>` |
 | Remote storage or upload fails | Wrong SCP path/credentials, or ND cannot reach the script server | Check `remote_storage`, `dc_swim_scp_password`, and SSH from ND to `198.18.128.50` |

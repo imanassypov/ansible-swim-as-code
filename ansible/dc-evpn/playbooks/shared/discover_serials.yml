@@ -1,0 +1,379 @@
+---
+# Serial discovery, shared by every job that needs the DC switch and IP Core serial numbers.
+# CML gives the N9Kv nodes new serials each time the lab starts, so they are read off the
+# devices (SSH, read-only) instead of being stored in git. Nexus Dashboard identifies
+# devices by serial, so the switch model needs them. This playbook writes two files:
+#   data-models/dc-evpn/host_vars/<fabric>/topology_switches.nac.yaml
+#   ansible/dc-evpn/inventory/group_vars/all/dc_device_serials.yml
+#
+# Imported as the first play of stage 01, stages 02, 04 and 05, and dc-swim:
+#   - name: Read the switch serial numbers, unless already on disk
+#     ansible.builtin.import_playbook: shared/discover_serials.yml
+#     tags: [always]
+# It skips the SSH reads when both files exist and hold every declared device's serial,
+# so within one lab only the first run pays for them. -e dc_rediscover=true forces a fresh
+# read (stage 01 always does). Either way it ends by setting dc_device_serials on every
+# host, because Ansible does not re-read group_vars files written during a run.
+# All paths are relative to this file (playbook_dir), so the importing pipeline does not matter.
+
+- name: Serials A - check the generated files and build the SSH groups when needed
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  any_errors_fatal: true
+
+  vars:
+    dc_serials_inventory_dir: "{{ playbook_dir }}/../../inventory"
+    dc_serials_lookup_path: "{{ dc_serials_inventory_dir }}/group_vars/all/dc_device_serials.yml"
+    dc_serials_model_path: "{{ playbook_dir }}/../host_vars/{{ dc_fabric_name }}/topology_switches.nac.yaml"
+    dc_serials_vault_path: "{{ dc_serials_inventory_dir }}/group_vars/all/vault.yml"
+
+  tasks:
+    # dc-evpn's inventory loads these already; other pipelines (dc-swim) do not.
+    - name: Load the declared switch and core tables
+      ansible.builtin.include_vars:
+        file: "{{ dc_serials_inventory_dir }}/group_vars/all/{{ item }}"
+      loop:
+        - dc_switches.yml
+        - dc_external_settings.yml
+      when: dc_switches is not defined or dc_external_edge_devices is not defined
+
+    - name: Assert the declared switch and core tables are usable
+      ansible.builtin.assert:
+        that:
+          - dc_fabric_name is defined
+          - dc_switches is defined
+          - dc_switches | length > 0
+          - dc_switches | selectattr('name', 'undefined') | list | length == 0
+          - dc_switches | selectattr('management_ipv4_address', 'undefined') | list | length == 0
+          - dc_switches | selectattr('role', 'undefined') | list | length == 0
+          - dc_external_edge_devices | default([]) | length > 0
+          - dc_external_edge_devices | selectattr('hostname', 'undefined') | list | length == 0
+          - dc_external_edge_devices | selectattr('ip', 'undefined') | list | length == 0
+        fail_msg: >-
+          inventory/group_vars/all/dc_switches.yml must declare dc_fabric_name and
+          dc_switches (name, management_ipv4_address, role) and dc_external_settings.yml
+          must declare dc_external_edge_devices (hostname, ip).
+
+    # slurp reads the files fresh; a missing file just leaves no content.
+    - name: Read the generated files, if present
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - "{{ dc_serials_lookup_path }}"
+        - "{{ dc_serials_model_path }}"
+      register: dc_serials_files
+      failed_when: false
+
+    # Complete means: a non-empty serial for every declared device in the lookup, and a
+    # generated switch model carrying exactly those serials and the declared roles.
+    - name: Decide whether the serial numbers must be read
+      ansible.builtin.set_fact:
+        dc_serials_discover: >-
+          {{ (dc_rediscover | default(false) | bool)
+             or dc_serials_missing | length > 0
+             or not (dc_serials_model_ok | bool) }}
+        dc_serials_reason: >-
+          {{ 'forced by dc_rediscover' if (dc_rediscover | default(false) | bool)
+             else ('no serial on disk for ' ~ (dc_serials_missing | join(', ')))
+             if dc_serials_missing | length > 0
+             else 'the generated switch model is missing or does not match the serials'
+             if not (dc_serials_model_ok | bool) else '' }}
+        dc_device_serials: "{{ dc_serials_found }}"
+      vars:
+        dc_serials_lookup_text: "{{ dc_serials_files.results[0].content | default('') | b64decode }}"
+        dc_serials_model_text: "{{ dc_serials_files.results[1].content | default('') | b64decode }}"
+        dc_serials_lookup: >-
+          {{ ((dc_serials_lookup_text | from_yaml) if dc_serials_lookup_text | length > 0 else {})
+             | default({}, true) }}
+        dc_serials_found: "{{ dc_serials_lookup.dc_device_serials | default({}, true) }}"
+        dc_serials_names: >-
+          {{ (dc_switches | map(attribute='name') | list)
+             + (dc_external_edge_devices | map(attribute='hostname') | list) }}
+        dc_serials_missing: >-
+          {{ dc_serials_names | reject('in', dc_serials_found | dict2items
+             | selectattr('value') | map(attribute='key') | list) | list }}
+        dc_serials_model: >-
+          {{ ((dc_serials_model_text | from_yaml) if dc_serials_model_text | length > 0 else {})
+             | default({}, true) }}
+        dc_serials_model_switches: >-
+          {{ ((dc_serials_model.vxlan | default({}, true)).topology | default({}, true)).switches
+             | default([], true) }}
+        dc_serials_model_ok: >-
+          {%- set ns = namespace(ok=('# GENERATED BY discover_serials.yml' in dc_serials_model_text)
+                                    and ('REPLACE_ME' not in dc_serials_model_text)) -%}
+          {%- for sw in dc_switches if ns.ok -%}
+          {%- set ns.ok = (dc_serials_model_switches
+                | selectattr('name', 'eq', sw.name)
+                | selectattr('serial_number', 'eq', dc_serials_found[sw.name] | default('', true))
+                | selectattr('role', 'eq', sw.role) | list | length) == 1 -%}
+          {%- endfor -%}
+          {{ ns.ok }}
+
+    - name: Report whether the serial numbers will be read
+      ansible.builtin.debug:
+        msg: >-
+          {{ ('Reading the serial numbers over SSH: ' ~ dc_serials_reason ~ '.')
+             if dc_serials_discover | bool else
+             ('Skipping the SSH reads: inventory/group_vars/all/dc_device_serials.yml and '
+              ~ 'topology_switches.nac.yaml already hold all ' ~ (dc_device_serials | length)
+              ~ ' serials. Use -e dc_rediscover=true to read them again.') }}
+
+    # The dc-evpn inventory and AWX credentials provide the switch login; dc-swim run by
+    # hand does not, so load it from the dc-evpn vault.
+    - name: Look for the dc-evpn vault
+      ansible.builtin.stat:
+        path: "{{ dc_serials_vault_path }}"
+      register: dc_serials_vault
+      when:
+        - dc_serials_discover | bool
+        - dc_switch_username is not defined or dc_switch_password is not defined
+
+    - name: Load the switch login from the dc-evpn vault
+      ansible.builtin.include_vars:
+        file: "{{ dc_serials_vault_path }}"
+      no_log: true
+      when:
+        - dc_serials_discover | bool
+        - dc_serials_vault.stat.exists | default(false)
+
+    - name: Require the switch login
+      ansible.builtin.assert:
+        that:
+          - dc_switch_username is defined
+          - dc_switch_password is defined
+        fail_msg: >-
+          dc_switch_username / dc_switch_password are not set. Create
+          ansible/dc-evpn/inventory/group_vars/all/vault.yml (see "Set up the vaults"
+          in the repository README) or supply them as a credential.
+        quiet: true
+      when: dc_serials_discover | bool
+
+    # add_host adds a host to the inventory while the playbook runs; loop does it once per device.
+    # This keeps the group_vars tables the single place where names and addresses are written.
+    # Skipped when the files are complete, which leaves the SSH play below with no hosts.
+    - name: Add each declared DC switch to the SSH group
+      ansible.builtin.add_host:
+        name: "{{ item.name }}"
+        groups: dc_fabric_switches
+        ansible_host: "{{ item.management_ipv4_address }}"
+      loop: "{{ dc_switches }}"
+      loop_control:
+        label: "{{ item.name }} ({{ item.management_ipv4_address }})"
+      changed_when: false
+      when: dc_serials_discover | bool
+
+    - name: Add each declared IP Core to the SSH group
+      ansible.builtin.add_host:
+        name: "{{ item.hostname }}"
+        groups: dc_core_switches
+        ansible_host: "{{ item.ip }}"
+      loop: "{{ dc_external_edge_devices }}"
+      loop_control:
+        label: "{{ item.hostname }} ({{ item.ip }})"
+      changed_when: false
+      when: dc_serials_discover | bool
+
+- name: Serials B - read the serial number off each device
+  hosts: dc_fabric_switches:dc_core_switches
+  gather_facts: false
+  # Keep going when one device is unreachable, so the report can show which.
+  ignore_unreachable: true
+
+  # SSH settings from the dc-evpn dc_ssh group; the login comes from Serials A, so this
+  # also works from a pipeline whose inventory has no dc_ssh group (dc-swim).
+  vars_files:
+    - ../../inventory/group_vars/dc_ssh/connection.yml
+  vars:
+    dc_switch_username: "{{ hostvars['localhost']['dc_switch_username'] }}"
+    dc_switch_password: "{{ hostvars['localhost']['dc_switch_password'] }}"
+
+  tasks:
+    # Nexus Dashboard knows a switch by its chassis serial, so read that, not `show version`.
+    - name: Read the chassis serial number
+      cisco.nxos.nxos_command:
+        commands:
+          - show inventory | json
+      register: dc_switch_inventory
+      ignore_errors: true
+      changed_when: false
+
+    - name: Keep the chassis serial for the next play
+      ansible.builtin.set_fact:
+        dc_switch_serial: >-
+          {{ ((dc_switch_inventory.stdout | default([]) | first | default({})).TABLE_inv.ROW_inv
+              | default([], true)
+              | selectattr('name', 'defined')
+              | selectattr('name', 'search', 'Chassis')
+              | map(attribute='serialnum') | list | first | default('')) }}
+      when: dc_switch_inventory is succeeded
+
+- name: Serials C - write the switch data model and the serial lookup
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  any_errors_fatal: true
+
+  vars:
+    # The data model is read from playbooks/host_vars/ (a link to data-models/dc-evpn/host_vars).
+    dc_switch_model_dir: "{{ playbook_dir }}/../host_vars/{{ dc_fabric_name }}"
+    dc_switch_model_example: "{{ dc_switch_model_dir }}/topology_switches.nac.yaml.example"
+    dc_switch_model_path: "{{ dc_switch_model_dir }}/topology_switches.nac.yaml"
+    dc_switch_model_shown: "data-models/dc-evpn/host_vars/{{ dc_fabric_name }}/topology_switches.nac.yaml"
+
+    # A name-to-serial list in group_vars/all, which Ansible loads for every later stage.
+    dc_serial_lookup_path: "{{ playbook_dir }}/../../inventory/group_vars/all/dc_device_serials.yml"
+    dc_serial_lookup_shown: "inventory/group_vars/all/dc_device_serials.yml"
+    dc_serial_lookup_names: >-
+      {{ (dc_switches | map(attribute='name') | list)
+         + (dc_external_edge_devices | map(attribute='hostname') | list) }}
+
+    dc_serial_rows: >-
+      {%- set rows = [] -%}
+      {%- for sw in dc_switches -%}
+      {{- rows.append('%-12s %-16s %-12s %s' | format(
+            sw.name, sw.management_ipv4_address, sw.role,
+            hostvars[sw.name].dc_switch_serial | default('', true) or 'UNREACHABLE')) or '' -}}
+      {%- endfor -%}
+      {%- for core in dc_external_edge_devices -%}
+      {{- rows.append('%-12s %-16s %-12s %s' | format(
+            core.hostname, core.ip, core.role | default('core_router'),
+            hostvars[core.hostname].dc_switch_serial | default('', true) or 'UNREACHABLE')) or '' -}}
+      {%- endfor -%}
+      {{ rows }}
+
+    dc_discovered_serials: >-
+      {{ dc_switches | map(attribute='name')
+         | map('extract', hostvars, 'dc_switch_serial') | list }}
+
+    # Header placed at the top of the generated file instead of the .example's header.
+    # Keep the "GENERATED BY" line: Serials A and a check at the end of this play look for it.
+    dc_generated_model_header: |
+      ---
+      # GENERATED BY discover_serials.yml - do not edit this file.
+      # Serial discovery (stage 01, or the first play of stages 02/04/05 and dc-swim)
+      # overwrites it. To change the model, edit topology_switches.nac.yaml.example or
+      # dc_switches.yml and run stage 01 again.
+
+    dc_generated_model_text: "{{ dc_generated_model_raw.content | b64decode }}"
+
+  tasks:
+    # Serials A found complete files: nothing to write, dc_device_serials is already set.
+    - name: Stop here when the serial numbers were not read
+      ansible.builtin.meta: end_play
+      when: not (dc_serials_discover | bool)
+
+    - name: Show the serial numbers
+      ansible.builtin.debug:
+        msg: >-
+          {{ ['%-12s %-16s %-12s %s' | format('DEVICE', 'MANAGEMENT IP', 'ROLE', 'SERIAL NUMBER')]
+             + dc_serial_rows }}
+
+    # Stop before writing anything if any device did not answer.
+    # A missing or wrong serial would only fail much later, when the fabric is built.
+    - name: Require a serial for every declared device
+      ansible.builtin.assert:
+        that:
+          - dc_serial_rows | select('search', 'UNREACHABLE') | list | length == 0
+        fail_msg: >-
+          At least one declared device did not return a serial number - see the
+          UNREACHABLE rows above. Nothing has been written. Check that you can
+          reach 198.18.1.x, that the addresses in group_vars/all are right, and
+          that the switch credentials in the vault are correct.
+        success_msg: >-
+          Read a serial number from all {{ dc_serial_rows | length }} declared device(s).
+
+    - name: Copy the tracked shape reference over the generated model
+      ansible.builtin.copy:
+        src: "{{ dc_switch_model_example }}"
+        dest: "{{ dc_switch_model_path }}"
+        mode: "0644"
+
+    - name: Swap the .example header for one that describes the generated file
+      ansible.builtin.replace:
+        path: "{{ dc_switch_model_path }}"
+        regexp: '\A---\n(?:#[^\n]*\n)+'
+        replace: "{{ dc_generated_model_header }}"
+
+    # Find each switch by its `- name:` line and fill in its serial and role; nothing else changes.
+    - name: Stamp each switch's discovered serial and declared role
+      ansible.builtin.replace:
+        path: "{{ dc_switch_model_path }}"
+        regexp: >-
+          ^([ \t]*- name: {{ item.name | regex_escape }}[ \t]*\n[ \t]*serial_number: )[^\n]*(\n[ \t]*role: )[^\n]*
+        replace: '\g<1>{{ hostvars[item.name].dc_switch_serial }}\g<2>{{ item.role }}'
+      loop: "{{ dc_switches }}"
+      loop_control:
+        label: "{{ item.name }} -> {{ hostvars[item.name].dc_switch_serial }}"
+
+    - name: Read the generated model back
+      ansible.builtin.slurp:
+        src: "{{ dc_switch_model_path }}"
+      register: dc_generated_model_raw
+
+    # Check the finished file itself, because a failed text substitution does not report an error.
+    - name: Check no placeholder survived and every serial landed
+      ansible.builtin.assert:
+        that:
+          - "'REPLACE_ME' not in dc_generated_model_text"
+          - "'# GENERATED BY discover_serials.yml' in dc_generated_model_text"
+          - dc_discovered_serials | reject('in', dc_generated_model_text) | list | length == 0
+        fail_msg: >-
+          {{ dc_switch_model_shown }} was written but is not complete. The usual
+          cause is a switch name in dc_switches.yml that does not match the name
+          in topology_switches.nac.yaml.example. Do not run stage 02 against this file.
+
+    - name: Check each switch carries its own serial and its declared role
+      ansible.builtin.assert:
+        that:
+          - (dc_generated_model_text | from_yaml).vxlan.topology.switches
+            | selectattr('name', 'eq', item.name)
+            | selectattr('serial_number', 'eq', hostvars[item.name].dc_switch_serial)
+            | selectattr('role', 'eq', item.role)
+            | list | length == 1
+        fail_msg: >-
+          {{ dc_switch_model_shown }} does not hold exactly one {{ item.name }}
+          entry carrying serial {{ hostvars[item.name].dc_switch_serial }} and
+          role {{ item.role }}.
+      loop: "{{ dc_switches }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    # One name-to-serial list for the DC switches and the cores, used by later stages.
+    - name: Write the serial lookup every later stage reads
+      ansible.builtin.copy:
+        dest: "{{ dc_serial_lookup_path }}"
+        mode: "0644"
+        content: |
+          ---
+          # GENERATED BY discover_serials.yml - do not edit this file.
+          # Serial numbers read off each device; serial discovery overwrites this file.
+          # Not tracked in git, because the serials belong to this lab only.
+          dc_device_serials:
+          {% for name in dc_serial_lookup_names %}
+            {{ name }}: "{{ hostvars[name].dc_switch_serial | default('') }}"
+          {% endfor %}
+
+    - name: Say what was written
+      ansible.builtin.debug:
+        msg:
+          - "Wrote {{ dc_switch_model_shown }}"
+          - "and dc-evpn/{{ dc_serial_lookup_shown }}."
+          - "Both are build output and git-ignored. Edit the .example or dc_switches.yml instead."
+
+    - name: Keep the serial numbers for the rest of this run
+      ansible.builtin.set_fact:
+        dc_device_serials: >-
+          {{ dict(dc_serial_lookup_names
+                  | zip(dc_serial_lookup_names | map('extract', hostvars, 'dc_switch_serial'))) }}
+
+# Ansible read group_vars before dc_device_serials.yml existed or changed, so hand the
+# lookup to every other host as a fact. Stage 04/05 read it on the Nexus Dashboard hosts.
+- name: Serials D - share the serial lookup with the hosts of this run
+  hosts: all:!dc_fabric_switches:!dc_core_switches
+  gather_facts: false
+
+  tasks:
+    - name: Set dc_device_serials from the lookup on localhost
+      ansible.builtin.set_fact:
+        dc_device_serials: "{{ hostvars['localhost']['dc_device_serials'] }}"
