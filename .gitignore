@@ -20,3 +20,6 @@ venv/
 .env
 **/vault.yml
 **/.vault_pass
+
+# Local-only sideload guide (lab hosts, out-of-repo tool)
+ansible/campus-swim/README-SIDELOAD.md

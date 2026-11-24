@@ -94,13 +94,13 @@ campus EVPN pipeline.
   `cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin` (27.1 dev, staged but not in the catalog),
   `cat9kv-universalk9.17.18.05.SPA.bin`,
   `cat9kv-universalk9.17.15.03.SPA.bin`.
-- `swim.yaml` catalog: `cat9kv-17.15.03` (Building P0 target for spines, leafs
-  and borders since 2026-11-23, `device_role: [DISTRIBUTION, ACCESS, BORDER ROUTER]`,
-  `activate_lower_image_version: true`, no rollback image) and
-  `cat9kv-26.2-throttle` (same three roles, catalogued but NOT assigned to the
-  site; it was the fabric target from 2026-11-22 ~20:50 UTC until then) and
-  `cat9kv-17.18.05` (`cat9kv-universalk9.17.18.05.SPA.bin`, served, same three
-  roles, rollback 17.15.03, catalogued but not assigned). The
+- `swim.yaml` catalog (roles `[DISTRIBUTION, ACCESS]`; borders removed):
+  `cat9kv-26.2-throttle` (rollback 17.18.05) is the **Building P0 target since
+  2026-11-24 ~17:35 UTC** (user decision); `cat9kv-17.18.05` (rollback 17.15.03) was
+  the target 2026-11-24 16:45-17:35 UTC and is catalogued, not assigned;
+  `cat9kv-17.15.03` (`activate_lower_image_version: true`, no rollback image) was
+  the target 2026-11-23 to 2026-11-24 and is now catalogued but not assigned;
+  26.2 was also the target on 2026-11-22 ~20:50 UTC. The
   27.1 dev entry was removed (testing uses 26.2 and 17.15 only). A catalog
   `device_role` may be a list; the role expands it to one work-list row per
   role. Rollback image for 26.2 is 17.15.03 (older than the running
@@ -142,6 +142,14 @@ campus EVPN pipeline.
     which boots too slowly for Catalyst Center's commit window. Catalyst Center
     also reports distribution done ~4 min after `install add` finishes on the
     switch.
+- **SWIM runs 2026-11-24 (CML 2.10.1, images sideloaded into bootflash first):**
+  distribution finished in about a minute per role because the image was already in flash.
+  17.18.2 -> 17.15.03 (downgrade): all four switches upgraded and committed (`C`), but
+  Catalyst Center reported NCSW10719 "Expected 17.15.03.0.5635 but found 17.15.03.0.5635"
+  on every device, so step 3.5 failed the run (false failure, again only on this downgrade).
+  17.15.03 -> 17.18.05 (upgrade, ~25 min, spines then leafs): clean SUCCESS, `failed=0`.
+  Leaf-02 was Unreachable in Catalyst Center after a sideload stop/start and was skipped
+  by distribution, but activation's `distribute_if_needed` still upgraded it.
 - **Known issue, 26.2 throttle build only** (verified 2026-11-22): on
   `BLD_V262_THROTTLE_LATEST_20260529_003538`, `write memory` prints
   `% Error using the collection` before `[OK]` (Border-01/02). 17.18.02
@@ -168,6 +176,50 @@ campus EVPN pipeline.
     17.15.03 is golden for BORDER ROUTER. Phase 4.6 passed (`failed=0`) despite
     the batch failures, because it checks only the module's failed flag. Always
     check `show install summary` after any activation or rollback.
+
+## CML platform and Cat9kv management TCP problem
+
+- CML 2.10.1 (build 21) cluster: controller `198.18.134.1` (UI/API; its SSH 1122
+  refuses port forwarding), compute hosts `cml1` 198.18.134.2, `cml2` .3, `cml3` .4
+  (SSH 1122, user `sysadmin`, sudo). Node disks are on the compute host that runs
+  the node: `/var/local/virl2/images/<lab-id>/<node-id>/node0.img` (qcow2 overlay
+  over `/var/lib/libvirt/images/virl-base-images/...`). API: nodes'
+  `operational.compute_id` maps to `GET /system/compute_hosts`.
+- Lab **BGP EVPN Campus** `4c6def53-b910-4399-b9d2-7bd00ad97153` (rebuilt
+  2026-11-24): leaf1 `eba0ad61…` (cml1), leaf2 `819603f4…` (cml2), spine1
+  `d725a577…` and spine2 `98208ee0…` (cml3). The user rebuilt the CML management
+  network on an **unmanaged switch** instead of `iol-l2-0`; the repo's v14 export
+  with that change is the user's to commit.
+- **Cat9kv management TCP is broken on this CML** (proven 2026-11-24): both
+  `cat9000v-q200` and `cat9000v-uadp`, IOS-XE 17.18.2, default E1000 NIC.
+  `show tcp statistics` counts ~17-24% of received segments as `checksum error`;
+  the sender retransmits ~28-31% with cwnd 1-2; a CML link capture shows 792/794
+  "missing" segments crossed the wire with **correct** checksums, so they are
+  damaged inside the VM. ICMP (even 1500-byte floods) is clean; NX-OSv on the same
+  path does ~3 MB/s. Not changed by: script-server checksum offload on/off, 4 vs 6
+  vCPU, IOL vs unmanaged management switch, fresh default nodes. Effect: copies run
+  0.25-0.5 MB/s, HTTP fails with `Broken pipe` (nginx 60 s timeout), SCP stalls
+  (`Unknown error -1`), SWIM distribution takes 70-90 min or fails (NCSW32001,
+  then SCP fallback). Startup configs carry `ip tcp mss 1280` / `ip tcp
+  window-size 212000` (CML defaults, not the cause). Escalation text is in
+  `ansible/campus-swim/README-SIDELOAD.md`.
+- **Workaround: sideload images into bootflash** with the user-level agent skill
+  `~/.copilot/skills/cml-sideload-images` (not in this repo). Pure-Python tool
+  `scripts/cml_sideload.py`, run from the Mac with the skill's `.venv` (paramiko);
+  credentials/settings in the skill's `.env` (`CML_CONTROLLER`,
+  `CML_API_USERNAME/PASSWORD`, `CML_SYSADMIN_PASSWORD`, `CML_IMAGE_URL`,
+  `CML_HOST_CML1..3`). It discovers the lab (optional `--lab` id/title) and every
+  `cat9000v*` node, stops them via the API, SSHes to each compute host, attaches
+  `node0.img` with qemu-nbd, writes to bootflash = the **largest** partition with
+  `packages.conf` (`p7`; never `p2`, a 4 GB system partition that also has one),
+  verifies SHA-512, detaches, restarts the nodes. Images come from the nginx
+  listing at `http://198.18.128.50:8080/`, cached per host in
+  `/var/tmp/iosxe-images`. Run it for the user when asked to sideload/preload; it
+  stops switches, so confirm first. User guide (gitignored):
+  `ansible/campus-swim/README-SIDELOAD.md`.
+- After a sideload stop/start, Catalyst Center may still show a switch
+  Unreachable; distribution then skips it, but activation's
+  `distribute_if_needed` still upgrades it. Resyncing first avoids the warning.
 
 ## DC EVPN (dc-evpn pipeline)
 
@@ -342,7 +394,10 @@ campus EVPN pipeline.
 - **Target image (2026-11-23):** `nxos64-cs.10.4.8.M.bin` (`nxos-10.4.8.M`);
   `nxos64-cs.10.6.4.M.bin` is catalogued but not assigned. Both are uploaded
   to `198.18.128.50:/var/www/nxos-images/`, the SCP store in `remote_storage`.
-  The DC switches run NX-OS 10.6(2), so 10.4.8.M is a **downgrade**.
+  The DC switches ran NX-OS 10.6(2), so 10.4.8.M was a **downgrade**; it was
+  run on 2026-11-24 and all six DC switches now run **10.4(8)**. After the upgrade
+  reloads, ND re-rendered the border L3Outs from its stored intent, so stage 06
+  must be re-run if switch config was changed by hand.
 
 ## Stage / script server
 
@@ -357,12 +412,18 @@ campus EVPN pipeline.
   and protects server-only files (vaults, `campus-evpn/group_vars/`, vendored
   `cisco.nd`, generated dc files, `iosxe-images/*.bin`). Before renaming a
   folder that contains protected files, rename it on the server first.
-- **sudo on the server needs a password** — agents cannot run `become` tasks
-  there; give the user the command with `-K`.
+- **Passwordless sudo for `dcloud`** (user set it up 2026-11-24, sudoers drop-in),
+  so agents can run `sudo -n` on the server (tcpdump, ethtool, package installs).
+  Ansible `become` playbooks still conventionally take `-K`. `qemu-utils` was
+  installed there for testing the sideload tool.
 - The server is also the **IOS-XE image server**: nginx on port 8080 serving
   `/var/www/iosxe-images` (`image_base_url: http://198.18.128.50:8080`),
-  set up by the bootstrap role with `--tags image_server`. Not yet run as of the
-  last session (nginx inactive) because it needs sudo.
+  set up by the bootstrap role with `--tags image_server` (running; directory
+  listing enabled, which the sideload tool reads). nginx keeps its default
+  `send_timeout` 60 s, so a stalled client copy is cut off after a minute.
+- Probe helpers left in `/tmp` on the server: `nx.py` (paramiko, one command per
+  session; IOS-XE closes after the first) and `nxcfg.py` (interactive shell, reads
+  commands on stdin). Both take the device IP and `NXPW` from the environment.
 
 ## Secrets and vaults
 

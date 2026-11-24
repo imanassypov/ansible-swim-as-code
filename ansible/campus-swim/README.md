@@ -222,7 +222,7 @@ ansible-playbook playbooks/swim.yml -e swim_device_role=ACCESS            # Leaf
 
 An unknown role fails the stage before any phase runs.
 
-Building P0 targets `cat9kv-17.15.03` for every role
+Building P0 targets `cat9kv-26.2-throttle` for every role
 (`[DISTRIBUTION, ACCESS]`). To run different images per role,
 split the roles across catalog entries and list each entry in
 `swim.sites[].images`. An entry without a rollback image (such as

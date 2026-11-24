@@ -15,17 +15,14 @@ catalyst_center:
         # Building P0 switches: Cat9kv Q200 (CML cat9000v-q200, topology v13),
         # platform C9KV-Q200-8P, SWIM family "...SiliconOne 8 Port Virtual Switch",
         # running IOS-XE 17.18.2.
-        # Files are in /var/www/iosxe-images on the script server. The rollback
-        # image 17.15.03 is older than the running 17.18.2 (the only older image
-        # staged), so a rollback is a downgrade.
+        # Files are in /var/www/iosxe-images on the script server.
+        # Fabric target: spines and leafs on the 26.2 throttle build, an upgrade
+        # from 17.18.05. Rollback returns to 17.18.05 (the previous target).
         - id: cat9kv-26.2-throttle
           image_file: cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin
           image_version: "26.2 throttle build 20260529"
-          rollback_image_file: cat9kv-universalk9.17.15.03.SPA.bin
-          rollback_image_version: "17.15.03"
-          # Not assigned to any site: the whole fabric runs 17.15.03 (entry
-          # below). To move it to 26.2, swap this id for cat9kv-17.15.03 in the
-          # site's images.
+          rollback_image_file: cat9kv-universalk9.17.18.05.SPA.bin
+          rollback_image_version: "17.18.05"
           device_role: [DISTRIBUTION, ACCESS]
           device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch
           device_family_name: Switches and Hubs
@@ -33,8 +30,9 @@ catalyst_center:
           activate_lower_image_version: false
           device_upgrade_mode: install
           distribute_if_needed: true
-        # Not assigned to any site. To move the fabric to 17.18.05, swap this
-        # id for cat9kv-17.15.03 in the site's images.
+        # Not assigned to any site (previous target, 2026-11-24). To move the
+        # fabric back, swap this id for cat9kv-26.2-throttle in the site's images.
+        # Rollback is the older 17.15.03.
         - id: cat9kv-17.18.05
           image_file: cat9kv-universalk9.17.18.05.SPA.bin
           image_version: "17.18.05"
@@ -47,9 +45,9 @@ catalyst_center:
           activate_lower_image_version: false
           device_upgrade_mode: install
           distribute_if_needed: true
-        # Fabric target: spines and leafs on the released 17.15.03. It
-        # is older than the 17.18.2 the switches shipped with, so activation
-        # must allow a lower version. No rollback image: nothing older is staged.
+        # Not assigned to any site (previous fabric target). It is older than
+        # 17.18.x, so activation must allow a lower version. To move the fabric
+        # back, swap this id for cat9kv-26.2-throttle in the site's images.
         - id: cat9kv-17.15.03
           image_file: cat9kv-universalk9.17.15.03.SPA.bin
           image_version: "17.15.03"
@@ -64,4 +62,4 @@ catalyst_center:
       - site: Global/PODS/POD 0/Building P0/Floor 1
         enabled: true
         images:
-          - cat9kv-17.15.03
+          - cat9kv-26.2-throttle
