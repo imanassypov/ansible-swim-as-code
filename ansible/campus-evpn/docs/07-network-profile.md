@@ -322,7 +322,7 @@ To create a second profile that spans multiple sites and uses both template type
 You can override `catalyst_center_model_dir` entirely at runtime:
 
 ```bash
-ansible-playbook campus-evpn/playbooks/07_network_profile.yml \
+ansible-playbook playbooks/07_network_profile.yml \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
@@ -627,14 +627,14 @@ The module resolves both template names and site path strings to UUIDs internall
 ### Basic execution (uses `catalyst_center_model_dir` from `campus-evpn/inventories/lab/hosts.yml`)
 
 ```bash
-ansible-playbook campus-evpn/playbooks/07_network_profile.yml \
+ansible-playbook playbooks/07_network_profile.yml \
   --ask-vault-pass
 ```
 
 ### Override the input file at runtime
 
 ```bash
-ansible-playbook campus-evpn/playbooks/07_network_profile.yml \
+ansible-playbook playbooks/07_network_profile.yml \
   --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
@@ -642,7 +642,7 @@ ansible-playbook campus-evpn/playbooks/07_network_profile.yml \
 ### Run against a different Catalyst Center host
 
 ```bash
-ansible-playbook campus-evpn/playbooks/07_network_profile.yml \
+ansible-playbook playbooks/07_network_profile.yml \
   --ask-vault-pass \
   -e dnac_host=10.0.0.50
 ```
@@ -660,7 +660,7 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/07_network_profile.yml -v
+ansible-playbook playbooks/07_network_profile.yml -v
 ```
 
 ---

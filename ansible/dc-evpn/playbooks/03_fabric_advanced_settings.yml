@@ -43,7 +43,8 @@
       tags: [always]
 
   tasks:
-    # merged = send only these settings and leave the rest of the fabric as it is.
+    # merged builds a full PUT; undeclared options can go out with module defaults,
+    # so every option that matters is declared in dc_advanced_settings.yml.
     - name: Apply the fabric settings Nexus as Code cannot express
       cisco.nd.nd_manage_fabric_ibgp_vxlan:
         state: merged

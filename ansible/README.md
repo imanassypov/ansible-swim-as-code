@@ -13,28 +13,35 @@ Shared project data models live in [data-models/](../data-models/).
 
 ## Shared Ansible Environment
 
-The common `ansible.cfg`, Python requirements and Galaxy collection requirements
-are at this directory's root. Roles live with the code that uses them:
-`campus-evpn/roles/` (including the shared `catc_common` settings loader) and
-`0.0-stage-script-server/roles/`; the common configuration searches both. The
+The Python requirements and Galaxy collection requirements are at this
+directory's root. Each pipeline folder (`0.0-stage-script-server`,
+`campus-evpn`, `campus-swim`, `dc-evpn`, `dc-swim`) has its own `ansible.cfg`
+with its inventory and roles, so every pipeline runs the same way:
+`cd` into its folder, then `ansible-playbook playbooks/<stage>.yml`. The
+shared `catc_common` settings loader lives in `campus-evpn/roles/`;
+campus-swim's `ansible.cfg` also searches there. The
 script-server bootstrap is shared by both EVPN projects and must be run first.
 It configures the virtual environment to read the Vault password from
 `~/.ansible/vault_pass`; create that file and the vaults by following
 [Set up the vaults](../README.md#set-up-the-vaults).
 
 ```bash
-cd ansible
-./0.0-stage-script-server/stage-script-server.sh
+cd ansible/0.0-stage-script-server
+./stage-script-server.sh
 ```
 
-Run Ansible commands from this directory so Ansible discovers the common
-configuration. The VS Code Ansible extension is also pointed at this shared
-configuration so editor diagnostics resolve the same inventory and roles. The
-default inventory targets the campus Catalyst Center lab. The bootstrap's shell
-profile exports the Vault password file, so `--ask-vault-pass` is not required.
-Run campus-evpn from this directory; campus-swim, dc-evpn and dc-swim from
-their own folders, which have their own `ansible.cfg`.
+Ansible reads `ansible.cfg` only from the current directory, so always run a
+pipeline from its own folder:
 
-The data-center pipeline has its own `dc-evpn/ansible.cfg` (inventory plus a
-pipeline-local pre-release `cisco.nd` collection), so run it from
-`dc-evpn/`; see the [dc-evpn README](dc-evpn/README.md).
+```bash
+cd ~/ansible-swim-as-code/ansible/campus-evpn && ansible-playbook playbooks/00_site_deploy.yml
+cd ~/ansible-swim-as-code/ansible/campus-swim && ansible-playbook playbooks/swim.yml
+cd ~/ansible-swim-as-code/ansible/dc-evpn     && ansible-playbook playbooks/00_dc_deploy.yml
+cd ~/ansible-swim-as-code/ansible/dc-swim     && ansible-playbook playbooks/swim.yml
+```
+
+Running from another folder fails with errors such as "No inventory was
+parsed" or "couldn't resolve module/action 'cisco.nd.nd_manage_links'"
+(dc-evpn's `ansible.cfg` adds a pipeline-local pre-release `cisco.nd`). The
+bootstrap's shell profile exports the Vault password file, so
+`--ask-vault-pass` is not required.

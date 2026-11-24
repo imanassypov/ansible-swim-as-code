@@ -2,7 +2,7 @@
 # Overlay networks: one subnet per VRF, stretched across the leaves.
 # gw_ip_address is the anycast gateway: the same default gateway on every leaf.
 # net_id is the L2 VNI. Always set vlan_id yourself (2300-2999) to avoid clashes.
-# The IP Core fusion snippets export these subnets into the core global table; keep them in step.
+# The IP Core and campus spines route these subnets per VRF (no leaking into the core global table).
 vxlan:
   overlay:
     networks:

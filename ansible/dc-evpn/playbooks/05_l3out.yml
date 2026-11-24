@@ -3,7 +3,7 @@
 # plus eBGP). Data checks run before any write. It creates and attaches the L3Outs; stage 06 pushes them.
 # Run from ansible/dc-evpn: ansible-playbook playbooks/05_l3out.yml
 
-- name: Stage 05 - create and attach the L3Outs on the border leaf
+- name: Stage 05 - create and attach the L3Outs on the border leaves
   hosts: TECOPS-DC1
   gather_facts: false
   any_errors_fatal: true
@@ -27,18 +27,33 @@
 
     # ------------------------------------------------------- data checks
     # These run before anything is written, so a typo shows up as a clear data error.
-    - name: Fail when the border leaf is not a declared switch with the border role
+    # Each dc_vrf_lite_links row names its border leaf; the border set is derived from them.
+    - name: Fail when a link's border leaf is not a declared switch with the border role
       ansible.builtin.assert:
         that:
-          - matching_switches | length == 1
-          - (matching_switches | first).role == 'border'
+          - no_border | length == 0
+          - not_border | length == 0
+          - link_names | length == link_names | unique | length
+          - link_ports | length == link_ports | unique | length
         fail_msg: >-
-          DATA MODEL ERROR. dc_vrf_lite_border_leaf '{{ dc_vrf_lite_border_leaf }}'
-          must match exactly one switch in dc_switches.yml, and that switch must
-          hold the border role (declared: {{ dc_switches | map(attribute='name') | join(', ') }}).
+          DATA MODEL ERROR. In dc_vrf_lite_links, row(s) {{ no_border | join(', ') }}
+          lack a border; border(s) {{ not_border | join(', ') }} must each match
+          one switch with role border in dc_switches.yml (declared:
+          {{ dc_switches | map(attribute='name') | join(', ') }}); or a name
+          ({{ link_names | join(', ') }}) or border port ({{ link_ports | join(', ') }}) repeats.
       vars:
-        matching_switches: >-
-          {{ dc_switches | selectattr('name', 'equalto', dc_vrf_lite_border_leaf) | list }}
+        no_border: >-
+          {{ dc_vrf_lite_links | selectattr('border', 'undefined') | map(attribute='name') | list }}
+        not_border: >-
+          {{ dc_vrf_lite_links | selectattr('border', 'defined') | map(attribute='border') | unique
+             | reject('in', dc_switches | selectattr('role', 'equalto', 'border')
+                            | map(attribute='name') | list)
+             | list }}
+        link_names: "{{ dc_vrf_lite_links | map(attribute='name') | list }}"
+        link_ports: >-
+          {{ dc_vrf_lite_links | map(attribute='border', default='')
+             | zip(dc_vrf_lite_links | map(attribute='interface'))
+             | map('join', ' ') | list }}
 
     - name: Fail when a row names an undeclared VRF or link
       ansible.builtin.assert:
@@ -57,14 +72,14 @@
           {{ dc_vrf_lite_extensions | map(attribute='link')
              | reject('in', dc_vrf_lite_links | map(attribute='name') | list) | list }}
 
-    # A VRF can only leave through the border leaf if it exists on that leaf.
-    - name: Fail when the model does not attach the border leaf to every handed-off VRF
+    # A VRF can only leave through a border leaf if it exists on that leaf.
+    - name: Fail when the model does not attach each border leaf to the VRFs it hands off
       ansible.builtin.assert:
         that:
           - unattached | length == 0
         fail_msg: >-
-          DATA MODEL ERROR. {{ dc_vrf_lite_border_leaf }} is not in the
-          vrf_attach_group of {{ unattached | join(', ') }} in vrfs.nac.yaml.
+          DATA MODEL ERROR. These border leaf/VRF pairs are missing from the
+          VRF's vrf_attach_group in vrfs.nac.yaml: {{ unattached | join(', ') }}.
       vars:
         dc_vrf_lite_attach_groups: >-
           {{ dc_vrf_lite_vrf_model.vxlan.overlay.vrf_attach_groups | default([]) }}
@@ -80,13 +95,17 @@
                            | list | first) | default({}) -%}
           {%- set hosts = (group.switches | default([]))
                           | map(attribute='hostname') | list -%}
-          {%- if dc_vrf_lite_border_leaf not in hosts -%}
-          {{- missing.append(ext.vrf) or '' -}}
+          {%- set border = (dc_vrf_lite_links
+                            | selectattr('name', 'equalto', ext.link)
+                            | first).border -%}
+          {%- if border not in hosts -%}
+          {{- missing.append(border ~ '/' ~ ext.vrf) or '' -}}
           {%- endif -%}
           {%- endfor -%}
           {{ missing | unique | list }}
 
-    # Each VRF needs its own dot1q tag on a link, and every L3Out needs its own name.
+    # Each VRF needs its own dot1q tag on a link (link names are unique, so a link is one
+    # border port), and every L3Out needs its own name across all border leaves.
     # Two rows with the same name would silently merge into one L3Out.
     - name: Fail on a duplicate dot1q tag per link or a duplicate L3Out name
       ansible.builtin.assert:
@@ -163,17 +182,22 @@
         that:
           - missing_links | length == 0
         fail_msg: >-
-          No link from {{ dc_vrf_lite_border_leaf }} {{ missing_links | join(', ') }}
-          to {{ dc_external_fabric_name }}. Run playbooks/04_external_fabric.yml first.
+          No link from {{ missing_links | join(', ') }} to
+          {{ dc_external_fabric_name }}. Run playbooks/04_external_fabric.yml first.
       vars:
-        present_interfaces: >-
-          {{ dc_l3out_links.gathered | default([])
-             | selectattr('dst_fabric_name', 'defined')
-             | selectattr('dst_fabric_name', 'equalto', dc_external_fabric_name)
-             | map(attribute='src_interface_name') | list }}
+        # "<switch> <interface>" for each existing link into the External fabric.
+        present_ports: >-
+          {%- set ports = [] -%}
+          {%- for link in dc_l3out_links.gathered | default([])
+                if link.dst_fabric_name | default('') == dc_external_fabric_name -%}
+          {{- ports.append(link.src_switch_name | default('') ~ ' ' ~ link.src_interface_name) or '' -}}
+          {%- endfor -%}
+          {{ ports }}
         missing_links: >-
-          {{ dc_vrf_lite_links | map(attribute='interface')
-             | reject('in', present_interfaces) | list }}
+          {{ dc_vrf_lite_links | map(attribute='border')
+             | zip(dc_vrf_lite_links | map(attribute='interface'))
+             | map('join', ' ')
+             | reject('in', present_ports) | list }}
 
     # ------------------------------------------------------------- intent
     - name: Build the L3Out definitions
@@ -184,62 +208,69 @@
     - name: Show what will be created
       ansible.builtin.debug:
         msg: >-
-          {{ ['L3Outs on ' ~ dc_vrf_lite_border_leaf
+          {{ ['L3Outs on ' ~ (dc_vrf_lite_border_leaves | join(', '))
               ~ ' (interface_name form: ' ~ dc_vrf_lite_interface_form ~ '):']
              + dc_l3out_table }}
       vars:
         dc_l3out_table: >-
-          {%- set rows = ['| L3Out | VRF | Link | Dot1q | Local address | Neighbor | MTU |',
-                          '| --- | --- | --- | ---: | --- | --- | ---: |'] -%}
+          {%- set rows = ['| L3Out | VRF | Border | Link | Dot1q | Local address | Neighbor | MTU |',
+                          '| --- | --- | --- | --- | ---: | --- | --- | ---: |'] -%}
           {%- for ext in dc_vrf_lite_selected_extensions -%}
-          {{- rows.append('| ' ~ ext.name ~ ' | ' ~ ext.vrf ~ ' | ' ~ ext.link
+          {%- set link = dc_vrf_lite_links | selectattr('name', 'equalto', ext.link) | first -%}
+          {{- rows.append('| ' ~ ext.name ~ ' | ' ~ ext.vrf ~ ' | ' ~ link.border
+                          ~ ' ' ~ link.interface ~ ' | ' ~ ext.link
                           ~ ' | ' ~ ext.dot1q ~ ' | ' ~ ext.ipv4_addr ~ ' | '
                           ~ ext.neighbor_ipv4 ~ ' | ' ~ dc_vrf_lite_mtu ~ ' |') or '' -}}
           {%- endfor -%}
           {{ rows }}
 
-    - name: Create or update the L3Outs
-      cisco.nd.nd_manage_l3out:
-        fabric_name: "{{ dc_fabric_name }}"
-        state: merged
-        config: "{{ dc_l3out_config }}"
-      register: dc_l3out_result
-
-    # Attach only what is not attached yet; the module would report a change every run.
-    # This plain API call is the only way to see which L3Outs are already attached.
-    - name: Read which L3Outs are already attached
+    # ND pages this list at 10 by default; max=1000 returns every L3Out in one call.
+    - name: Read the L3Outs already on the controller
       cisco.nd.nd_rest:
-        path: "/api/v1/manage/l3Outs?fabricName={{ dc_fabric_name }}"
+        path: "/api/v1/manage/l3Outs?fabricName={{ dc_fabric_name }}&max=1000"
         method: get
       register: dc_l3out_raw
       changed_when: false
-      when: dc_l3out_attach | bool
 
-    - name: Select the L3Outs that still need attaching
+    - name: Select the L3Outs to create and to attach
       ansible.builtin.set_fact:
+        dc_l3out_to_create: >-
+          {{ dc_l3out_config | map(attribute='name')
+             | reject('in', dc_l3out_existing | map(attribute='name') | list) | list }}
         dc_l3out_to_attach: >-
           {{ dc_l3out_config | map(attribute='name')
-             | reject('in', (dc_l3out_raw.jsondata | default({})).l3Outs | default([])
-                            | selectattr('attach', 'defined')
-                            | selectattr('attach')
-                            | map(attribute='name') | list)
+             | reject('in', dc_l3out_existing | selectattr('attach', 'defined')
+                            | selectattr('attach') | map(attribute='name') | list)
              | list }}
-      when: dc_l3out_attach | bool
+      vars:
+        dc_l3out_existing: "{{ (dc_l3out_raw.jsondata | default({})).l3Outs | default([]) }}"
 
-    # Attaching marks the L3Out for deployment. The module only warns when attach fails,
-    # so failed_when turns that warning into a real failure.
-    - name: Attach the L3Outs
+    # Create only: the pre-release module reads just the first 10 L3Outs, so with more than
+    # 10 it would try to re-create the ones it cannot see. To change an existing L3Out,
+    # delete it in ND (or run stage 07) and rerun this stage.
+    - name: Create the missing L3Outs
       cisco.nd.nd_manage_l3out:
         fabric_name: "{{ dc_fabric_name }}"
         state: merged
-        config: >-
-          {{ dc_l3out_config | selectattr('name', 'in', dc_l3out_to_attach)
-             | map('combine', {'attach': true}) | list }}
+        config: "{{ dc_l3out_config | selectattr('name', 'in', dc_l3out_to_create) | list }}"
+      register: dc_l3out_result
+      when: dc_l3out_to_create | length > 0
+
+    # Attaching marks the L3Out for deployment. ND answers 207 with a per-L3Out status.
+    - name: Attach the L3Outs
+      cisco.nd.nd_rest:
+        path: /api/v1/manage/l3OutActions/attach
+        method: post
+        content:
+          attachments: "{{ dc_l3out_to_attach | map('community.general.dict_kv', 'name')
+                           | map('combine', {'attach': true}) | list }}"
       register: dc_l3out_attach_result
       failed_when: >-
         dc_l3out_attach_result.failed | default(false)
-        or (dc_l3out_attach_result.warnings | default([])
-            | select('search', 'Attachment operation failed') | list | length > 0)
+        or ((dc_l3out_attach_result.jsondata | default({})).results
+            | default((dc_l3out_attach_result.jsondata | default({})).attachments | default([]))
+            | selectattr('status', 'defined') | selectattr('status', 'equalto', 'failed')
+            | list | length > 0)
       when:
         - dc_l3out_attach | bool
         - dc_l3out_to_attach | length > 0
@@ -247,9 +278,9 @@
     - name: Report the L3Out result
       ansible.builtin.debug:
         msg: >-
-          L3Out intent: {{ 'created or updated' if dc_l3out_result.changed
-                           else 'already matched, nothing sent' }}.
+          Create: {{ ('sent for ' ~ (dc_l3out_to_create | join(', ')))
+                     if dc_l3out_to_create | length > 0 else 'all already exist, nothing sent' }}.
           Attach: {{ ('sent for ' ~ (dc_l3out_to_attach | join(', '))
                       if dc_l3out_to_attach | length > 0 else 'all already attached, nothing sent')
                      if dc_l3out_attach | bool else 'skipped (dc_l3out_attach=false)' }}.
-          Stage 06 deploys it to {{ dc_vrf_lite_border_leaf }}.
+          Stage 06 deploys it to {{ dc_vrf_lite_border_leaves | join(', ') }}.

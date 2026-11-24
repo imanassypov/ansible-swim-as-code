@@ -9,23 +9,22 @@
 {# NOT ALL VRF AND VNI NEED TO BE INSTANTIATED ON ALL THE NODES IN FABRIC #}
 {# -------------------------------------------------------------------- #}
 {# L3OUT COUPLING — SPINE ENTRIES                                        #}
-{# Spine nodes are listed here with their L3OUT VRF IDs (e.g. '901').   #}
-{# This is required so FABRIC-NVE.j2 and FABRIC-VRF.j2 generate the    #}
-{# L3VNI / VRF definition on Spines to support VRF route leaking to the #}
-{# upstream core via L3OUT sub-interfaces.                               #}
+{# Spine nodes carry every VRF that has an L3OUT handoff to the IP core #}
+{# (DEFN_L3OUT in DEFN-L3OUT.j2): red, blue and green. Each VRF is      #}
+{# routed per-VRF to the core's matching VRF (no fusion into the core's  #}
+{# global table). Listing the IDs here makes FABRIC-VRF, -LOOPBACKS,     #}
+{# -NVE, -MCAST, -L3OUT and -EVPN render the VRF, its Loopback<id>, the  #}
+{# L3VNI VLAN/SVI/NVE member and the per-VRF BGP handoff on the Spines.  #}
 {#                                                                       #}
+{# Every Spine VRF ID must have matching DEFN_L3OUT entries for that     #}
+{# Spine; otherwise the VRF renders with no external connectivity.       #}
 {# When disabling L3OUT (DEFN_L3OUT_NODES = [] in DEFN-L3OUT.j2):       #}
 {#   Remove the L3OUT VRF IDs from the Spine entries below.              #}
 {#   Example: 'Spine-01.dcloud.cisco.com': [] (or omit entirely)        #}
-{#   Leaving L3OUT VRF IDs here while DEFN_L3OUT_NODES is empty will    #}
-{#   produce orphaned VRF/NVE config on Spines with no external         #}
-{#   connectivity — sub-interfaces and BGP neighbors will be missing.   #}
 {# -------------------------------------------------------------------- #}
 {% set DEFN_VRF_TO_NODE = {
-  'Spine-01.dcloud.cisco.com':  ['901'],
-  'Spine-02.dcloud.cisco.com':  ['901'],
+  'Spine-01.dcloud.cisco.com':  ['901','902','903'],
+  'Spine-02.dcloud.cisco.com':  ['901','902','903'],
   'Leaf-01.dcloud.cisco.com':   ['901','902','903'],
-  'Leaf-02.dcloud.cisco.com':   ['901','902','903'],
-  'Border-01.dcloud.cisco.com': ['902','903'],
-  'Border-02.dcloud.cisco.com': ['902','903']
+  'Leaf-02.dcloud.cisco.com':   ['901','902','903']
 } %}

@@ -91,10 +91,10 @@ ansible/
 | ansible.utils | 5.1.2 |
 
 The shared bootstrap installs the pinned dependencies and collections. Run
-stage commands from the common Ansible root:
+stage commands from the campus-evpn folder, which holds its `ansible.cfg`:
 
 ```bash
-cd ansible
+cd ansible/campus-evpn
 source ~/tecops-venv/bin/activate
 ```
 
@@ -193,19 +193,19 @@ traversal, so children are deleted before parents.
 ### Create/Update (default)
 
 ```bash
-ansible-playbook campus-evpn/playbooks/01_site_hierarchy.yml --ask-vault-pass
+ansible-playbook playbooks/01_site_hierarchy.yml --ask-vault-pass
 ```
 
 ### Delete
 
 ```bash
-ansible-playbook campus-evpn/playbooks/01_site_hierarchy.yml --ask-vault-pass -e state=deleted
+ansible-playbook playbooks/01_site_hierarchy.yml --ask-vault-pass -e state=deleted
 ```
 
 ### Override settings path
 
 ```bash
-ansible-playbook campus-evpn/playbooks/01_site_hierarchy.yml \
+ansible-playbook playbooks/01_site_hierarchy.yml \
   --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
@@ -217,7 +217,7 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/01_site_hierarchy.yml -v
+ansible-playbook playbooks/01_site_hierarchy.yml -v
 ```
 
 For stages 1.0–3.0, `-e catc_debug=true` additionally enables Catalyst Center

@@ -1,7 +1,7 @@
 ---
 # Stage 07 - DESTRUCTIVE: deletes both fabrics from Nexus Dashboard and removes the VRF-Lite
-# sub-interfaces from the border leaf. It cannot be undone, and it does nothing unless you confirm.
-# The IP Core is never changed (Monitor Mode); its hand-applied fusion config stays in place.
+# sub-interfaces from each border leaf. It cannot be undone, and it does nothing unless you confirm.
+# The IP Core is never changed (Monitor Mode); its hand-applied per-VRF config stays in place.
 # Run: ansible-playbook playbooks/07_cleanup.yml -e dc_cleanup_confirm=CLEANUP_OK
 
 - name: Stage 07a - refuse to run without confirmation
@@ -22,7 +22,7 @@
           Confirmed. Removing the L3Outs, the overlays and the links, removing
           switches from {{ dc_fabric_name }} and {{ dc_external_fabric_name }},
           deleting both fabrics, then stripping the VRF-Lite sub-interfaces from
-          {{ dc_vrf_lite_border_leaf }}.
+          {{ dc_vrf_lite_border_leaves | join(', ') }}.
 
 # Step 1 of 5 - remove the L3Outs first: they use the VRFs, the switches and the links removed later.
 # Every L3Out in the DC fabric is removed, then each is detached from the switches before deletion.
@@ -134,8 +134,8 @@
              if dc_cleanup_dc_present | bool
              else dc_fabric_name ~ ' is not on the controller - nothing to remove.' }}
 
-# Step 3 of 5 - remove the links between the border leaf and the IP Core.
-# They must go before the switches, because the border leaf is one end of each.
+# Step 3 of 5 - remove the links between the border leaves and the IP Core.
+# They must go before the switches, because a border leaf is one end of each.
 - name: Stage 07d - remove the inter-fabric links
   hosts: TECOPS-DC1
   gather_facts: false
@@ -154,15 +154,20 @@
       register: dc_cleanup_links_read
       when: dc_cleanup_dc_present | bool
 
+    # A link is identified by its border leaf and port, since every border uses the same ports.
     - name: Select the declared links that are still there
       ansible.builtin.set_fact:
         dc_cleanup_links: >-
-          {{ dc_vrf_lite_links | selectattr('interface', 'in',
-               dc_cleanup_links_read.gathered | default([])
-               | selectattr('dst_fabric_name', 'defined')
-               | selectattr('dst_fabric_name', 'equalto', dc_external_fabric_name)
-               | map(attribute='src_interface_name') | list)
-             | list }}
+          {%- set present = [] -%}
+          {%- for link in dc_cleanup_links_read.gathered | default([])
+                if link.dst_fabric_name | default('') == dc_external_fabric_name -%}
+          {{- present.append(link.src_switch_name | default('') ~ ' ' ~ link.src_interface_name) or '' -}}
+          {%- endfor -%}
+          {%- set keep = [] -%}
+          {%- for link in dc_vrf_lite_links if (link.border ~ ' ' ~ link.interface) in present -%}
+          {{- keep.append(link) or '' -}}
+          {%- endfor -%}
+          {{ keep }}
 
     - name: Delete the links
       cisco.nd.nd_manage_links:
@@ -175,7 +180,7 @@
           {{- links.append({
                 'src_fabric_name': dc_fabric_name,
                 'dst_fabric_name': dc_external_fabric_name,
-                'src_switch_name': dc_vrf_lite_border_leaf,
+                'src_switch_name': link.border,
                 'dst_switch_ip': (dc_external_edge_devices
                                   | selectattr('hostname', 'equalto', link.peer) | first).ip,
                 'src_interface_name': link.interface,
@@ -188,12 +193,12 @@
     - name: Report the link result
       ansible.builtin.debug:
         msg: >-
-          {{ ('Inter-fabric links removed: ' ~ (dc_cleanup_links | map(attribute='interface') | join(', ')) ~ '.')
+          {{ ('Inter-fabric links removed: ' ~ (dc_cleanup_links | map(attribute='name') | join(', ')) ~ '.')
              if dc_cleanup_links | length > 0
              else 'No inter-fabric links - nothing to remove.' }}
 
 # Step 4 of 5 - remove the switches from both fabrics, so the controller stops managing them
-# and will not push config back. This uses direct API calls because the border leaf needs a forced removal.
+# and will not push config back. This uses direct API calls because the border leaves need a forced removal.
 - name: Stage 07e - remove the switches from both fabrics
   hosts: TECOPS-DC1
   gather_facts: false
@@ -288,7 +293,7 @@
              if dc_cleanup_fabrics | length > 0
              else 'Neither fabric was on the controller - nothing to delete.' }}
 
-# Last - clean the border leaf itself. Deleting fabrics does not change a switch's running config,
+# Last - clean the border leaves themselves. Deleting fabrics does not change a switch's running config,
 # and leftover sub-interfaces would block their dot1q tags in the next build.
 - name: Stage 07g - build the border leaf SSH group
   hosts: localhost
@@ -297,23 +302,27 @@
   any_errors_fatal: true
 
   tasks:
-    - name: Add the border leaf to the SSH group
+    - name: Add each border leaf to the SSH group
       ansible.builtin.add_host:
-        name: "{{ dc_vrf_lite_border_leaf }}"
+        name: "{{ item }}"
         groups: dc_fabric_switches
         ansible_host: >-
           {{ (dc_switches
-              | selectattr('name', 'equalto', dc_vrf_lite_border_leaf)
+              | selectattr('name', 'equalto', item)
               | list | first).management_ipv4_address }}
+      loop: "{{ dc_vrf_lite_border_leaves }}"
       changed_when: false
 
-- name: Stage 07h - strip the VRF-Lite sub-interfaces off the border leaf
+- name: Stage 07h - strip the VRF-Lite sub-interfaces off each border leaf
   hosts: dc_fabric_switches
   gather_facts: false
   any_errors_fatal: true
 
   vars:
-    dc_cleanup_parents: "{{ dc_vrf_lite_links | map(attribute='interface') | list }}"
+    # Only this border leaf's parent ports.
+    dc_cleanup_parents: >-
+      {{ dc_vrf_lite_links | selectattr('border', 'equalto', inventory_hostname)
+         | map(attribute='interface') | list }}
 
   tasks:
     # Only remove sub-interfaces that really exist: NX-OS rejects `no interface` for a missing one.
@@ -363,10 +372,10 @@
           - surviving | length == 0
         fail_msg: >-
           {{ surviving | join(', ') }} still present on
-          {{ dc_vrf_lite_border_leaf }} after the cleanup. Remove them by hand
+          {{ inventory_hostname }} after the cleanup. Remove them by hand
           before rebuilding.
         success_msg: >-
-          {{ dc_vrf_lite_border_leaf }} {{ dc_cleanup_parents | join(', ') }} are back
+          {{ inventory_hostname }} {{ dc_cleanup_parents | join(', ') }} are back
           to default and carry no sub-interfaces. Safe to rebuild with
           playbooks/00_dc_deploy.yml.
       vars:

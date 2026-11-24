@@ -9,9 +9,9 @@
 {% set DEVICE_HOSTNAME = __device.hostname | default('', true) %}
 
 {# === Client-Facing Port Configuration (Leaves only) === #}
-{# Skip for Spine and Border nodes #}
-{% if DEVICE_HOSTNAME in DEFN_NODE_ROLES['BORDER'] or DEVICE_HOSTNAME in DEFN_NODE_ROLES['SPINE'] %}
-{# Skip: BORDER and SPINE do not have client-facing ports #}
+{# Skip for Spine nodes #}
+{% if DEVICE_HOSTNAME in DEFN_NODE_ROLES['SPINE'] %}
+{# Skip: SPINE does not have client-facing ports #}
 {% else %}
   {# This is a LEAF or CLIENT node #}
   {% if DEVICE_HOSTNAME in DEFN_CLIENT_PORTS %}

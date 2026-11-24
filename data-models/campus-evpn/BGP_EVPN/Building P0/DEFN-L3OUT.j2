@@ -2,11 +2,16 @@
 {# ============================================================ #}
 {# DEFN_L3OUT — L3 EXTERNAL CONNECTIVITY DEFINITIONS           #}
 {#                                                              #}
-{# List of per-node L3OUT entries. Each entry defines one       #}
-{# spine's external uplinks to the upstream core router.        #}
+{# List of per-node, per-VRF L3OUT entries. Each entry defines  #}
+{# one spine's uplinks to the upstream IP core for one VRF.     #}
+{# The core terminates each tag in its own 'vrf <name>'          #}
+{# (per-VRF handoff, no leaking into the core's global table).  #}
+{# Tags: red = dot1q 2, green = dot1q 3, blue = dot1q 4.        #}
+{# Core side config: data-models/ip-core/core{1,2}-vrf-handoff.cfg #}
 {#                                                              #}
 {# Fields:                                                      #}
 {#   vrf          — VRF name; must match an entry in DEFN_VRF   #}
+{#                  and be mapped to the node in DEFN_VRF_TO_NODE #}
 {#   node         — FQDN matching the Catalyst Center inventory  #}
 {#   neighbour_asn — BGP ASN of the upstream core router        #}
 {#   interfaces   — list of sub-interface dicts (see below)     #}
@@ -20,7 +25,8 @@
 {#   neighbour — peer IP of the upstream core router            #}
 {#                                                              #}
 {# Consumed by:                                                 #}
-{#   FABRIC-L3OUT.j2  — renders parent + sub-interface CLI      #}
+{#   FABRIC-L3OUT.j2  — renders parent + sub-interface CLI and  #}
+{#                       the per-VRF outbound prefix-list       #}
 {#   FABRIC-EVPN.j2   — renders BGP neighbor stanzas in        #}
 {#                       address-family ipv4 vrf on Spines      #}
 {#                                                              #}
@@ -46,27 +52,74 @@
       {'ifname': 'GigabitEthernet1/0/5.2', 'parent': 'GigabitEthernet1/0/5', 'name': 'uplink1', 'vlan': '2', 'ipaddr': '198.19.2.58 255.255.255.252', 'neighbour': '198.19.2.57'},
       {'ifname': 'GigabitEthernet1/0/6.2', 'parent': 'GigabitEthernet1/0/6', 'name': 'uplink2', 'vlan': '2', 'ipaddr': '198.19.2.62 255.255.255.252', 'neighbour': '198.19.2.61'}
     ]
+  },
+  {
+    'vrf': 'green',
+    'node': 'Spine-01.dcloud.cisco.com',
+    'neighbour_asn': '65002',
+    'interfaces': [
+      {'ifname': 'GigabitEthernet1/0/5.3', 'parent': 'GigabitEthernet1/0/5', 'name': 'uplink1', 'vlan': '3', 'ipaddr': '198.19.5.2 255.255.255.252', 'neighbour': '198.19.5.1'},
+      {'ifname': 'GigabitEthernet1/0/6.3', 'parent': 'GigabitEthernet1/0/6', 'name': 'uplink2', 'vlan': '3', 'ipaddr': '198.19.5.6 255.255.255.252', 'neighbour': '198.19.5.5'}
+    ]
+  },
+  {
+    'vrf': 'green',
+    'node': 'Spine-02.dcloud.cisco.com',
+    'neighbour_asn': '65002',
+    'interfaces': [
+      {'ifname': 'GigabitEthernet1/0/5.3', 'parent': 'GigabitEthernet1/0/5', 'name': 'uplink1', 'vlan': '3', 'ipaddr': '198.19.5.10 255.255.255.252', 'neighbour': '198.19.5.9'},
+      {'ifname': 'GigabitEthernet1/0/6.3', 'parent': 'GigabitEthernet1/0/6', 'name': 'uplink2', 'vlan': '3', 'ipaddr': '198.19.5.14 255.255.255.252', 'neighbour': '198.19.5.13'}
+    ]
+  },
+  {
+    'vrf': 'blue',
+    'node': 'Spine-01.dcloud.cisco.com',
+    'neighbour_asn': '65002',
+    'interfaces': [
+      {'ifname': 'GigabitEthernet1/0/5.4', 'parent': 'GigabitEthernet1/0/5', 'name': 'uplink1', 'vlan': '4', 'ipaddr': '198.19.5.18 255.255.255.252', 'neighbour': '198.19.5.17'},
+      {'ifname': 'GigabitEthernet1/0/6.4', 'parent': 'GigabitEthernet1/0/6', 'name': 'uplink2', 'vlan': '4', 'ipaddr': '198.19.5.22 255.255.255.252', 'neighbour': '198.19.5.21'}
+    ]
+  },
+  {
+    'vrf': 'blue',
+    'node': 'Spine-02.dcloud.cisco.com',
+    'neighbour_asn': '65002',
+    'interfaces': [
+      {'ifname': 'GigabitEthernet1/0/5.4', 'parent': 'GigabitEthernet1/0/5', 'name': 'uplink1', 'vlan': '4', 'ipaddr': '198.19.5.26 255.255.255.252', 'neighbour': '198.19.5.25'},
+      {'ifname': 'GigabitEthernet1/0/6.4', 'parent': 'GigabitEthernet1/0/6', 'name': 'uplink2', 'vlan': '4', 'ipaddr': '198.19.5.30 255.255.255.252', 'neighbour': '198.19.5.29'}
+    ]
   }
 ] %}
 {# ============================================================ #}
-{# DEFN_L3OUT_AGGREGATES — BGP SUMMARY PREFIXES ADVERTISED     #}
-{# TO THE UPSTREAM CORE VIA THE L3OUT BGP SESSION              #}
+{# DEFN_L3OUT_AGGREGATES — PER-VRF BGP SUMMARY PREFIXES         #}
+{# ADVERTISED TO THE UPSTREAM CORE VIA THE L3OUT BGP SESSIONS   #}
 {#                                                              #}
-{# Each entry is advertised as:                                 #}
-{#   aggregate-address <prefix> summary-only                    #}
-{# inside the 'address-family ipv4 vrf <vrf>' block on Spines  #}
-{# (FABRIC-EVPN.j2, L3OUT section). 'summary-only' suppresses  #}
-{# the more-specific /24 host routes so only the aggregate is   #}
-{# leaked to the external fabric / core router.                 #}
+{# Each entry is rendered only in its own VRF ('vrf' field):    #}
+{#   aggregate-address <prefix> <mask> summary-only             #}
+{# inside 'address-family ipv4 vrf <vrf>' on Spines             #}
+{# (FABRIC-EVPN.j2, L3OUT section), and as a permit line in the #}
+{# outbound prefix-list L3OUT-OUT-<vrf> (FABRIC-L3OUT.j2) that  #}
+{# is the ONLY thing the Spine advertises to the core in that   #}
+{# VRF. 'summary-only' suppresses the more-specific host routes. #}
 {#                                                              #}
-{# Entries must correspond to the 'network' values defined in   #}
-{# DEFN_OVERLAY for the L3OUT VRF (currently 'red'). Add one   #}
-{# entry per VLAN subnet that should be reachable externally.   #}
+{# Per VRF: the 'network' values defined in DEFN_OVERLAY plus   #}
+{# the Loopback<vrf id> range from DEFN_LOOP_OVERLAY. The leaves #}
+{# relay DHCP from Loopback<vrf id> (FABRIC-OVERLAY), and the   #}
+{# DHCP server in each core VRF replies to that address, so the #}
+{# loopback /24 must be advertised to the core.                 #}
+{# 'prefix_len' = prefix length of 'mask' (prefix-list form).   #}
+{# Flat list of dicts (not a dict keyed by VRF) for             #}
+{# deterministic CatC iteration order.                          #}
 {# ============================================================ #}
-{% set DEFN_L3OUT_AGGREGATES = ["198.18.100.0 255.255.255.0",
-                                "198.18.101.0 255.255.255.0",
-                                "198.18.102.0 255.255.255.0"]
-%}
+{% set DEFN_L3OUT_AGGREGATES = [
+  {'vrf': 'red',   'prefix': '198.18.100.0', 'mask': '255.255.255.0', 'prefix_len': '24'},
+  {'vrf': 'red',   'prefix': '198.18.101.0', 'mask': '255.255.255.0', 'prefix_len': '24'},
+  {'vrf': 'red',   'prefix': '198.18.102.0', 'mask': '255.255.255.0', 'prefix_len': '24'},
+  {'vrf': 'green', 'prefix': '198.18.220.0', 'mask': '255.255.255.0', 'prefix_len': '24'},
+  {'vrf': 'green', 'prefix': '198.18.221.0', 'mask': '255.255.255.0', 'prefix_len': '24'},
+  {'vrf': 'blue',  'prefix': '198.18.200.0', 'mask': '255.255.255.0', 'prefix_len': '24'},
+  {'vrf': 'blue',  'prefix': '198.18.201.0', 'mask': '255.255.255.0', 'prefix_len': '24'}
+] %}
 {# ============================================================ #}
 {# DEFN_L3OUT_NODES — SINGLE TOGGLE FOR ALL L3OUT OUTPUT        #}
 {#                                                              #}

@@ -1,6 +1,6 @@
 ---
 # vPC pair: two leaves act as one switch to dual-homed servers.
-# Nexus Dashboard detects the peer-link (Ethernet1/3-4 in CML v13) and picks the domain ID.
+# Nexus Dashboard detects the peer-link (Ethernet1/3-4 in CML v14) and picks the domain ID.
 # CAUTION: once deployed, a pair cannot be edited, only deleted and recreated.
 vxlan:
   topology:

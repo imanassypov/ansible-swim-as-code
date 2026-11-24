@@ -22,15 +22,19 @@ nexus_dashboard:
 
     catalog:
       images:
-        # Confirm image_file matches the .bin placed in remote_storage.path and
-        # the NX-OS release you want before running an upgrade.
-        - id: nxos-10.6.3.F
-          image_file: nxos64-cs.10.6.3.F.bin
+        # image_file must match the .bin in remote_storage.path
+        # (198.18.128.50:/var/www/nxos-images/ on the script server).
+        - id: nxos-10.4.8.M
+          image_file: nxos64-cs.10.4.8.M.bin
+        # Uploaded alongside 10.4.8.M; catalogued but not assigned to a fabric.
+        - id: nxos-10.6.4.M
+          image_file: nxos64-cs.10.6.4.M.bin
 
     fabrics:
       - fabric: TECOPS-DC1
         enabled: true
-        image: nxos-10.6.3.F
+        # The lab runs NX-OS 10.6(2), so 10.4.8.M is a downgrade.
+        image: nxos-10.4.8.M
         upgrade_group:
           name: tecops-dc1-swim
           execution: parallel        # parallel | sequential
@@ -46,5 +50,6 @@ nexus_dashboard:
           - dc-spine1
           - dc-spine2
           - dc-border1
+          - dc-border2
           - dc-leaf1
           - dc-leaf2

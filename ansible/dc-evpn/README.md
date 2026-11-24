@@ -2,57 +2,65 @@
 
 This pipeline builds the VXLAN EVPN data-center fabric `TECOPS-DC1` on Cisco
 Nexus Dashboard 4.3.1 from a declarative YAML model. It also hands the DC
-`red`, `green` and `blue` VRFs to the IP Core (`core1`/`core2`), where they are
-fused into the global routing table.
+`red`, `green` and `blue` VRFs to the IP Core (`core1`/`core2`), where each VRF
+stays its own routing domain and meets the matching campus VRF.
 
 It is a port of the CiscoOne Experience Lab data-center track to the CML
-topology in [ansible-swim-as-code-v13.yaml](../../data-models/cml/ansible-swim-as-code-v13.yaml).
+topology in [ansible-swim-as-code-v14.yaml](../../data-models/cml/ansible-swim-as-code-v14.yaml).
 
 ## What it builds
 
 | Object | Values |
 |---|---|
 | Fabric | `TECOPS-DC1`, VXLAN EVPN, iBGP AS `65005`, two spine route reflectors, /31 underlay |
-| Switches | dc-spine1 `198.18.1.115`, dc-spine2 `.116` (spine), dc-border1 `.117` (border), dc-leaf1 `.118`, dc-leaf2 `.119` (leaf) |
+| Switches | dc-spine1 `198.18.1.115`, dc-spine2 `.116` (spine), dc-border1 `.117`, dc-border2 `.120` (border), dc-leaf1 `.118`, dc-leaf2 `.119` (leaf) |
 | vPC | dc-leaf1/dc-leaf2, peer-link Ethernet1/3-4 (auto-detected), Port-channel5/6/7 as vPC 5/6/7 |
 | VRFs | `red` 50000, `green` 50001, `blue` 50002 (VLAN 2000-2002) |
 | Networks | RedNetwork1 `10.200.10.1/24`, GreenNetwork1 `10.200.20.1/24`, BlueNetwork1 `10.200.30.1/24` |
-| Hosts (CML v13) | dc-red01 `10.200.10.10`, dc-green01 `10.200.20.10`, dc-blue01 `10.200.30.10`, LACP-bonded to both leaves |
+| Hosts (CML v14) | dc-red01 `10.200.10.10`, dc-green01 `10.200.20.10`, dc-blue01 `10.200.30.10`, LACP-bonded to both leaves |
 | External fabric | `TECOPS-External`, AS `65002`, Monitor Mode, with `core1` `198.18.1.108` and `core2` `198.18.1.109` |
-| Handoffs | Six L3Outs: each VRF on dc-border1 Ethernet1/3 → core1 Ethernet1/7 and Ethernet1/4 → core2 Ethernet1/7 |
+| Inter-fabric links | dc-border1 Ethernet1/3 → core1 Ethernet1/7 (`198.19.2.98/30`), Ethernet1/4 → core2 Ethernet1/7 (`.102/30`); dc-border2 Ethernet1/3 → core1 Ethernet1/6 (`198.19.2.106/30`), Ethernet1/4 → core2 Ethernet1/6 (`.110/30`); MTU 1500 |
+| Handoffs | Twelve L3Outs: each VRF on each of the four inter-fabric links, so each VRF leaves through both border leaves to both cores |
 
-### VRF-Lite handoff and core fusion
+### VRF-Lite handoff and per-VRF IP Core
 
 | L3Out | VRF | Border leaf | Core | dot1q | Border address | Core address |
 |---|---|---|---|---:|---|---|
-| red-core1 | red | Ethernet1/3.2 | core1 Ethernet1/7.2 | 2 | 198.19.4.1/30 | 198.19.4.2 |
-| green-core1 | green | Ethernet1/3.3 | core1 Ethernet1/7.3 | 3 | 198.19.4.5/30 | 198.19.4.6 |
-| blue-core1 | blue | Ethernet1/3.4 | core1 Ethernet1/7.4 | 4 | 198.19.4.9/30 | 198.19.4.10 |
-| red-core2 | red | Ethernet1/4.2 | core2 Ethernet1/7.2 | 2 | 198.19.4.13/30 | 198.19.4.14 |
-| green-core2 | green | Ethernet1/4.3 | core2 Ethernet1/7.3 | 3 | 198.19.4.17/30 | 198.19.4.18 |
-| blue-core2 | blue | Ethernet1/4.4 | core2 Ethernet1/7.4 | 4 | 198.19.4.21/30 | 198.19.4.22 |
+| red-core1 | red | dc-border1 Ethernet1/3.2 | core1 Ethernet1/7.2 | 2 | 198.19.4.1/30 | 198.19.4.2 |
+| green-core1 | green | dc-border1 Ethernet1/3.3 | core1 Ethernet1/7.3 | 3 | 198.19.4.5/30 | 198.19.4.6 |
+| blue-core1 | blue | dc-border1 Ethernet1/3.4 | core1 Ethernet1/7.4 | 4 | 198.19.4.9/30 | 198.19.4.10 |
+| red-core2 | red | dc-border1 Ethernet1/4.2 | core2 Ethernet1/7.2 | 2 | 198.19.4.13/30 | 198.19.4.14 |
+| green-core2 | green | dc-border1 Ethernet1/4.3 | core2 Ethernet1/7.3 | 3 | 198.19.4.17/30 | 198.19.4.18 |
+| blue-core2 | blue | dc-border1 Ethernet1/4.4 | core2 Ethernet1/7.4 | 4 | 198.19.4.21/30 | 198.19.4.22 |
+| border2-red-core1 | red | dc-border2 Ethernet1/3.2 | core1 Ethernet1/6.2 | 2 | 198.19.4.25/30 | 198.19.4.26 |
+| border2-green-core1 | green | dc-border2 Ethernet1/3.3 | core1 Ethernet1/6.3 | 3 | 198.19.4.29/30 | 198.19.4.30 |
+| border2-blue-core1 | blue | dc-border2 Ethernet1/3.4 | core1 Ethernet1/6.4 | 4 | 198.19.4.33/30 | 198.19.4.34 |
+| border2-red-core2 | red | dc-border2 Ethernet1/4.2 | core2 Ethernet1/6.2 | 2 | 198.19.4.37/30 | 198.19.4.38 |
+| border2-green-core2 | green | dc-border2 Ethernet1/4.3 | core2 Ethernet1/6.3 | 3 | 198.19.4.41/30 | 198.19.4.42 |
+| border2-blue-core2 | blue | dc-border2 Ethernet1/4.4 | core2 Ethernet1/6.4 | 4 | 198.19.4.45/30 | 198.19.4.46 |
 
-The IP Core side is not part of the pipeline. Apply it by hand from the
-incremental CLI snippets
-`core01-dc-vrf-fusion.cfg` (TECOPS-2599 `Support/Resources/CML/Startup Configs/`) and
-`core02-dc-vrf-fusion.cfg` (TECOPS-2599 `Support/Resources/CML/Startup Configs/`),
-then bake them into the core startup configs. Each snippet creates the three
-VRFs, the sub-interfaces and one eBGP neighbor per VRF (AS 65002 ↔ 65005), and
-fuses the VRFs into the global table:
+The IP Core side is not part of the pipeline. Its configuration is in the
+core1/core2 startup configs of
+[CML v14](../../data-models/cml/ansible-swim-as-code-v14.yaml). On each core, `vrf red`, `vrf green` and
+`vrf blue` are separate routing domains:
 
-- `export vrf default map DC-FUSION-EXPORT` leaks the DC network subnets
-  (prefix-list `DC-FUSION-SEGMENTS`) from each VRF into the core's global
-  table.
-- `import vrf default map DC-FUSION-IMPORT` leaks the global table into each
-  VRF, including the default route and the campus prefixes. The DC subnets
-  themselves are denied, so the DC VRFs stay separate from each other.
-- The DC therefore learns its default route from the cores, and the fabric
-  does not advertise one (`dc_vrf_lite_advertise_default_route: false`).
+- each VRF has eBGP sessions (AS 65002 ↔ 65005) to dc-border1 on
+  Ethernet1/7.2/.3/.4 and to dc-border2 on Ethernet1/6.2/.3/.4, and eBGP
+  sessions to campus Spine-01/02 (AS 65001) on Ethernet1/1-2 sub-interfaces
+  with the same dot1q tags (red 2, green 3, blue 4), with `maximum-paths 2`;
+- the DC therefore reaches each core through both border leaves, and losing
+  one border leaf or one core leaves every VRF connected;
+- a campus VRF therefore reaches only the same DC VRF, through either core;
+- the DHCP server connects to both cores (Ethernet1/3) with one subinterface
+  per VRF, so each VRF reaches its DHCP server without leaking. Nothing leaks
+  into the global table;
+- the cores send no default route into the VRFs, and the fabric does not
+  advertise one (`dc_vrf_lite_advertise_default_route: false`).
 
 The snippets repeat values the pipeline owns: the addresses and dot1q tags in
-`dc_vrf_lite.yml` and the subnets in `networks.nac.yaml`. Keep both in step
-when either changes. Advertising the DC subnets onward to the campus fabric is
-a follow-up item; see [Open items](#open-items).
+`dc_vrf_lite.yml`. Keep them in step when either changes. The campus side
+(spine sub-interfaces and per-VRF BGP) comes from the campus-evpn templates;
+see [Open items](#open-items).
 
 ## How it works
 
@@ -77,17 +85,22 @@ model lives with the other project data models.
    `dc-evpn/collections/`. Then create the encrypted
    `dc-evpn/inventory/group_vars/all/vault.yml` by following
    [Set up the vaults](../../README.md#set-up-the-vaults).
-2. Load [ansible-swim-as-code-v13.yaml](../../data-models/cml/ansible-swim-as-code-v13.yaml)
-   in CML. It has the vPC peer-link (dc-leaf1/dc-leaf2 Ethernet1/3-4) and
-   the three DC hosts, each LACP-bonded to Ethernet1/5, 1/6 or 1/7 on both
-   leaves.
-3. Apply the IP Core snippets to core1 and core2 (see
-   [VRF-Lite handoff and core fusion](#vrf-lite-handoff-and-core-fusion)).
+2. Load [ansible-swim-as-code-v14.yaml](../../data-models/cml/ansible-swim-as-code-v14.yaml)
+   in CML. It has the vPC peer-link (dc-leaf1/dc-leaf2 Ethernet1/3-4), the
+   three DC hosts (each LACP-bonded to Ethernet1/5, 1/6 or 1/7 on both
+   leaves), and the per-VRF IP Core configuration. dc-border2
+   (`198.18.1.120`) must be cabled as the pipeline expects: Ethernet1/1-2 to
+   dc-spine1/dc-spine2 Ethernet1/4 (fabric links, discovered by Nexus
+   Dashboard), Ethernet1/3 to core1 Ethernet1/6 and Ethernet1/4 to core2
+   Ethernet1/6 (inter-fabric links in `dc_vrf_lite.yml`).
+3. Build the lab from CML v14; its core1/core2 startup configs carry the IP Core
+   side (see
+   [VRF-Lite handoff and per-VRF IP Core](#vrf-lite-handoff-and-per-vrf-ip-core)).
 4. Make sure the script server can reach Nexus Dashboard (`198.18.133.101`) and
    the switch management network `198.18.1.0/24`.
 5. Nexus Dashboard discovers the switches over SNMPv3 as the vault's
    `dc_switch_username` (`net-admin`). In
-   [ansible-swim-as-code-v13.yaml](../../data-models/cml/ansible-swim-as-code-v13.yaml)
+   [ansible-swim-as-code-v14.yaml](../../data-models/cml/ansible-swim-as-code-v14.yaml)
    sets the `net-admin` SNMP user on each DC switch and core from the
    plain-text password, so each switch derives its keys from the engine ID it
    generates at boot.
@@ -102,7 +115,7 @@ model lives with the other project data models.
    ```
 6. Check that each DC switch has an NX-OS boot variable: `show boot` must not
    say "NXOS variable not set". Nexus Dashboard's import cleanup in stage 02
-   needs one (see [Important behavior](#important-behavior)). v13 sets CML's
+   needs one (see [Important behavior](#important-behavior)). v14 sets CML's
    default; to fix a running switch:
 
    ```text
@@ -135,11 +148,11 @@ stops at the first failure. Each stage's full output is saved under
 
 | # | Playbook | Collection | Outcome |
 |---|---|---|---|
-| 01 | `01_discover_serials.yml` | `cisco.nxos` | Reads chassis serials from the 5 DC switches and both cores over SSH, then generates `topology_switches.nac.yaml` and `inventory/group_vars/all/dc_device_serials.yml` (both git-ignored) |
+| 01 | `01_discover_serials.yml` | `cisco.nxos` | Reads chassis serials from the 6 DC switches in `dc_switches.yml` and both cores over SSH, then generates `topology_switches.nac.yaml` and `inventory/group_vars/all/dc_device_serials.yml` (both git-ignored) |
 | 02 | `02_create_dc_fabric.yml` | `cisco.nac_dc_vxlan` | Validates the model, then creates the fabric, imports the switches, and adds the vPC pair, port-channels, VRFs, networks and attachments |
-| 03 | `03_fabric_advanced_settings.yml` | `cisco.nd` | VRF-Lite manual mode, license tier Premier, telemetry on (out-of-band), location |
-| 04 | `04_external_fabric.yml` | `cisco.nd` | `TECOPS-External` fabric in Monitor Mode, adds core1/core2, and builds one `ebgpVrfLite` link per core |
-| 05 | `05_l3out.yml` | `cisco.nd` | Creates and attaches the six L3Outs |
+| 03 | `03_fabric_advanced_settings.yml` | `cisco.nd` | VRF-Lite manual mode, telemetry off, location (license tier left at the default) |
+| 04 | `04_external_fabric.yml` | `cisco.nd` | `TECOPS-External` fabric in Monitor Mode, adds core1/core2, and builds one `ebgpVrfLite` link per `dc_vrf_lite_links` row (each border leaf to each core) |
+| 05 | `05_l3out.yml` | `cisco.nd` | Creates and attaches the twelve L3Outs on both border leaves |
 | 06 | `06_recalculate_and_deploy.yml` | `cisco.nac_dc_vxlan` / `cisco.dcnm` | Recalculate and Deploy. Changes the DC switches' running configuration |
 | 07 | `07_cleanup.yml` | `cisco.nd` / `cisco.nxos` | Destructive teardown, not run by the orchestrator. Needs `-e dc_cleanup_confirm=CLEANUP_OK` |
 
@@ -156,7 +169,7 @@ Every stage can also be run on its own in the order above.
 | `.../vrfs.nac.yaml`, `.../networks.nac.yaml` | VRFs, networks, anycast gateways and attach groups |
 | `inventory/group_vars/all/dc_switches.yml` | Switch names, management IPs and roles (single source for stage 01) |
 | `inventory/group_vars/all/dc_external_settings.yml` | External fabric settings and the IP Core devices |
-| `inventory/group_vars/all/dc_vrf_lite.yml` | VRF-Lite fabric mode, links, and L3Out rows. Read by stages 03-05 and 07 |
+| `inventory/group_vars/all/dc_vrf_lite.yml` | VRF-Lite fabric mode, links (each with its `border` leaf), and L3Out rows. Read by stages 03-05 and 07 |
 | `inventory/group_vars/all/dc_advanced_settings.yml` | Fabric options with no Nexus as Code key |
 | `inventory/group_vars/all/vault.yml` | Encrypted Nexus Dashboard and NX-OS credentials ([example](inventory/group_vars/all/vault.yml.example)) |
 
@@ -165,7 +178,7 @@ rerun the pipeline. Rerunning converges the controller onto the YAML.
 
 ## Important behavior
 
-- Stage 02 imports the five DC switches with `preserve_config: false` and
+- Stage 02 imports the six DC switches with `preserve_config: false` and
   `greenfield_cleanup: Enable`. Nexus Dashboard adds them in Migration mode,
   then cleans their running configuration without a reload and without
   prompting (`switchCleanupWithoutReload`). When the cleanup succeeds, they
@@ -186,7 +199,7 @@ rerun the pipeline. Rerunning converges the controller onto the YAML.
   the cores.
 - `07_cleanup.yml` removes the L3Outs, overlays, links, switches and both
   fabrics, then strips the VRF-Lite sub-interfaces and defaults Ethernet1/3-4
-  on dc-border1. It does not touch the cores; their hand-applied fusion config
+  on each border leaf (dc-border1 and dc-border2). It does not touch the cores; their per-VRF configuration
   stays in place.
 
 ## Maintainer notes
@@ -205,19 +218,19 @@ Dashboard 4.2.1:
 - **`cisco.nd` pre-release.** `cisco.nd` is pinned to commit `671e596` of
   `CiscoDevNet/ansible-nd` develop; the released 1.5.0 has no `nd_manage_*`
   modules. When `cisco.nd` 2.0.0 ships, move it to `requirements.yml`.
+- **Stage 05 and the 10-item page.** ND returns 10 L3Outs per page by default,
+  and `nd_manage_l3out` reads only the first page. With 12 L3Outs it would
+  re-create the two it cannot see and fail with "L3Out already exists". Stage 05
+  therefore reads the list itself (`max=1000`), passes the module only the
+  missing L3Outs, and attaches with one `nd_rest` POST to
+  `l3OutActions/attach`. Existing L3Outs are not updated: to change one,
+  delete it (or run stage 07) and rerun stage 05.
 - **Stage 03 and module defaults.** `nd_manage_fabric_ibgp_vxlan
   state: merged` builds a full `PUT` of the fabric. Undeclared options can be
   sent with module defaults (for example in-band telemetry and traffic
   analytics `enabled`), so declare every option that matters in
   `dc_advanced_settings.yml`. A `gathered` read runs first, because `merged`
   against a missing fabric tries to create it.
-- **Stage 03 cannot turn telemetry on for a new fabric.** ND requires
-  `telemetrySettings.flowCollection.flowCollectionModes`. The module only
-  copies it forward from ND, and a fabric with telemetry off has none, so the
-  first update fails with 400 "Request validation failed". Turn telemetry on
-  once (ND UI: Out-of-band, IPv4, traffic analytics off), or `PUT` the fabric
-  with `flowCollectionModes: {flowTelemetry: false, netFlow: false, sFlow:
-  false}`; ND has no `PATCH`. After that, stage 03 is idempotent.
 - **Stage 04 safety and links.**
   - `nd_manage_switches` saves and deploys by default, so stage 04 turns both
     off, and Monitor Mode is a second guard.
@@ -236,7 +249,18 @@ Dashboard 4.2.1:
   selects on.
 - **Stage 07 order.** The order is L3Outs → overlays → links → switches →
   fabrics → border-leaf sub-interfaces. Switch removal uses `force=true`
-  because an unforced border-leaf removal fails.
+  because an unforced border-leaf removal fails. Links are matched by border
+  leaf and port (`src_switch_name` + `src_interface_name`), because both
+  border leaves use Ethernet1/3-4; each border leaf is cleaned over SSH for
+  its own parent ports only.
+- **Several border leaves.** There is no single border-leaf variable. Each
+  `dc_vrf_lite_links` row names its `border` switch, and
+  `dc_vrf_lite_border_leaves` is derived from the rows. An L3Out's border is
+  the `border` of its `link`. Stages 04 and 05 check that every border is a
+  `dc_switches.yml` switch with role `border`, that link names and
+  border/port pairs are unique, and that each border is in the attach group
+  of every VRF it hands off. L3Out names are the ND identity, so they must be
+  unique across border leaves (dc-border2 rows use a `border2-` prefix).
 - **Data model rules.**
   - Port-channel descriptions must be plain ASCII; an em dash causes HTTP 500.
   - A vPC pair cannot be edited in place.
@@ -244,14 +268,23 @@ Dashboard 4.2.1:
 
 ## Open items
 
-- **Campus side of the fusion.** The cores' `TO_CAMPUS` route-map still sends
-  only the default route to the campus borders, and `BGP-TO-OSPF` does not
-  redistribute the DC subnets. Campus hosts still reach the DC via the core
-  default route.
+- **Campus side of the per-VRF handoff.** The cores are configured. The
+  campus Spine-01/02 sub-interfaces (dot1q 2/3/4) and per-VRF BGP come from
+  the campus-evpn templates (Building P0); until campus-evpn stages 06 and 09
+  deploy them, the cores' campus sessions stay Idle.
+- **Blue RADIUS.** Blue 802.1X/MAB sends RADIUS to `198.18.133.27` in vrf
+  blue, which used to be reached through dmz1 and is not routed inside the
+  core VRFs now.
+- **Tenant multicast through the enterprise RP.** The cores leak the RP
+  `198.19.1.254/32` into each VRF, and each VRF exports the campus tenant
+  prefixes back into the global table, so the RP and the tenants can reach
+  each other. Full per-VRF PIM to an RP in the default VRF also needs PIM on
+  the core and campus-spine VRF subinterfaces and NX-OS cross-VRF multicast
+  RPF (extranet) on the cores. Neither is built yet.
 - **Fabric verification stage.** The reference track's verify report
   is intentionally not ported, so pyATS/Genie is not required.
 - **First run on Nexus Dashboard 4.3.1.** The reference was validated on ND
-  4.2.1.10. Confirm these on the first v13 run:
+  4.2.1.10. Confirm these on the first v14 run:
   - NX-OS core discovery over SNMPv3 into the External fabric.
   - vPC on NX-OSv 10.6.
   - LACP bonding on the CML Alpine hosts.

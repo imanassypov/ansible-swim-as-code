@@ -4,7 +4,7 @@
 > **Authors:** Igor Manassypov — Systems Engineer (imanassy@cisco.com)
 > **Copyright © 2024–2026 Cisco Systems, Inc. All rights reserved.**
 
-This document describes the Ansible automation suite for provisioning the Cat9kv BGP EVPN lab through Cisco Catalyst Center. Stages `1.0`–`9.0` are flat playbooks in `playbooks/` and can run individually or through the ordered `00_site_deploy.yml` playbook. Software image management lives in the separate [campus-swim](../campus-swim/README.md) pipeline. Run all commands from `ansible` so the shared `ansible.cfg` is used.
+This document describes the Ansible automation suite for provisioning the Cat9kv BGP EVPN lab through Cisco Catalyst Center. Stages `1.0`–`9.0` are flat playbooks in `playbooks/` and can run individually or through the ordered `00_site_deploy.yml` playbook. Software image management lives in the separate [campus-swim](../campus-swim/README.md) pipeline. Run all commands from `ansible/campus-evpn` so its `ansible.cfg` is used.
 
 ---
 
@@ -17,11 +17,11 @@ This document describes the Ansible automation suite for provisioning the Cat9kv
 
 ```bash
 git clone <ansible-swim-as-code repository URL> ansible-swim-as-code
-cd ansible-swim-as-code/ansible
+cd ansible-swim-as-code/ansible/0.0-stage-script-server
 
-./0.0-stage-script-server/stage-script-server.sh
-~/tecops-venv/bin/ansible-playbook -i localhost, -K 0.0-stage-script-server/playbooks/00_preflight.yml
-~/tecops-venv/bin/ansible-playbook -i localhost, -K 0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml
+./stage-script-server.sh
+~/tecops-venv/bin/ansible-playbook -i localhost, -K playbooks/00_preflight.yml
+~/tecops-venv/bin/ansible-playbook -i localhost, -K playbooks/01_bootstrap_script_server.yml
 ```
 
 The staging script supports Ubuntu 22.04/24.04 and installs a pinned toolchain
@@ -47,19 +47,18 @@ git-ignored. Secrets are intentionally absent from the data models in
 
 ### 3. Run the pipeline
 
-From `~/ansible-swim-as-code/ansible` (not from `campus-evpn/`: the shared
-`ansible.cfg` with the campus inventory lives in `ansible/`), run the ordered
-orchestrator:
+From `~/ansible-swim-as-code/ansible/campus-evpn` (its `ansible.cfg` holds the
+campus inventory and roles), run the ordered orchestrator:
 
 ```bash
-cd ~/ansible-swim-as-code/ansible
-ansible-playbook campus-evpn/playbooks/00_site_deploy.yml
+cd ~/ansible-swim-as-code/ansible/campus-evpn
+ansible-playbook playbooks/00_site_deploy.yml
 ```
 
 Each numbered stage can also be run on its own from the same directory, e.g.
-`ansible-playbook campus-evpn/playbooks/01_site_hierarchy.yml`. The shell
+`ansible-playbook playbooks/01_site_hierarchy.yml`. The shell
 profile set up by the bootstrap supplies the venv `PATH` and the Vault password
-file. Running from `campus-evpn/` fails with "No inventory was parsed" and
+file. Running from any other folder (such as `ansible/`) fails with "No inventory was parsed" and
 "no vault secrets found".
 
 See
@@ -110,9 +109,8 @@ Campus-specific automation is organized under `campus-evpn/roles/`. Each
 role follows Ansible's standard layout: its entrypoint is
 `roles/<role_name>/tasks/main.yml`, with focused task files alongside it.
 That `tasks/` directory is part of each role, not a loose project-wide task
-directory. The shared `ansible.cfg` searches `campus-evpn/roles/` (which includes the
-`catc_common` settings loader used by every stage) and
-`0.0-stage-script-server/roles/`.
+directory. `campus-evpn/ansible.cfg` sets `roles_path = roles`, which includes the
+`catc_common` settings loader used by every stage.
 
 ## Provisioning Workflow
 
@@ -456,7 +454,7 @@ model without that filter.
 Print the assembled model, read-only:
 
 ```bash
-ansible-playbook campus-evpn/playbooks/render_data_model.yml
+ansible-playbook playbooks/render_data_model.yml
 ```
 
 Credential descriptions and usernames live in `device-credentials.yaml`.
@@ -521,7 +519,7 @@ deployment has been validated against the appliance.
 ## Ordering and Dependencies
 
 Run `00_site_deploy.yml` to execute stages 1.0–9.0 in order. Individual stage
-playbooks can also be run from the common Ansible root.
+playbooks can also be run on their own from `ansible/campus-evpn/`.
 
 ```
 1.0 Site Hierarchy

@@ -23,23 +23,37 @@ catalyst_center:
           image_version: "26.2 throttle build 20260529"
           rollback_image_file: cat9kv-universalk9.17.15.03.SPA.bin
           rollback_image_version: "17.15.03"
-          # Spines, leafs and borders.
-          device_role: [DISTRIBUTION, ACCESS, BORDER ROUTER]
+          # Not assigned to any site: the whole fabric runs 17.15.03 (entry
+          # below). To move it to 26.2, swap this id for cat9kv-17.15.03 in the
+          # site's images.
+          device_role: [DISTRIBUTION, ACCESS]
           device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch
           device_family_name: Switches and Hubs
           device_series_name: Cisco Catalyst 9000 Series Virtual Switches
           activate_lower_image_version: false
           device_upgrade_mode: install
           distribute_if_needed: true
-        # Not assigned to any site: the borders now run 26.2 (entry above). To pin
-        # them back to the released 17.15.03, remove BORDER ROUTER from the 26.2
-        # entry and add this id to the site's images. 17.15.03 is older than the
-        # 17.18.2 the switches shipped with, so activation must allow a lower
-        # version. No rollback image: nothing older is staged.
+        # Not assigned to any site. To move the fabric to 17.18.05, swap this
+        # id for cat9kv-17.15.03 in the site's images.
+        - id: cat9kv-17.18.05
+          image_file: cat9kv-universalk9.17.18.05.SPA.bin
+          image_version: "17.18.05"
+          rollback_image_file: cat9kv-universalk9.17.15.03.SPA.bin
+          rollback_image_version: "17.15.03"
+          device_role: [DISTRIBUTION, ACCESS]
+          device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch
+          device_family_name: Switches and Hubs
+          device_series_name: Cisco Catalyst 9000 Series Virtual Switches
+          activate_lower_image_version: false
+          device_upgrade_mode: install
+          distribute_if_needed: true
+        # Fabric target: spines and leafs on the released 17.15.03. It
+        # is older than the 17.18.2 the switches shipped with, so activation
+        # must allow a lower version. No rollback image: nothing older is staged.
         - id: cat9kv-17.15.03
           image_file: cat9kv-universalk9.17.15.03.SPA.bin
           image_version: "17.15.03"
-          device_role: BORDER ROUTER
+          device_role: [DISTRIBUTION, ACCESS]
           device_image_family_name: Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch
           device_family_name: Switches and Hubs
           device_series_name: Cisco Catalyst 9000 Series Virtual Switches
@@ -50,4 +64,4 @@ catalyst_center:
       - site: Global/PODS/POD 0/Building P0/Floor 1
         enabled: true
         images:
-          - cat9kv-26.2-throttle
+          - cat9kv-17.15.03

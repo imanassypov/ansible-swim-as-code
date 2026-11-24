@@ -55,8 +55,9 @@ The images are then at `http://198.18.128.50:8080/<file>`, which must match
 Rebuild the server or republish images on their own with:
 
 ```bash
+cd ~/ansible-swim-as-code/ansible/0.0-stage-script-server
 ~/tecops-venv/bin/ansible-playbook -i localhost, -K \
-  0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml --tags image_server
+  playbooks/01_bootstrap_script_server.yml --tags image_server
 ```
 
 ## Run
@@ -64,10 +65,10 @@ Rebuild the server or republish images on their own with:
 Run on the Ubuntu script server as a regular user with sudo privileges:
 
 ```bash
-cd ansible
-./0.0-stage-script-server/stage-script-server.sh
-~/tecops-venv/bin/ansible-playbook -i localhost, -K 0.0-stage-script-server/playbooks/00_preflight.yml
-~/tecops-venv/bin/ansible-playbook -i localhost, -K 0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml
+cd ansible/0.0-stage-script-server
+./stage-script-server.sh
+~/tecops-venv/bin/ansible-playbook -i localhost, -K playbooks/00_preflight.yml
+~/tecops-venv/bin/ansible-playbook -i localhost, -K playbooks/01_bootstrap_script_server.yml
 ```
 
 `-K` (`--ask-become-pass`) asks for the sudo password once; both playbooks

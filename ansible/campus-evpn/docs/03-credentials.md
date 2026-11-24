@@ -577,13 +577,13 @@ Duplicate credential blocks across multiple `project[]` entries are de-duplicate
 ### Create / update credentials (default)
 
 ```bash
-ansible-playbook campus-evpn/playbooks/03_credentials.yml --ask-vault-pass
+ansible-playbook playbooks/03_credentials.yml --ask-vault-pass
 ```
 
 ### Override the input path at runtime
 
 ```bash
-ansible-playbook campus-evpn/playbooks/03_credentials.yml \
+ansible-playbook playbooks/03_credentials.yml \
   --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
@@ -591,7 +591,7 @@ ansible-playbook campus-evpn/playbooks/03_credentials.yml \
 ### Delete all credentials listed in settings.json
 
 ```bash
-ansible-playbook campus-evpn/playbooks/03_credentials.yml \
+ansible-playbook playbooks/03_credentials.yml \
   --ask-vault-pass \
   -e state=deleted
 ```
@@ -605,7 +605,7 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/03_credentials.yml -v
+ansible-playbook playbooks/03_credentials.yml -v
 ```
 
 For stages 1.0–3.0, `-e catc_debug=true` additionally enables Catalyst Center
@@ -620,7 +620,7 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/03_credentials.yml -v
+ansible-playbook playbooks/03_credentials.yml -v
 ```
 
 For stages 1.0–3.0, `-e catc_debug=true` additionally enables Catalyst Center

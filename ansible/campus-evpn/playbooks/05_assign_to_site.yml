@@ -41,6 +41,20 @@
       dnac_debug: "{{ dnac_debug }}"
       dnac_log_level: "{{ dnac_log_level }}"
       dnac_log: "{{ dnac_log }}"
+    cisco.dnac.network_device_info:
+      dnac_host: "{{ dnac_host }}"
+      dnac_username: "{{ catc_username }}"
+      dnac_password: "{{ catc_password }}"
+      dnac_verify: "{{ dnac_verify }}"
+      dnac_port: "{{ dnac_port }}"
+      dnac_version: "{{ dnac_version }}"
+      dnac_debug: "{{ dnac_debug }}"
+
+  vars:
+    # How long to wait for discovered devices to be fully added to inventory
+    # before assigning sites and roles (default 60 x 10 s = 10 min).
+    device_ready_retries: 60
+    device_ready_delay: 10
 
   tasks:
     - name: Load and validate shared settings
@@ -93,7 +107,56 @@
       loop: "{{ site_device_map | dict2items }}"
       register: site_info_results
 
-    # ── Step 4: Assign devices to their site ─────────────────────────────────
+    # ── Step 4: Wait for the devices to finish discovery ─────────────────────
+    #
+    # Right after stage 4.0, Catalyst Center may still be adding devices to
+    # inventory. Site and role assignment fail for a device it does not list
+    # yet, so poll until every device in the model is present, Reachable and
+    # Managed (inventory collection complete).
+    - name: Collect the devices to wait for
+      ansible.builtin.set_fact:
+        device_ready_ips: >-
+          {{ (site_device_map.values() | flatten
+              + (catc_common_settings_data.project | map(attribute='device_roles', default={})
+                 | map('list') | flatten)) | unique | sort }}
+
+    - name: Wait until every device is in inventory, Reachable and Managed
+      cisco.dnac.network_device_info:
+        managementIpAddress: "{{ device_ready_ips }}"
+      register: device_ready
+      until: >-
+        (device_ready.dnac_response.response | default([])
+         | selectattr('managementIpAddress', 'in', device_ready_ips)
+         | selectattr('reachabilityStatus', 'equalto', 'Reachable')
+         | selectattr('collectionStatus', 'equalto', 'Managed')
+         | list | length) == (device_ready_ips | length)
+      retries: "{{ device_ready_retries }}"
+      delay: "{{ device_ready_delay }}"
+      failed_when: false
+
+    - name: Fail when devices did not finish discovery in time
+      ansible.builtin.assert:
+        that:
+          - >-
+            (device_ready.dnac_response.response | default([])
+             | selectattr('managementIpAddress', 'in', device_ready_ips)
+             | selectattr('reachabilityStatus', 'equalto', 'Reachable')
+             | selectattr('collectionStatus', 'equalto', 'Managed')
+             | list | length) == (device_ready_ips | length)
+        fail_msg: >-
+          Not every device is ready after {{ device_ready_retries }} x {{ device_ready_delay }} s.
+          Missing from inventory:
+          {{ device_ready_ips | reject('in', device_ready.dnac_response.response | default([])
+             | map(attribute='managementIpAddress') | list) | list }}.
+          Present: {{ device_ready.dnac_response.response | default([])
+             | map(attribute='managementIpAddress')
+             | zip(device_ready.dnac_response.response | default([]) | map(attribute='reachabilityStatus'),
+                   device_ready.dnac_response.response | default([]) | map(attribute='collectionStatus'))
+             | map('join', ' ') | list }}.
+          Check stage 4.0 discovery, or raise device_ready_retries.
+        success_msg: "{{ device_ready_ips | length }} device(s) Reachable and Managed: {{ device_ready_ips | join(', ') }}"
+
+    # ── Step 5: Assign devices to their site ─────────────────────────────────
     - name: Assign devices to site
       cisco.dnac.assign_device_to_site:
         siteId: "{{ item.dnac_response.response[0].id }}"
@@ -108,7 +171,7 @@
         label: "{{ item.item.key }}"
       register: assignment_results
 
-    # ── Step 5: Assign device roles ───────────────────────────────────────────
+    # ── Step 6: Assign device roles ───────────────────────────────────────────
     #
     # Roles come from discovery.yaml (devices[].role) via the assembled model's
     # per-site device_roles {ip: role}. Devices are grouped by role into one
@@ -138,7 +201,7 @@
       register: device_role_result
       when: device_role_config | length > 0
 
-    # ── Step 6: Summary ────────────────────────────────────────────────────────
+    # ── Step 7: Summary ────────────────────────────────────────────────────────
     - name: Site assignment complete
       ansible.builtin.debug:
         msg:

@@ -123,19 +123,24 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   assigned to the floor.
 - The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is six Catalyst
   9000V Q200 switches (`C9KV-Q200-8P`) running IOS-XE 17.18.2. `swim.yaml`
-  catalogs two entries, both with the family and series names Catalyst
+  catalogs three entries, all with the family and series names Catalyst
   Center reports for these switches: SWIM family `Cisco Catalyst 9000 SiliconOne
   8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco Catalyst 9000
   Series Virtual Switches`.
   - `cat9kv-26.2-throttle`, the 26.2 throttle build
-    `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin`, enabled
-    for the spines, leafs and borders (`[DISTRIBUTION, ACCESS, BORDER ROUTER]`). Its rollback image is
+    `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin`, for
+    the spines and leafs (`[DISTRIBUTION, ACCESS]`),
+    not assigned to the site. Its rollback image is
     `cat9kv-universalk9.17.15.03.SPA.bin`, older than the running 17.18.2, so a
-    rollback is a downgrade.
-  - `cat9kv-17.15.03`, `cat9kv-universalk9.17.15.03.SPA.bin` (`BORDER ROUTER`,
-    `activate_lower_image_version: true`, no rollback image). Not assigned to the
-    site; add it back to `swim.sites[].images` (and drop `BORDER ROUTER` from the
-    26.2 entry) to pin the borders to 17.15.03.
+    rollback is a downgrade. Swap it for `cat9kv-17.15.03` in
+    `swim.sites[].images` to move the fabric to 26.2.
+  - `cat9kv-17.18.05`, `cat9kv-universalk9.17.18.05.SPA.bin`, for the same two
+    roles, rollback image 17.15.03, not assigned to the site. Swap it for
+    `cat9kv-17.15.03` in `swim.sites[].images` to move the fabric to 17.18.05.
+  - `cat9kv-17.15.03`, `cat9kv-universalk9.17.15.03.SPA.bin`
+    (`[DISTRIBUTION, ACCESS]`, `activate_lower_image_version: true`,
+    no rollback image): the site's target, so the whole fabric runs the
+    released 17.15.03.
 - `swim.catalog.images[]` has an entry whose family and series names match the
   devices at the site, and the site's `swim.sites[].enabled` is `true`.
 - **The image files are not in git.** They are hundreds of MB and GitHub rejects
@@ -152,8 +157,9 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
       dcloud@198.18.128.50:/var/www/iosxe-images/
 
   # or drop them in ~/ansible-swim-as-code/iosxe-images/ and publish
+  cd ~/ansible-swim-as-code/ansible/0.0-stage-script-server
   ~/tecops-venv/bin/ansible-playbook -i localhost, -K \
-    0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml --tags image_server
+    playbooks/01_bootstrap_script_server.yml --tags image_server
   ```
 
   Confirm Catalyst Center can fetch them before running:
@@ -210,15 +216,14 @@ role), so the golden tag, distribution and activation address only that role (ro
 stage 5.0). Upgrading role by role keeps fewer Cat9kv reloading at once:
 
 ```bash
-ansible-playbook playbooks/swim.yml -e 'swim_device_role="BORDER ROUTER"'   # Border-01/02 (quote the space)
 ansible-playbook playbooks/swim.yml -e swim_device_role=DISTRIBUTION      # Spine-01/02
 ansible-playbook playbooks/swim.yml -e swim_device_role=ACCESS            # Leaf-01/02
 ```
 
 An unknown role fails the stage before any phase runs.
 
-Building P0 targets `cat9kv-26.2-throttle` for every role
-(`[DISTRIBUTION, ACCESS, BORDER ROUTER]`). To run different images per role,
+Building P0 targets `cat9kv-17.15.03` for every role
+(`[DISTRIBUTION, ACCESS]`). To run different images per role,
 split the roles across catalog entries and list each entry in
 `swim.sites[].images`. An entry without a rollback image (such as
 `cat9kv-17.15.03`) makes a plain rollback fail; add
@@ -254,7 +259,7 @@ reload reason, `show install summary` state (`C`/`U`) and the auto-abort timer.
 
 ```bash
 cd ~/ansible-swim-as-code/ansible/campus-swim
-~/tecops-venv/bin/python tools/swim_monitor.py 198.18.1.105 198.18.1.106   # Ctrl-C to stop
+~/tecops-venv/bin/python tools/swim_monitor.py 198.18.1.101 198.18.1.102   # Ctrl-C to stop
 ```
 
 Output goes to `~/swim-monitor/<UTC time>/`: `samples.csv` (every poll) and

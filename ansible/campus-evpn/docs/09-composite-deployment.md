@@ -297,7 +297,7 @@ Located at `entry.network_profile.DayNTemplateNames`, each element describes one
       "HierarchyBldg":   "Building P0",
       "HierarchyFloor":  "Floor 1",
       "HierarchyBldgAddress": "300 E Tasman Dr, San Jose, CA",
-      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106",
+      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104",
       "network_profile": {
         "profile_name": "BGP-EVPN-Switching",
         "DayNTemplateNames": [
@@ -305,7 +305,7 @@ Located at `entry.network_profile.DayNTemplateNames`, each element describes one
             "TemplateName":   "BGP-EVPN-BUILD.j2",
             "TemplateTag":    "DEMO",
             "Project":        "Building P0",
-            "TemplateTarget": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104","198.18.1.105","198.18.1.106"],
+            "TemplateTarget": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104"],
             "DeployTemplate": true
           }
         ]
@@ -417,7 +417,7 @@ _deploy_entries:
     template_name:   "BGP-EVPN-BUILD.j2"
     project_name:    "Building P0"
     template_target: ["198.18.1.101", "198.18.1.102", "198.18.1.103",
-                      "198.18.1.104", "198.18.1.105", "198.18.1.106"]
+                      "198.18.1.104"]
     template_tag:    "DEMO"
 ```
 
@@ -784,7 +784,7 @@ A debug task prints a structured summary for every deployment:
 Template          : BGP-EVPN-BUILD.j2
 Project           : Building P0
 Site              : Global/PODS/POD 0/Building P0/Floor 1
-Target devices    : 198.18.1.101, 198.18.1.102, 198.18.1.103, 198.18.1.104, 198.18.1.105, 198.18.1.106
+Target devices    : 198.18.1.101, 198.18.1.102, 198.18.1.103, 198.18.1.104
 Tasks submitted   : ['019d225d-d9d4-7457-bf9a-56aef32e6f96', ...]
 Deployment IDs    : ['47db17c2-52cd-4d68-bdfe-8cdfe96c2', ...]
 Any API error     : False
@@ -953,7 +953,7 @@ member_template_params:
 **Runtime override** (useful for CI pipelines or per-run overrides):
 
 ```bash
-ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml \
+ansible-playbook playbooks/09_deploy_composite_template.yml \
   --ask-vault-pass \
   -e '{"member_template_params": {"FABRIC-VRF.j2": {"vrf_name": "STAGING"}}}'
 ```
@@ -1002,7 +1002,7 @@ settings.json
   {
     "TemplateName": "BGP-EVPN-BUILD.j2",
     "Project":      "Building P0",
-    "TemplateTarget": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104","198.18.1.105","198.18.1.106"],
+    "TemplateTarget": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104"],
     "TemplateTag":  "DEMO",
     "DeployTemplate": true
   },
@@ -1017,7 +1017,7 @@ settings.json
   "site":            "Global/PODS/POD 0/Building P0/Floor 1",
   "template_name":   "BGP-EVPN-BUILD.j2",
   "project_name":    "Building P0",
-  "template_target": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104","198.18.1.105","198.18.1.106"],
+  "template_target": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104"],
   "template_tag":    "DEMO"
 }
 ```
@@ -1076,13 +1076,13 @@ The deploy call is issued **once per device** (not once per template): a single 
 **Basic run (all defaults from inventory):**
 
 ```bash
-ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml --ask-vault-pass
+ansible-playbook playbooks/09_deploy_composite_template.yml --ask-vault-pass
 ```
 
 **Override the input file:**
 
 ```bash
-ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml \
+ansible-playbook playbooks/09_deploy_composite_template.yml \
   --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
@@ -1090,7 +1090,7 @@ ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml \
 **Force-push templates regardless of sync state:**
 
 ```bash
-ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml \
+ansible-playbook playbooks/09_deploy_composite_template.yml \
   --ask-vault-pass \
   -e force_push_template=true
 ```
@@ -1098,7 +1098,7 @@ ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml \
 **Override member template parameters at runtime:**
 
 ```bash
-ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml \
+ansible-playbook playbooks/09_deploy_composite_template.yml \
   --ask-vault-pass \
   -e '{"member_template_params": {"FABRIC-VRF.j2": {"vrf_name": "PROD"}}}'
 ```
@@ -1106,7 +1106,7 @@ ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml \
 **Increase poll timeout for slow deployments:**
 
 ```bash
-ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml \
+ansible-playbook playbooks/09_deploy_composite_template.yml \
   --ask-vault-pass \
   -e task_poll_retries=60 \
   -e task_poll_delay=10
@@ -1121,7 +1121,7 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/09_deploy_composite_template.yml -v
+ansible-playbook playbooks/09_deploy_composite_template.yml -v
 ```
 
 ---
@@ -1199,7 +1199,7 @@ ok: [catalyst_center] =>
     - "Template          : BGP-EVPN-BUILD.j2"
     - "Project           : Building P0"
     - "Site              : Global/PODS/POD 0/Building P0/Floor 1"
-    - "Target devices    : 198.18.1.101, 198.18.1.102, 198.18.1.103, 198.18.1.104, 198.18.1.105, 198.18.1.106"
+    - "Target devices    : 198.18.1.101, 198.18.1.102, 198.18.1.103, 198.18.1.104"
     - "Tasks submitted   : ['019d225d-d9d4-...', '019d225d-dc4e-...', ...]"
     - "Deployment IDs    : ['47db17c2-52cd-...', '073a48d8-b5f2-...', ...]"
     - "Any API error     : False"

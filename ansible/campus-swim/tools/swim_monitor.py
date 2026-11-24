@@ -19,7 +19,7 @@ start-up from the campus-evpn vault (ansible-vault view, using
 ANSIBLE_VAULT_PASSWORD_FILE) unless SWIM_MON_USER / SWIM_MON_PASSWORD are set.
 
 Run it from the script server alongside the playbook, and stop it with Ctrl-C:
-  ~/tecops-venv/bin/python tools/swim_monitor.py 198.18.1.105 198.18.1.106
+  ~/tecops-venv/bin/python tools/swim_monitor.py 198.18.1.101 198.18.1.102
 """
 
 import argparse
@@ -182,7 +182,7 @@ def monitor(host, args, creds, writer, lock, log, stop):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("hosts", nargs="*", default=["198.18.1.105", "198.18.1.106"])
+    p.add_argument("hosts", nargs="*", default=["198.18.1.101", "198.18.1.102"])
     p.add_argument("--interval", type=float, default=10, help="seconds between polls per device (default 10)")
     p.add_argument("--timeout", type=float, default=20, help="SSH/CLI timeout in seconds (default 20)")
     p.add_argument("--out", default=None, help="output directory (default ~/swim-monitor/<UTC timestamp>)")

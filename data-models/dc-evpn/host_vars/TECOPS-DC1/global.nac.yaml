@@ -10,7 +10,7 @@ vxlan:
   global:
     ibgp:
       # BGP AS shared by every DC switch (iBGP). Keep the quotes: it must be a string.
-      # Campus is 65001, IP Core 65002, DMZ 65003/65004.
+      # Campus is 65001, IP Core 65002.
       bgp_asn: "65005"
       # The two spines act as BGP route reflectors, so leaves peer only with them.
       route_reflectors: 2

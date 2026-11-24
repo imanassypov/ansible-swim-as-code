@@ -63,9 +63,9 @@ run time with the shared `catc_common` loader. Campus EVPN Day-N templates live 
 Print the assembled model without touching Catalyst Center:
 
 ```bash
-cd ~/ansible-swim-as-code/ansible
-ansible-playbook campus-evpn/playbooks/render_data_model.yml
-ansible-playbook campus-evpn/playbooks/render_data_model.yml -e '{"settings_sites": []}'   # every site
+cd ~/ansible-swim-as-code/ansible/campus-evpn
+ansible-playbook playbooks/render_data_model.yml
+ansible-playbook playbooks/render_data_model.yml -e '{"settings_sites": []}'   # every site
 ```
 
 ## Field reference
@@ -109,8 +109,8 @@ username everywhere.
 
 | Field | Description |
 |---|---|
-| `devices` | Management IPs discovered (4.0), assigned to the site (5.0) and provisioned (8.0). The lab uses the out-of-band GigabitEthernet0/0 addresses in `Mgmt-vrf` (`198.18.1.101`–`.106`), not the in-band Loopback0 addresses. Each entry is a plain IP or `{ip, hostname, role}` |
-| `devices[].role` | Catalyst Center device role assigned by stage 5.0: `ACCESS`, `DISTRIBUTION`, `CORE`, `BORDER ROUTER` or `UNKNOWN`. Lab: spines `DISTRIBUTION`, leafs `ACCESS`, borders `BORDER ROUTER`. SWIM catalog images can target a role with `device_role` |
+| `devices` | Management IPs discovered (4.0), assigned to the site (5.0) and provisioned (8.0). The lab uses the out-of-band GigabitEthernet0/0 addresses in `Mgmt-vrf` (`198.18.1.101`–`.104`), not the in-band Loopback0 addresses. Each entry is a plain IP or `{ip, hostname, role}` |
+| `devices[].role` | Catalyst Center device role assigned by stage 5.0: `ACCESS`, `DISTRIBUTION`, `CORE`, `BORDER ROUTER` or `UNKNOWN`. Lab: spines `DISTRIBUTION`, leafs `ACCESS`. SWIM catalog images can target a role with `device_role` |
 | `devices[].hostname` | Informational |
 | `enabled` | `false` skips discovery for the site (default `true`) |
 | `discovery_type`, `protocol_order`, `retry`, `timeout` | Discovery job options (defaults: `MULTI RANGE`, `ssh`) |

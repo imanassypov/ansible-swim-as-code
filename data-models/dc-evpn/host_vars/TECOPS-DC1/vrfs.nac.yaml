@@ -30,10 +30,11 @@ vxlan:
         vrf_attach_group: dc_leaves
 
     vrf_attach_groups:
-      # The switches that get these VRFs, border leaf included.
-      # Stage 05 (L3Out) builds the external handoff on top of the border leaf's attachment.
+      # The switches that get these VRFs, both border leaves included.
+      # Stage 05 (L3Out) builds the external handoffs on top of each border leaf's attachment.
       - name: dc_leaves
         switches:
           - hostname: dc-leaf1
           - hostname: dc-leaf2
           - hostname: dc-border1
+          - hostname: dc-border2

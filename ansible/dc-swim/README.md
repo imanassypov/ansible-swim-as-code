@@ -74,7 +74,7 @@ One fabric is upgraded per run. With several fabrics enabled, pick one with
   the bootstrap's `image_server` tag) and its name matches `image_file`:
 
   ```bash
-  scp nxos64-cs.10.6.3.F.bin dcloud@198.18.128.50:/var/www/nxos-images/
+  scp nxos64-cs.10.4.8.M.bin dcloud@198.18.128.50:/var/www/nxos-images/
   ```
 
 - Nexus Dashboard can reach the script server over SSH (port 22) with password

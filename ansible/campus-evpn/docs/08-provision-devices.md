@@ -222,7 +222,7 @@ The playbook reads from the shared `settings.json` file.  Each entry in the `pro
       "HierarchyArea":   "POD 0",
       "HierarchyBldg":   "Building P0",
       "HierarchyFloor":  "Floor 1",
-      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
+      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104"
     }
   ]
 }
@@ -275,7 +275,7 @@ Iterates all project entries and groups device IPs by their reconstructed site p
 {
   "Global/PODS/POD 0/Building P0/Floor 1": [
     "198.18.1.101", "198.18.1.102", "198.18.1.103",
-    "198.18.1.104", "198.18.1.105", "198.18.1.106"
+    "198.18.1.104"
   ]
 }
 ```
@@ -523,13 +523,13 @@ This playbook uses `ansible.builtin.uri` for all Catalyst Center interactions ra
 ### Basic run (uses inventory defaults)
 
 ```bash
-ansible-playbook campus-evpn/playbooks/08_provision_devices.yml --ask-vault-pass
+ansible-playbook playbooks/08_provision_devices.yml --ask-vault-pass
 ```
 
 ### Override input file path
 
 ```bash
-ansible-playbook campus-evpn/playbooks/08_provision_devices.yml \
+ansible-playbook playbooks/08_provision_devices.yml \
   --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
@@ -537,7 +537,7 @@ ansible-playbook campus-evpn/playbooks/08_provision_devices.yml \
 ### Force re-provision already-provisioned devices
 
 ```bash
-ansible-playbook campus-evpn/playbooks/08_provision_devices.yml \
+ansible-playbook playbooks/08_provision_devices.yml \
   --ask-vault-pass \
   -e force_reprovision=true
 ```
@@ -549,19 +549,19 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/08_provision_devices.yml -v
+ansible-playbook playbooks/08_provision_devices.yml -v
 ```
 
 ### Syntax check (no vault needed)
 
 ```bash
-ansible-playbook campus-evpn/playbooks/08_provision_devices.yml --syntax-check
+ansible-playbook playbooks/08_provision_devices.yml --syntax-check
 ```
 
 ### Dry-run with verbose output
 
 ```bash
-ansible-playbook campus-evpn/playbooks/08_provision_devices.yml \
+ansible-playbook playbooks/08_provision_devices.yml \
   --ask-vault-pass \
   -e '{"force_reprovision": false}' \
   -v
@@ -576,7 +576,7 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/08_provision_devices.yml -v
+ansible-playbook playbooks/08_provision_devices.yml -v
 ```
 
 ---
@@ -594,7 +594,7 @@ ok: [catalyst_center] => 1 site(s) / 6 device(s) to provision.
 
 TASK [[Global/PODS/POD 0/Building P0/Floor 1] Report skipped (already provisioned) devices]
 ok: [catalyst_center] =>
-  msg: Skipping 2 already-provisioned device(s) (set force_reprovision=true to override): 198.18.1.105, 198.18.1.106
+  msg: Skipping 2 already-provisioned device(s) (set force_reprovision=true to override): 198.18.1.103, 198.18.1.104
 
 TASK [[Global/PODS/POD 0/Building P0/Floor 1] Poll async provision task]
 FAILED - RETRYING: ... (34 retries left)

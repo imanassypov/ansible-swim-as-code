@@ -24,8 +24,7 @@
 > entry per role with `ip_address_list` and `role`); the module compares the
 > current role first, so a re-run makes no change. Roles set this way are
 > manual and survive inventory resync. Devices listed as plain IPs get no
-> role change. Lab roles: spines `DISTRIBUTION`, leafs `ACCESS`, borders
-> `BORDER ROUTER`.
+> role change. Lab roles: spines `DISTRIBUTION`, leafs `ACCESS`.
 
 ## Table of Contents
 
@@ -70,7 +69,9 @@ Site assignment is a prerequisite for template deployment, SWIM software managem
 | Reconstructs site path from split hierarchy fields | Jinja2 conditional — deepest non-null level wins |
 | Groups IPs by target site path | `set_fact` with dict accumulation |
 | Resolves site name → UUID | `cisco.dnac.site_info` |
+| Waits until every device is in inventory, Reachable and Managed (60 × 10 s by default; `device_ready_retries`, `device_ready_delay`) | `cisco.dnac.network_device_info` |
 | Assigns IP list to site UUID | `cisco.dnac.assign_device_to_site` |
+| Sets each device's role from `discovery.yaml` | `cisco.dnac.inventory_workflow_manager` |
 
 ## API Endpoints and Modules Summary
 
@@ -114,7 +115,7 @@ The diagram below shows every decision point and state transition from startup t
                                                        9.0 Composite Deployment
 ```
 
-Devices must exist in the CatC inventory (discovered by 4.0) before they can be assigned. Sites must exist (created by 1.0) before they can receive devices.
+Devices must exist in the CatC inventory (discovered by 4.0) before they can be assigned. Sites must exist (created by 1.0) before they can receive devices. Right after 4.0, Catalyst Center may still be adding devices, so 5.0 first polls `network_device_info` until every device in the model is present, `Reachable` and `Managed`. It stops with the missing or unready devices listed if that takes longer than `device_ready_retries` × `device_ready_delay` (default 10 minutes; override with `-e`).
 
 ---
 
@@ -226,7 +227,7 @@ addresses in `Mgmt-vrf` (`preferred_mgmt_ip_method: None`); `device_list`
 contains those six addresses.
 
 ```json
-"device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
+"device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104"
 ```
 
 ### Site Path Reconstruction
@@ -269,7 +270,7 @@ HierarchyFloor:  "Floor 1"
       "HierarchyArea":   "POD 0",
       "HierarchyBldg":   "Building P0",
       "HierarchyFloor":  "Floor 1",
-      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
+      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104"
     }
   ]
 }
@@ -343,13 +344,13 @@ The path is resolved to absolute, then `lookup('file', catc_common_resolved_json
 ```
 Input (1 entry with device_list):
   HierarchyParent/Area/Bldg/Floor → "Global/PODS/POD 0/Building P0/Floor 1"
-  device_list: "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
+  device_list: "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104"
 
 Output site_device_map:
   {
     "Global/PODS/POD 0/Building P0/Floor 1": [
       "198.18.1.101", "198.18.1.102", "198.18.1.103",
-      "198.18.1.104", "198.18.1.105", "198.18.1.106"
+      "198.18.1.104"
     ]
   }
 ```
@@ -474,7 +475,7 @@ settings.json
     site_device_map = {
       "Global/PODS/POD 0/Building P0/Floor 1": [
         "198.18.1.101", "198.18.1.102", "198.18.1.103",
-        "198.18.1.104", "198.18.1.105", "198.18.1.106"
+        "198.18.1.104"
       ]
     }
               │
@@ -498,7 +499,7 @@ settings.json
   "HierarchyArea": "POD 0",
   "HierarchyBldg": "Building P0",
   "HierarchyFloor": "Floor 1",
-  "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
+  "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104"
 }
 ```
 
@@ -511,7 +512,7 @@ path from the hierarchy fields, and merges devices assigned to the same path.
 {
   "Global/PODS/POD 0/Building P0/Floor 1": [
     "198.18.1.101", "198.18.1.102", "198.18.1.103",
-    "198.18.1.104", "198.18.1.105", "198.18.1.106"
+    "198.18.1.104"
   ]
 }
 ```
@@ -523,7 +524,7 @@ path from the hierarchy fields, and merges devices assigned to the same path.
   "siteId": "5b689937-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
   "device": [
     { "ip": "198.18.1.101" }, { "ip": "198.18.1.102" }, { "ip": "198.18.1.103" },
-    { "ip": "198.18.1.104" }, { "ip": "198.18.1.105" }, { "ip": "198.18.1.106" }
+    { "ip": "198.18.1.104" }
   ]
 }
 ```
@@ -537,13 +538,13 @@ The `siteId` is resolved from `site_info_results.results[n].dnac_response.respon
 ### Assign devices using the default input file
 
 ```bash
-ansible-playbook campus-evpn/playbooks/05_assign_to_site.yml --ask-vault-pass
+ansible-playbook playbooks/05_assign_to_site.yml --ask-vault-pass
 ```
 
 ### Override the input file at runtime
 
 ```bash
-ansible-playbook campus-evpn/playbooks/05_assign_to_site.yml \
+ansible-playbook playbooks/05_assign_to_site.yml \
   --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
@@ -551,7 +552,7 @@ ansible-playbook campus-evpn/playbooks/05_assign_to_site.yml \
 ### Override the input path at runtime
 
 ```bash
-ansible-playbook campus-evpn/playbooks/05_assign_to_site.yml \
+ansible-playbook playbooks/05_assign_to_site.yml \
   --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
@@ -565,7 +566,7 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/05_assign_to_site.yml -v
+ansible-playbook playbooks/05_assign_to_site.yml -v
 ```
 
 ---

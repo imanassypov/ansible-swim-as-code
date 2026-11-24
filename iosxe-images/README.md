@@ -10,9 +10,9 @@ The script-server bootstrap publishes every `.bin` here to the nginx web root
 `catalog.image_base_url` Catalyst Center imports from:
 
 ```bash
-cd ~/ansible-swim-as-code/ansible
+cd ~/ansible-swim-as-code/ansible/0.0-stage-script-server
 ~/tecops-venv/bin/ansible-playbook -i localhost, -K \
-  0.0-stage-script-server/playbooks/01_bootstrap_script_server.yml --tags image_server
+  playbooks/01_bootstrap_script_server.yml --tags image_server
 ```
 
 You can also copy images straight into the web root, skipping this folder:

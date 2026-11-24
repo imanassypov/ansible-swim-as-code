@@ -26,6 +26,13 @@ vxlan:
           management_ipv4_address: 198.18.1.117
         interfaces: []
 
+      - name: dc-border2
+        serial_number: REPLACE_ME
+        role: border
+        management:
+          management_ipv4_address: 198.18.1.120
+        interfaces: []
+
       - name: dc-leaf1
         serial_number: REPLACE_ME
         role: leaf

@@ -134,12 +134,12 @@ ansible/
 ## Installation
 
 ```bash
-cd ansible
+cd ansible/campus-evpn
 source ~/tecops-venv/bin/activate
 # Optional token, only for private repositories or higher API limits:
-cp campus-evpn/vaults/github.yml.example campus-evpn/vaults/github.yml
+cp vaults/github.yml.example vaults/github.yml
 # Set git_token, then encrypt it with the shared Vault password.
-ansible-vault encrypt campus-evpn/vaults/github.yml --ask-vault-pass
+ansible-vault encrypt vaults/github.yml --ask-vault-pass
 ```
 
 ---
@@ -293,7 +293,7 @@ DEFN-LOOPBACKS.j2       Loopback IP address variables
 DEFN-MCAST.j2           Multicast underlay variables (RP, groups)
 DEFN-NAC.j2             ISE / NAC policy variables
 DEFN-OVERLAY.j2         VXLAN overlay VNI and VLAN mapping variables
-DEFN-ROLES.j2           Device role assignments (Spine / Leaf / Border)
+DEFN-ROLES.j2           Device role assignments (Spine / Leaf)
 DEFN-VNIOFFSETS.j2      Per-VRF VNI offset variables
 DEFN-VRF.j2             VRF name and route-target variables
 
@@ -854,25 +854,25 @@ Run commands from `ansible` with the virtual environment activated.
 
 ```bash
 # Standard run — reads the campus inventory automatically via ansible.cfg
-ansible-playbook campus-evpn/playbooks/06_sync_templates.yml --ask-vault-pass
+ansible-playbook playbooks/06_sync_templates.yml --ask-vault-pass
 
 # Prompts for the shared Vault password when encrypted variables are loaded
-ansible-playbook campus-evpn/playbooks/06_sync_templates.yml --ask-vault-pass
+ansible-playbook playbooks/06_sync_templates.yml --ask-vault-pass
 
 # Override the cli-templates.yaml values for one run
-ansible-playbook campus-evpn/playbooks/06_sync_templates.yml \
+ansible-playbook playbooks/06_sync_templates.yml \
   --ask-vault-pass \
   -e "template_project_name=MyTestProject" \
   -e "git_branch=feature-xyz"
 
 # Verbose output — prints task results and API responses
-ansible-playbook campus-evpn/playbooks/06_sync_templates.yml -v
+ansible-playbook playbooks/06_sync_templates.yml -v
 
 # Syntax check (no connection required)
-ansible-playbook campus-evpn/playbooks/06_sync_templates.yml --syntax-check --ask-vault-pass
+ansible-playbook playbooks/06_sync_templates.yml --syntax-check --ask-vault-pass
 
 # Dry run — shows what would change without actually connecting to CatC
-ansible-playbook campus-evpn/playbooks/06_sync_templates.yml --check --ask-vault-pass
+ansible-playbook playbooks/06_sync_templates.yml --check --ask-vault-pass
 ```
 
 ---
@@ -884,7 +884,7 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/06_sync_templates.yml -v
+ansible-playbook playbooks/06_sync_templates.yml -v
 ```
 
 ---

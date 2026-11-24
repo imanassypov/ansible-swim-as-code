@@ -15,8 +15,8 @@ dc_external_fabric_settings:
   monitored_mode: true
 
 # The IP Core switches that live in this fabric. They are NX-OS, discovered over SNMPv3
-# with the shared switch login from the vault. Their side of each handoff is applied by
-# hand from the TECOPS-2599 repository: Support/Resources/CML/Startup Configs/core0N-dc-vrf-fusion.cfg, never by Nexus Dashboard.
+# with the shared switch login from the vault. Their side of each handoff is in the CML v14
+# core startup configs, never pushed by Nexus Dashboard.
 dc_external_edge_devices:
   - hostname: core1
     ip: 198.18.1.108

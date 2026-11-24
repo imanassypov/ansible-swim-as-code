@@ -5,9 +5,9 @@
 # Assembles data-models/catalyst-center/*.yaml exactly as every stage does and
 # prints the result. Read-only: no Catalyst Center calls, no vault needed.
 #
-#   ansible-playbook campus-evpn/playbooks/render_data_model.yml
-#   ansible-playbook campus-evpn/playbooks/render_data_model.yml -e '{"settings_sites": []}'
-#   ansible-playbook campus-evpn/playbooks/render_data_model.yml -e render_to=/tmp/model.json
+#   ansible-playbook playbooks/render_data_model.yml
+#   ansible-playbook playbooks/render_data_model.yml -e '{"settings_sites": []}'
+#   ansible-playbook playbooks/render_data_model.yml -e render_to=/tmp/model.json
 # =============================================================================
 - name: Render the assembled Catalyst Center data model
   hosts: catalyst_center

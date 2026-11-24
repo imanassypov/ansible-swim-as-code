@@ -14,9 +14,13 @@ dc_switches:
     management_ipv4_address: 198.18.1.116
     role: spine
 
-  # Border leaf: carries the VRF-Lite handoffs to core1 and core2.
+  # Border leaves: each carries VRF-Lite handoffs to both core1 and core2.
   - name: dc-border1
     management_ipv4_address: 198.18.1.117
+    role: border
+
+  - name: dc-border2
+    management_ipv4_address: 198.18.1.120
     role: border
 
   - name: dc-leaf1

@@ -28,12 +28,6 @@ catalyst_center:
         - ip: 198.18.1.104
           hostname: Leaf-02
           role: ACCESS
-        - ip: 198.18.1.105
-          hostname: Border-01
-          role: BORDER ROUTER
-        - ip: 198.18.1.106
-          hostname: Border-02
-          role: BORDER ROUTER
       enabled: true
       # Distinct from the earlier loopback discovery job, which Catalyst Center
       # still lists under the default name (the site path).

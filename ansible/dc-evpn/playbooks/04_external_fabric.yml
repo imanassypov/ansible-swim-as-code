@@ -1,6 +1,6 @@
 ---
 # Stage 04: puts the IP Core switches in their own External fabric in Monitor Mode (read-only),
-# then builds one inter-fabric link from the border leaf to each core.
+# then builds one inter-fabric link from each border leaf to each core.
 # SAFETY: Nexus Dashboard never writes to the cores; their side is applied by hand.
 # Run from ansible/dc-evpn: ansible-playbook playbooks/04_external_fabric.yml
 
@@ -130,7 +130,7 @@
              else 'IP Core skipped because dc_external_add_edge_devices is false.' }}
 
 # ---------------------------------------------------------------------------
-# Second play: one inter-fabric link per core, which the L3Outs use.
+# Second play: one inter-fabric link per dc_vrf_lite_links row (border leaf to core), which the L3Outs use.
 # It runs on the DC fabric, which owns the links. Keep state merged: overridden deletes other links.
 - name: Stage 04 - build the inter-fabric links
   hosts: TECOPS-DC1
@@ -162,6 +162,33 @@
              | reject('in', dc_external_edge_devices | map(attribute='hostname') | list)
              | list }}
 
+    # Each link starts on a border leaf; two rows must never describe the same port.
+    - name: Fail when a link has no border leaf, a non-border source, or a duplicate name or port
+      ansible.builtin.assert:
+        that:
+          - no_border | length == 0
+          - not_border | length == 0
+          - link_names | length == link_names | unique | length
+          - link_ports | length == link_ports | unique | length
+        fail_msg: >-
+          DATA MODEL ERROR. In dc_vrf_lite_links, row(s) {{ no_border | join(', ') }}
+          lack a border; border(s) {{ not_border | join(', ') }} are not
+          dc_switches.yml switches with role border; or a name ({{ link_names | join(', ') }})
+          or border port ({{ link_ports | join(', ') }}) repeats.
+      vars:
+        no_border: >-
+          {{ dc_vrf_lite_links | selectattr('border', 'undefined') | map(attribute='name') | list }}
+        not_border: >-
+          {{ dc_vrf_lite_links | selectattr('border', 'defined') | map(attribute='border') | unique
+             | reject('in', dc_switches | selectattr('role', 'equalto', 'border')
+                            | map(attribute='name') | list)
+             | list }}
+        link_names: "{{ dc_vrf_lite_links | map(attribute='name') | list }}"
+        link_ports: >-
+          {{ dc_vrf_lite_links | map(attribute='border', default='')
+             | zip(dc_vrf_lite_links | map(attribute='interface'))
+             | map('join', ' ') | list }}
+
     # eBGP VRF-Lite links. The auto_gen_config options are false: no config for the core,
     # and no BGP session in the default VRF. The per-VRF BGP sessions come from the L3Outs.
     - name: Create the inter-fabric links
@@ -176,7 +203,7 @@
           {{- links.append({
                 'src_fabric_name': dc_fabric_name,
                 'dst_fabric_name': dc_external_fabric_name,
-                'src_switch_name': dc_vrf_lite_border_leaf,
+                'src_switch_name': link.border,
                 'dst_switch_ip': peer.ip,
                 'src_interface_name': link.interface,
                 'dst_interface_name': link.peer_interface,
@@ -196,10 +223,10 @@
     - name: Report the link result
       ansible.builtin.debug:
         msg: >-
-          {{ (dc_vrf_lite_links | map(attribute='name') | list | length) }} inter-fabric link(s)
-          from {{ dc_vrf_lite_border_leaf }}:
-          {{ dc_vrf_lite_links | map(attribute='interface') | zip(dc_vrf_lite_links | map(attribute='peer'))
-             | map('join', ' -> ') | join(', ') }}.
+          {{ dc_vrf_lite_links | length }} inter-fabric link(s)
+          from {{ dc_vrf_lite_border_leaves | join(', ') }}:
+          {% for link in dc_vrf_lite_links %}{{ link.border }} {{ link.interface }} -> {{ link.peer }}
+          {{ link.peer_interface }}{{ ', ' if not loop.last else '.' }}{% endfor %}
           {{ ('changed=' ~ (dc_external_link.changed | default(false)) ~ '.')
              if dc_external_add_edge_devices | bool
              else 'Skipped: dc_external_add_edge_devices is false.' }}

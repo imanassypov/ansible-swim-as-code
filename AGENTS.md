@@ -21,11 +21,11 @@ campus EVPN pipeline.
 
 - Top-level folders are lowercase: `ansible/`, `data-models/`, `iosxe-images/`.
   (`Resources/Ansible` became `ansible/`; `Data-Models` became `data-models/`.)
-- `ansible/` holds the shared `ansible.cfg`, `requirements.txt`/`.yml`
-  (keep them here, not at repo root), the `0.0-stage-script-server/` bootstrap
-  and the pipelines. Run campus-evpn from `ansible/`; run campus-swim from
-  `ansible/campus-swim/` and dc-evpn from `ansible/dc-evpn/` (each has its own
-  `ansible.cfg`).
+- `ansible/` holds `requirements.txt`/`.yml` (keep them here, not at repo
+  root), the `0.0-stage-script-server/` bootstrap and the pipelines. There is
+  no shared `ansible.cfg`: every pipeline folder (`0.0-stage-script-server`,
+  `campus-evpn`, `campus-swim`, `dc-evpn`, `dc-swim`) has its own and is run
+  from that folder: `cd ansible/<pipeline> && ansible-playbook playbooks/<x>.yml`.
 - Roles live with their code: `campus-evpn/roles/` (incl. `catc_common`, also
   used by campus-swim via its `roles_path`), `campus-swim/roles/swim/` and
   `0.0-stage-script-server/roles/`. There is no root `roles/` folder.
@@ -54,11 +54,12 @@ campus EVPN pipeline.
   1.0–9.0 use `Building P0` only). campus-swim's own inventory sets `settings_sites: []`.
 - `campus-evpn/playbooks/render_data_model.yml` prints the assembled model
   (read-only; `-e '{"settings_sites": []}'` for all sites — pass lists as JSON).
-- The lab has **one site only: `Building P0`** (six Cat9kv fabric switches).
+- The lab has **one site only: `Building P0`** (four Cat9kv fabric switches;
+  Border-01/02 were removed on 2026-11-23).
   They are **managed out of band**: Catalyst Center discovers them on their
-  GigabitEthernet0/0 addresses in `Mgmt-vrf` (`198.18.1.101`–`.106` =
-  Spine-01/02, Leaf-01/02, Border-01/02; gateway `198.18.1.1`) with
-  `preferred_mgmt_ip_method: None`. Loopback0 `198.19.1.1`–`.6` is routing only
+  GigabitEthernet0/0 addresses in `Mgmt-vrf` (`198.18.1.101`–`.104` =
+  Spine-01/02, Leaf-01/02; gateway `198.18.1.1`) with
+  `preferred_mgmt_ip_method: None`. Loopback0 `198.19.1.1`–`.4` is routing only
   (BGP/PIM templates). `discovery.yaml` devices and `network-profiles.yaml`
   targets must use the OOB addresses.
 - Device roles: `discovery.yaml` devices are `{ip, hostname, role}` (plain IPs
@@ -91,12 +92,15 @@ campus EVPN pipeline.
   `cat9kv-universalk9.<version>.bin`:
   `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20260529_003538.SSA.bin` (26.2 throttle),
   `cat9kv-universalk9.BLD_POLARIS_DEV_LATEST_20260617_033549_V27_1_0_8.SSA.bin` (27.1 dev, staged but not in the catalog),
+  `cat9kv-universalk9.17.18.05.SPA.bin`,
   `cat9kv-universalk9.17.15.03.SPA.bin`.
-- `swim.yaml` catalog: `cat9kv-26.2-throttle` (Building P0 target for spines,
-  leafs and borders, `device_role: [DISTRIBUTION, ACCESS, BORDER ROUTER]`) and
-  `cat9kv-17.15.03` (`BORDER ROUTER`, `activate_lower_image_version: true`, no
-  rollback image; catalogued but NOT assigned to the site since 2026-11-22
-  ~20:50 UTC, when the borders were retargeted to 26.2). The
+- `swim.yaml` catalog: `cat9kv-17.15.03` (Building P0 target for spines, leafs
+  and borders since 2026-11-23, `device_role: [DISTRIBUTION, ACCESS, BORDER ROUTER]`,
+  `activate_lower_image_version: true`, no rollback image) and
+  `cat9kv-26.2-throttle` (same three roles, catalogued but NOT assigned to the
+  site; it was the fabric target from 2026-11-22 ~20:50 UTC until then) and
+  `cat9kv-17.18.05` (`cat9kv-universalk9.17.18.05.SPA.bin`, served, same three
+  roles, rollback 17.15.03, catalogued but not assigned). The
   27.1 dev entry was removed (testing uses 26.2 and 17.15 only). A catalog
   `device_role` may be a list; the role expands it to one work-list row per
   role. Rollback image for 26.2 is 17.15.03 (older than the running
@@ -209,25 +213,97 @@ campus EVPN pipeline.
   generates its own (user's decision). To fix a running switch, re-enter
   `snmp-server user net-admin network-operator auth md5 <pw> priv aes-128 <pw>`
   and save.
-- **Topology:** v13 is the dc-evpn lab topology (it replaces the v15
-  references). It has the vPC peer-link dc-leaf1/dc-leaf2 Ethernet1/3-4 and
-  the Alpine hosts dc-red01/green01/blue01. Each host bonds eth0/eth1 into an
-  LACP `bond0` on Ethernet1/5/6/7 of both leaves (vPC 5/6/7).
-- **Stage 03 license tier and telemetry** (`dc_advanced_settings.yml`).
-  Network as Code creates the fabric as Essentials; stage 03 sets
-  `license_tier: premier`. Telemetry is on: out-of-band, IPv4,
-  `telemetry_settings.flow_collection.traffic_analytics: disabled` (ND
-  rejects traffic analytics without PTP). The pre-release
-  `nd_manage_fabric_ibgp_vxlan` cannot turn telemetry on for the first time.
-  ND requires `telemetrySettings.flowCollection.flowCollectionModes`, which the
-  module does not expose and only carries forward from ND's response, and a
-  fabric with telemetry off returns no `telemetrySettings`. The result is a
-  400 "Request validation failed" (see the detail with `output_level: debug`).
-  On TECOPS-DC1 telemetry was turned on once with a full `PUT
-  /api/v1/manage/fabrics/<fabric>` (`nd_rest`) that added
-  `flowCollectionModes: {flowTelemetry: false, netFlow: false, sFlow: false}`;
-  ND has no `PATCH` (404). After that, stage 03 is idempotent. A new fabric
-  needs the same first-time step until the module is fixed.
+- **Topology:** v14 is the current lab topology (the user recreates the CML
+  lab from it). Compared with v13: per-VRF IP Core config on core1/core2;
+  dmz1, dmz2, FW-SHARED-SERVICES and campus Border-01/02 removed; dhcp-server
+  `Gi2` cabled to core1 Ethernet1/3 and `Gi3` to core2 Ethernet1/3; a second
+  DC border leaf **dc-border2** (mgmt `198.18.1.120`, Loopback0 `198.19.1.16`,
+  Eth1/1-2 to dc-spine1/2 Eth1/4, Eth1/3 to core1 Eth1/6, Eth1/4 to core2
+  Eth1/6, mgmt0 on dc-mgmt-sw port6). It has the
+  vPC peer-link dc-leaf1/dc-leaf2 Ethernet1/3-4 and the Alpine hosts
+  dc-red01/green01/blue01. Each host bonds eth0/eth1 into an LACP `bond0` on
+  Ethernet1/5/6/7 of both leaves (vPC 5/6/7). The spines' border-facing
+  Gi1/0/3-4 are shut, and obsolete startup leftovers are gone (spine
+  `BGP-TO-OSPF` DHCP-SERVER/MCLUSTER entries, core border loopbacks and
+  `TENANT_SEGMENTS`).
+- **Per-VRF IP Core design (2026-11-23, replaces VRF fusion).** On
+  core1/core2, `vrf red/green/blue` are separate routing domains with no
+  leaking anywhere. Each has:
+  - eBGP to campus Spine-01/02 (AS 65001) on Ethernet1/1-2 subinterfaces
+    dot1q 2/3/4 (red `198.19.2.48/28`, green `198.19.5.0/28`, blue
+    `198.19.5.16/28`; core odd, spine even);
+  - eBGP to dc-border1 (AS 65005) on Ethernet1/7.2/.3/.4 and to dc-border2 on
+    Ethernet1/6.2/.3/.4. dc-border2 uses parents `198.19.2.104/30` (core1) and
+    `.108/30` (core2), and VRF `/30`s `198.19.4.24-47` with the border odd and
+    the core even;
+  - `maximum-paths 2`;
+  - the DHCP server subnet as a `network` statement. dhcp-server is on
+    Ethernet1/3 with subinterfaces: core1 .100/.110/.120 (green
+    `198.18.143.1/24`, blue `198.18.144.1/24`, red `198.19.2.77/30`); core2
+    .101/.111/.121 (green `198.18.145.1/24`, blue `198.18.146.1/24`, red
+    `198.19.5.33/30`).
+
+  The campus DHCP helpers (`198.18.143.100`, `198.18.144.100`,
+  `198.19.2.78`) are unchanged. The cores send no default route. Config lives only in the v14 core startup
+  configs (no separate ip-core data model, user decision). **Enterprise RP (user decision):** the anycast RP `198.19.1.254`
+  (core `loopback1`, default VRF) is in the global BGP table (`network
+  198.19.1.254/32`) and imported into `vrf red/green/blue` with `import vrf
+  default map ENTERPRISE-RP-TO-VRF`. That /32 is the only leak, and only from
+  the global table into the VRFs. Back the other way, each VRF exports
+  only the campus tenant prefixes (`TENANT-TO-GLOBAL`: `198.18.100-102`,
+  `.200-201` and `.220-221.0/24`) with `export vrf default map
+  TENANT-EXPORT-TO-GLOBAL`, as the RP's return path. `CAMPUS-UNDERLAY-OUT`
+  keeps them out of the campus underlay global BGP. Open:
+  - blue RADIUS `198.18.133.27` is unreachable in vrf blue;
+  - full per-VRF multicast to that RP needs PIM on the VRF subinterfaces
+    and NX-OS cross-VRF RPF (not built). History: before the simplification the cores carried a red
+  DHCP leak to dmz1 (removed). In NX-OS paste/`nxos_config` order, top-level
+  `no route-map` lines must come **before** `router bgp`; after it they land
+  in the BGP neighbor context and fail.
+- **Stage 03 settings (user decision, 2026-11-23):** telemetry stays off
+  (`telemetry_collection: false`), and the license tier is left at the
+  default (Essentials). Don't enable telemetry with the pre-release module:
+  it can't turn telemetry on for the first time (ND requires
+  `telemetrySettings.flowCollection.flowCollectionModes`, which the module
+  doesn't send for a fabric that has telemetry off, so ND returns 400
+  "Request validation failed"). The user chose not to add workaround
+  scaffolding.
+- **Campus templates (Building P0), simplified 2026-11-23.** No campus
+  borders, no DMZ and no EVPN multi-cluster: the `BORDER` and `MCLUSTER`
+  roles are removed from `DEFN-ROLES.j2`. Spine-01/02 carry VRFs
+  901/902/903, and every VRF leaves the campus only through the spines'
+  per-VRF dot1q L3OUT to the cores:
+  - `DEFN-L3OUT.j2` aggregates per VRF include the DHCP relay loopbacks: red
+    `198.18.100-102.0/24`, blue `198.18.200-201.0/24`, green
+    `198.18.220-221.0/24`;
+  - outbound `L3OUT-OUT-<vrf>` prefix-list, no Null0 block;
+  - `ip as-path access-list 100` / `EVPN-PEER-BORDER-OUT` are gone (they
+    were border-only);
+  - `maximum-paths ibgp` uses the leaf count.
+
+  Live spines/leaves need a one-time manual cleanup after stage 09
+  (deploys only add config): old red Null0 routes, border neighbors
+  `198.19.1.5/.6`, border peer-policies, `EVPN-PEER-BORDER-OUT`, as-path ACL
+  100, FABRIC-LOOPBACKS seq 5/6. The design write-up is in the session file
+  `campus-vrf-handoff-proposal.md`. The upstream reference
+  (github.com/imanassypov/CatalystCenter-BGP-EVPN-VXLAN) has a newer
+  border/DMZ design (GRE, Loopback2 `10.101.x.2`), which no longer applies
+  here.
+- **Two DC border leaves (2026-11-23).** dc-border1 and dc-border2 (mgmt
+  `198.18.1.120`) each have one VRF-Lite parent link to each core. In
+  `dc_vrf_lite.yml`:
+  - every `dc_vrf_lite_links` row has a `border` field;
+  - `dc_vrf_lite_border_leaves` is derived from the links (the scalar
+    `dc_vrf_lite_border_leaf` is gone);
+  - link keys are `borderN-coreM`;
+  - dc-border2's L3Outs are named `border2-<vrf>-core<M>`.
+  - ND pages `GET /api/v1/manage/l3Outs` at 10, and pre-release `nd_manage_l3out` reads only page 1 (still true on upstream develop). Stage 05 reads with `&max=1000`, creates only missing L3Outs with the module, and attaches via `nd_rest` POST `l3OutActions/attach`.
+
+  Stages 04, 05 and 07 loop per border. Stages 05 and 07 match links by switch
+  plus interface, because both borders use Ethernet1/3-4. These playbooks
+  rely on **ansible-core 2.17.14** (pinned): on 2.21, the list-building
+  templates render as strings. After adding a switch, rerun stage 01 (serials)
+  before stage 02.
 - **TECOPS-2599** (`~/Documents/Cisco Live 2026/TECOPS-2599/TECOPS-2599`) is a
   read-only reference. Never edit it or switch its branch. Read it with
   `git show origin/cl27-feat-evpn-rebase:<path>`; that branch holds
@@ -252,8 +328,10 @@ campus EVPN pipeline.
 - **A plain run starts the upgrade and reloads switches**; `--tags setup` stops
   after staging. Plan-only check without ND calls: `--tags nothing` (needs the
   vault and serials file).
-- The NX-OS image `nxos64-cs.10.6.3.F.bin` and the switches' current NX-OS
-  version are **unverified** (dc vault not yet on the server) — confirm before a run.
+- **Target image (2026-11-23):** `nxos64-cs.10.4.8.M.bin` (`nxos-10.4.8.M`);
+  `nxos64-cs.10.6.4.M.bin` is catalogued but not assigned. Both are uploaded
+  to `198.18.128.50:/var/www/nxos-images/`, the SCP store in `remote_storage`.
+  The DC switches run NX-OS 10.6(2), so 10.4.8.M is a **downgrade**.
 
 ## Stage / script server
 
@@ -261,8 +339,8 @@ campus EVPN pipeline.
   (`198.19.128.50` is unreachable). Ubuntu 24.04. Repo at `~/ansible-swim-as-code`,
   venv `~/tecops-venv`. `~/.bashrc`/`~/.profile` put the venv on PATH and export
   `ANSIBLE_VAULT_PASSWORD_FILE=~/.ansible/vault_pass` (guarded by `[ -f ]`) — users
-  run `ansible-playbook` without activating the venv. campus-evpn must run from
-  `ansible/` (its `ansible.cfg` is there), not from `ansible/campus-evpn/`.
+  run `ansible-playbook` without activating the venv. Every pipeline runs from
+  its own folder (`ansible/campus-evpn/`, `ansible/dc-evpn/`, ...).
 - **Sync after every change** with `./sync-stage-server.sh` (a local `post-commit`
   hook also runs it). It rsyncs the working tree incl. `.git` with `--delete`
   and protects server-only files (vaults, `campus-evpn/group_vars/`, vendored
@@ -306,8 +384,8 @@ campus EVPN pipeline.
 
 ## Validation habits
 
-- `ansible-playbook --syntax-check` for changed playbooks (campus-evpn from
-  `ansible/`, campus-swim from `ansible/campus-swim/`);
+- `ansible-playbook --syntax-check` for changed playbooks, run from the
+  pipeline's own folder;
   four dc-evpn playbooks need the vendored pre-release `cisco.nd`.
 - `ansible-lint` (production profile) on changed roles/playbooks.
 - Check Markdown links resolve; verify on the server with read-only runs.

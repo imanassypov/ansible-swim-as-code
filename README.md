@@ -19,8 +19,9 @@ and rolled out by the [dc-swim](ansible/dc-swim/README.md) pipeline.
 ## Layout
 
 ```
-ansible/       Shared ansible.cfg, requirements, 0.0-stage-script-server bootstrap,
-               and the campus-evpn and dc-evpn pipelines
+ansible/       Requirements, 0.0-stage-script-server bootstrap and the pipelines
+               (campus-evpn, campus-swim, dc-evpn, dc-swim); each folder has its
+               own ansible.cfg, so run it from there
 data-models/   Declarative intent consumed by the pipelines
 iosxe-images/  Drop folder for SWIM .bin files (git-ignored), served by the script server
 ```

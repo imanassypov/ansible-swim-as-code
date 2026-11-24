@@ -205,7 +205,7 @@ and NETCONF port. Omitting it preserves the defaults shown below.
 `device_list` is a **comma-separated string** of management IP addresses (not a JSON array). The playbook splits and trims the string into an `ip_address_list` for the discovery module.
 
 ```json
-"device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106"
+"device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104"
 ```
 
 **After splitting:**
@@ -216,8 +216,6 @@ ip_address_list:
   - 198.18.1.102
   - 198.18.1.103
   - 198.18.1.104
-  - 198.18.1.105
-  - 198.18.1.106
 ```
 
 > Entries where `device_list` is `null` (e.g., area or building nodes that have no directly managed devices) are automatically skipped.
@@ -261,7 +259,7 @@ This reconstructed path is used as the `discovery_name` passed to the module, so
       "HierarchyBldg":   "Building P0",
       "HierarchyFloor":  "Floor 1",
       "HierarchyBldgAddress": "300 E Tasman Dr, San Jose, CA",
-      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106",
+      "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104",
       "device_credentials": {
         "cli_credential":     { "description": "CLI-net-admin", "username": "net-admin" },
         "snmp_v2c_read":      { "description": "RO" },
@@ -275,7 +273,7 @@ This reconstructed path is used as the `discovery_name` passed to the module, so
             "TemplateName":   "BGP-EVPN-BUILD.j2",
             "TemplateTag":    "DEMO",
             "Project":        "Building P0",
-            "TemplateTarget": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104","198.18.1.105","198.18.1.106"],
+            "TemplateTarget": ["198.18.1.101","198.18.1.102","198.18.1.103","198.18.1.104"],
             "DeployTemplate": true
           }
         ]
@@ -490,7 +488,7 @@ settings.json
   "HierarchyArea": "POD 0",
   "HierarchyBldg": "Building P0",
   "HierarchyFloor": "Floor 1",
-  "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104,198.18.1.105,198.18.1.106",
+  "device_list": "198.18.1.101,198.18.1.102,198.18.1.103,198.18.1.104",
   "discovery": {
     "discovery_type": "MULTI RANGE",
     "protocol_order": "ssh",
@@ -513,7 +511,7 @@ payload.
 {
   "discovery_name":              "Global/PODS/POD 0/Building P0/Floor 1",
   "discovery_type":              "MULTI RANGE",
-  "ip_address_list":             ["198.18.1.101", "198.18.1.102", "198.18.1.103", "198.18.1.104", "198.18.1.105", "198.18.1.106"],
+  "ip_address_list":             ["198.18.1.101", "198.18.1.102", "198.18.1.103", "198.18.1.104"],
   "protocol_order":              "ssh",
   "retry":                       5,
   "timeout":                     3,
@@ -537,13 +535,13 @@ Each `discovery_list` item triggers one `POST /dna/intent/api/v1/discovery` call
 ### Discover devices using the default input file
 
 ```bash
-ansible-playbook campus-evpn/playbooks/04_device_discovery.yml --ask-vault-pass
+ansible-playbook playbooks/04_device_discovery.yml --ask-vault-pass
 ```
 
 ### Override the input file at runtime
 
 ```bash
-ansible-playbook campus-evpn/playbooks/04_device_discovery.yml \
+ansible-playbook playbooks/04_device_discovery.yml \
   --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
@@ -551,7 +549,7 @@ ansible-playbook campus-evpn/playbooks/04_device_discovery.yml \
 ### Override the input path at runtime
 
 ```bash
-ansible-playbook campus-evpn/playbooks/04_device_discovery.yml \
+ansible-playbook playbooks/04_device_discovery.yml \
   --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
@@ -565,7 +563,7 @@ Run with `-v` to print each task's result, including facts built by
 and module-argument details.
 
 ```bash
-ansible-playbook campus-evpn/playbooks/04_device_discovery.yml -v
+ansible-playbook playbooks/04_device_discovery.yml -v
 ```
 
 ---
@@ -587,7 +585,7 @@ ok: [catalyst_center] => {
     "msg": [
         "Device discovery submitted successfully",
         "Discovery tasks run: 1",
-        "Devices targeted: 198.18.1.101, 198.18.1.102, 198.18.1.103, 198.18.1.104, 198.18.1.105, 198.18.1.106"
+        "Devices targeted: 198.18.1.101, 198.18.1.102, 198.18.1.103, 198.18.1.104"
     ]
 }
 
