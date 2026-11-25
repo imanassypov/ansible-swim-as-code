@@ -5,3 +5,7 @@
 sdwan_manager_username: "admin"
 sdwan_manager_password: "<SD-WAN Manager password>"
 sdwan_edge_admin_password: "<edge local admin password (config group aaa_password)>"
+# branch-swim: account SD-WAN Manager stores for the remote image server. The
+# script server's nginx serves images anonymously, but the Manager requires one.
+sdwan_swim_remote_server_user: "anonymous"
+sdwan_swim_remote_server_password: "<any value for the anonymous HTTP image server>"

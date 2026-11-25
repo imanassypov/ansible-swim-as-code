@@ -1,0 +1,21 @@
+---
+# defaults file for branch_swim_upgrade
+
+# Required inputs (mapped from data-models/sdwan-manager/swim.yaml by the playbook):
+#   branch_swim_upgrade_manager_credentials  cisco.catalystwan manager_credentials dict
+#   branch_swim_upgrade_remote_server        swim.remote_server (name, host, protocol,
+#                                            port, vpn, image_location_prefix)
+#   branch_swim_upgrade_remote_server_user / _password   remote server account (vault)
+#   branch_swim_upgrade_image_file           image file name on the remote server
+#   branch_swim_upgrade_version_prefix       version the image installs, e.g. 17.18.05
+#   branch_swim_upgrade_edges                edge hostnames to upgrade
+
+# Phases after the install (setup = remote server, image, install).
+branch_swim_upgrade_activate: true
+branch_swim_upgrade_set_default: true
+branch_swim_upgrade_remove_unused: false
+
+# Refuse to install a version older than an edge runs. The role checks this
+# itself: the SDK's downgrade check does not support remote-server images.
+branch_swim_upgrade_allow_downgrade: false
+branch_swim_upgrade_timeout: 3600

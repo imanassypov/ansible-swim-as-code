@@ -1,0 +1,58 @@
+---
+- name: Read the edges' software versions
+  ansible.builtin.include_tasks: edge_versions.yml
+
+# An edge already has the version when it runs it or has it installed.
+- name: Pick the edges without {{ branch_swim_upgrade_version_prefix }}
+  ansible.builtin.set_fact:
+    branch_swim_upgrade_to_install: >-
+      {%- set out = [] -%}
+      {%- for e in branch_swim_upgrade_state -%}
+        {%- set have = [e.current_partition] + (e.available_versions | default([])) -%}
+        {%- if not (have | select('match', branch_swim_upgrade_version_prefix | regex_escape) | list) -%}
+          {%- set _ = out.append(e) -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{ out }}
+
+# The SDK's downgrade check does not support remote-server images, so compare the
+# target version with each edge's running version here.
+- name: Refuse a downgrade
+  ansible.builtin.assert:
+    that: >-
+      branch_swim_upgrade_allow_downgrade | bool or
+      branch_swim_upgrade_version_prefix is version(item.current_partition | regex_search('^\\d+\\.\\d+\\.\\d+'), '>=')
+    fail_msg: >-
+      {{ item.host_name }} runs {{ item.current_partition }}; {{ branch_swim_upgrade_version_prefix }}
+      would be a downgrade (set branch_swim_upgrade_allow_downgrade to allow it).
+    quiet: true
+  loop: "{{ branch_swim_upgrade_to_install }}"
+  loop_control:
+    label: "{{ item.host_name }}"
+
+- name: Download and install {{ branch_swim_upgrade_image_file }} (no reboot)
+  cisco.catalystwan.software_upgrade:
+    manager_credentials: "{{ branch_swim_upgrade_manager_credentials }}"
+    state: present
+    remote_server_name: "{{ branch_swim_upgrade_remote_server.name }}"
+    remote_image_filename: "{{ branch_swim_upgrade_image_file }}"
+    devices: "{{ branch_swim_upgrade_to_install | map(attribute='uuid') | list }}"
+    reboot: false
+    downgrade_check: false
+    wait_for_completed: true
+    wait_timeout_seconds: "{{ branch_swim_upgrade_timeout }}"
+  when: branch_swim_upgrade_to_install | length > 0
+
+- name: Read the edges' software versions after the install
+  ansible.builtin.include_tasks: edge_versions.yml
+
+- name: Require the new version on every edge
+  ansible.builtin.assert:
+    that: >-
+      ([item.current_partition] + (item.available_versions | default([])))
+      | select('match', branch_swim_upgrade_version_prefix | regex_escape) | list | length > 0
+    fail_msg: "{{ item.host_name }} has no {{ branch_swim_upgrade_version_prefix }} version after the install."
+    quiet: true
+  loop: "{{ branch_swim_upgrade_state }}"
+  loop_control:
+    label: "{{ item.host_name }}"

@@ -33,6 +33,13 @@ branch_sdwan:
     gateway: 198.18.1.1
     dns: 198.18.133.1
 
+  # Baseline (transport profile branch_sdwan_wan, VPN 0): besides csdwan's ECMP
+  # default route via the Gateway (INET 172.16.1.254, MPLS 172.16.2.254), a host
+  # route to the script server via INET only, where the Gateway NATs out through
+  # CML. The edges' software installer downloads branch-swim images over it.
+  transport_routes:
+    - {prefix: 198.18.128.50/32, next_hop: 172.16.1.254, purpose: script server image store (branch-swim)}
+
   controllers:
     - {name: Manager01, type: manager, system_ip: 100.0.0.1, mgmt_interface: eth0, mgmt_ip: 198.18.1.131}
     - {name: Validator01, type: validator, system_ip: 100.0.0.201, mgmt_interface: eth0, mgmt_ip: 198.18.1.132}

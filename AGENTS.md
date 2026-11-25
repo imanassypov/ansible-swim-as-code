@@ -27,11 +27,15 @@ campus EVPN pipeline.
   regex skips `_serial_efi`) and the SWIM target
   `c8000v-universalk9.17.18.05.SPA.bin`. Keep Cisco's file names. The serial
   file is `data-models/sdwan-manager/serialFile.viptela` (gitignored).
-- **csdwan lab files live outside the repo** in `~/.csdwan/` on the Mac (user
-  decision 2026-11-25): `lab.env` (CML login, Manager login, csdwan settings;
-  0600) and `backups/` (csdwan backups: Manager config, certificates). csdwan
-  itself is in `~/.venvs/csdwan` (catalyst-sdwan-lab 3.2.1). Never put
-  credentials or backups in `sdwan-images/` or a pipeline folder.
+- **csdwan settings** live outside the repo in `~/.csdwan/lab.env` on the Mac
+  (CML login, Manager login, `LAB_NAME`; 0600). **csdwan backups** live in
+  `ansible/branch-sdwan/backups/` (user decision 2026-11-25): the backup folders
+  and `.venv` are git-ignored and excluded from the stage sync; the folder's
+  `README.md`, `restore.sh` (pre-flight + `csdwan restore --retry`), `backup.sh`
+  (pre-flight + `csdwan backup`), `_common.sh` and the fully pinned
+  `requirements.txt` are tracked (virl2_client 2.11 replaced httpx with httpx2,
+  which breaks catalyst-sdwan-lab 3.2.1, so pin virl2_client 2.10.1).
+  Never put credentials in `sdwan-images/` or a pipeline folder.
 - **Branch SD-WAN** (see `ansible/branch-sdwan/README.md`): built by csdwan in a
   standalone CML lab `SDWAN-SWIM`, then a one-time **baseline** (VPN 512 mgmt
   `198.18.1.131-.136`, hostnames `he01`/`branch01` = CML labels, admin
@@ -45,14 +49,39 @@ campus EVPN pipeline.
   (service VPNs 10/20/30; user decision), no IP Core hosts (core config is in
   the CML startup configs). Day-1 and SWIM use **cisco.catalystwan 0.3.4**
   (GitHub commit `b8adf36`, not on Galaxy) with `catalystwan==0.41.5.dev2`
-  (`ansible/requirements-sdwan.txt/.yml`; separate venv because the SDK needs
-  `packaging<24`): `~/sdwan-venv` on the script server (bootstrap
-  `--tags sdwan_venv`), `~/.venvs/catalystwan` on the Mac. Credentials come from
+  in the shared `ansible/requirements.txt/.yml` and `~/tecops-venv` (single
+  environment, user decision 2026-11-25; the SDK needs `packaging<24`, so the
+  shared pin is `packaging==23.2`). `~/.venvs/catalystwan` on the Mac mirrors it
+  for local tests. Credentials come from
   the vault `ansible/branch-sdwan/inventories/lab/group_vars/all/vault.yml`
   (`sdwan_manager_username/password`, `sdwan_edge_admin_password`; branch-swim
   reads it too). User's choice: cisco.catalystwan only in the pipelines (no
   `uri`); gaps go into the local module
   `branch-sdwan/library/catalystwan_config_group.py` on the SDK session.
+- **branch-swim** (2026-11-25): role `branch_swim_upgrade` (cisco.catalystwan
+  `software_repository`, `software_upgrade`) with remote server
+  `script-server-sdwan-images` = `http://198.18.128.50:8080/sdwan-images/`.
+  Findings: the IOS-XE SD-WAN installer and its "Image Repository Access
+  Check" download in **VPN 0 / global table**, not the VPN 512 `Mgmt-intf` VRF,
+  even when the remote server is registered with VPN 512 ("Couldn't connect to
+  server", no packet leaves). The edges' VPN 0 default is ECMP over INET/MPLS and
+  only the Gateway's INET VRF NATs out (CML NAT, then `198.18.134.1`), so the
+  baseline transport profile `branch_sdwan_wan` got `198.18.128.50/32 via
+  172.16.1.254` (user decision; re-frozen in
+  `ansible/branch-sdwan/backups/sdwan-baseline-20261125-vpn0route`, which also holds the
+  day-1 config groups; the user renamed the CML lab to `ansible-swim-as-code`
+  and deleted the older duplicates, since csdwan needs a unique lab title) and
+  `swim.yaml` uses
+  `vpn: 0`. The module wants `remote_server_protocol` upper case (`HTTP`),
+  requires a remote-server user/password even for anonymous HTTP (vault
+  `sdwan_swim_remote_server_*`), and the SDK's `downgrade_check` is not
+  supported for remote-server images (the role checks versions itself). A
+  remote-server image has no version name in the repository; the version
+  (`17.18.05.0.86`) appears in `software_upgrade_info` `available_versions`
+  after the install. `--tags setup` installed 17.18.05.0.86 on he01/branch01
+  (2026-11-25, not yet activated). The Manager ping tool (nping) gives false
+  failures on these edges; test from the edge CLI. Edge SSH (IOS-XE) closes
+  after one exec command; NX-OS cores accept `net-admin`, not `admin`.
 - Top-level folders are lowercase: `ansible/`, `data-models/`, `iosxe-images/`.
   (`Resources/Ansible` became `ansible/`; `Data-Models` became `data-models/`.)
 - `ansible/` holds `requirements.txt`/`.yml` (keep them here, not at repo

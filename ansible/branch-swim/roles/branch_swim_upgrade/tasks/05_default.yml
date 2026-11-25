@@ -1,0 +1,23 @@
+---
+- name: Read the edges' software versions
+  ansible.builtin.include_tasks: edge_versions.yml
+
+- name: Pick the edges whose default is not {{ branch_swim_upgrade_version_prefix }}
+  ansible.builtin.set_fact:
+    branch_swim_upgrade_version: >-
+      {{ branch_swim_upgrade_state | map(attribute='current_partition')
+         | select('match', branch_swim_upgrade_version_prefix | regex_escape) | first | default('') }}
+    branch_swim_upgrade_to_default: >-
+      {{ branch_swim_upgrade_state
+         | selectattr('current_partition', 'match', branch_swim_upgrade_version_prefix | regex_escape)
+         | rejectattr('default_version', 'match', branch_swim_upgrade_version_prefix | regex_escape) | list }}
+
+- name: Make {{ branch_swim_upgrade_version }} the default version
+  cisco.catalystwan.software_upgrade:
+    manager_credentials: "{{ branch_swim_upgrade_manager_credentials }}"
+    state: default
+    image_version: "{{ branch_swim_upgrade_version }}"
+    devices: "{{ branch_swim_upgrade_to_default | map(attribute='uuid') | list }}"
+    wait_for_completed: true
+    wait_timeout_seconds: "{{ branch_swim_upgrade_timeout }}"
+  when: branch_swim_upgrade_to_default | length > 0

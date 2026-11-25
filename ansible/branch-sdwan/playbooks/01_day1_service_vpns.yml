@@ -11,8 +11,8 @@
 # play only validates the data model and maps it onto the role's variables.
 #
 # Run on the script server from ansible/branch-sdwan/:
-#   ~/sdwan-venv/bin/ansible-playbook playbooks/01_day1_service_vpns.yml
-#   ~/sdwan-venv/bin/ansible-playbook playbooks/01_day1_service_vpns.yml -e branch_sdwan_edges=he01
+#   ansible-playbook playbooks/01_day1_service_vpns.yml
+#   ansible-playbook playbooks/01_day1_service_vpns.yml -e branch_sdwan_edges=he01
 #
 # Credentials: vault inventories/lab/group_vars/all/vault.yml.
 # =============================================================================

@@ -1,0 +1,20 @@
+---
+- name: Read the edges' software versions
+  ansible.builtin.include_tasks: edge_versions.yml
+
+# One call per unused version, on the edges that still carry it.
+- name: Remove versions other than the running and default ones
+  cisco.catalystwan.software_upgrade:
+    manager_credentials: "{{ branch_swim_upgrade_manager_credentials }}"
+    state: absent
+    image_version: "{{ item }}"
+    devices: >-
+      {{ branch_swim_upgrade_state | selectattr('available_versions', 'contains', item)
+         | rejectattr('current_partition', 'equalto', item)
+         | rejectattr('default_version', 'equalto', item) | map(attribute='uuid') | list }}
+    wait_for_completed: true
+    wait_timeout_seconds: "{{ branch_swim_upgrade_timeout }}"
+  loop: >-
+    {{ branch_swim_upgrade_state | map(attribute='available_versions') | flatten | unique
+       | difference(branch_swim_upgrade_state | map(attribute='current_partition'))
+       | difference(branch_swim_upgrade_state | map(attribute='default_version')) }}

@@ -33,6 +33,12 @@ he01 Gi5/Gi6 hand off to core1/core2 Ethernet1/8 with dot1q 2/3/4 per VRF
 VRF's BGP (core startup configs). `198.18.1.130-.139` is reserved for SD-WAN
 management.
 
+VPN 0 on both edges (baseline transport profile `branch_sdwan_wan`): csdwan's
+ECMP default route via the Gateway (INET `172.16.1.254`, MPLS `172.16.2.254`)
+plus `198.18.128.50/32` via INET only, so the edges reach the script server's
+image store for [branch-swim](../branch-swim/) (the Gateway NATs INET out
+through CML; MPLS has no way out).
+
 Branch LAN test clients (Alpine, user `cisco`/`cisco`, address and default route
 in the CML startup config) sit on branch01's service-VPN interfaces, whose
 addresses (`.1`) come from day-1:
@@ -72,19 +78,19 @@ Run from `ansible/branch-sdwan/` on the script server.
 | `library/catalystwan_config_group.py` | Local module on the collection's SDK session: config group lookup by name and sync status, profile sharing, device release, delete |
 | `ansible.cfg` | Selects this inventory, `roles/` and `library/` |
 | `inventories/lab/hosts.yml` | Host `manager` (local, calls SD-WAN Manager `198.18.1.131`) |
+| `backups/` | [README](backups/README.md), `restore.sh`, `backup.sh` and pinned requirements (tracked); the frozen csdwan backups and `.venv` (git-ignored) |
 | `inventories/lab/group_vars/all/vault.yml` | **Git-ignored, vault-encrypted.** `sdwan_manager_username`, `sdwan_manager_password`, `sdwan_edge_admin_password` (template: `vault.yml.example`). branch-swim reads it too |
 
 ## Run
 
-The script server's bootstrap builds the SD-WAN virtualenv `~/sdwan-venv`
-(`--tags sdwan_venv`): cisco.catalystwan 0.3.4 needs its pinned SDK
-(`catalystwan==0.41.5.dev2`, `packaging<24`), which conflicts with
-`~/tecops-venv`. Create the vault once (README "Set up the vaults"), then:
+It runs from the shared `~/tecops-venv` like every pipeline (cisco.catalystwan
+0.3.4 and its pinned SDK `catalystwan==0.41.5.dev2` are in `ansible/requirements.*`).
+Create the vault once (README "Set up the vaults"), then:
 
 ```bash
 cd ~/ansible-swim-as-code/ansible/branch-sdwan
-~/sdwan-venv/bin/ansible-playbook playbooks/01_day1_service_vpns.yml
-~/sdwan-venv/bin/ansible-playbook playbooks/01_day1_service_vpns.yml -e branch_sdwan_edges=he01
+ansible-playbook playbooks/01_day1_service_vpns.yml
+ansible-playbook playbooks/01_day1_service_vpns.yml -e branch_sdwan_edges=he01
 ```
 
 ## Changing day-1
@@ -96,27 +102,12 @@ variables. To change a service profile, move the edge back to
 
 ## Bringing up the SD-WAN nodes after importing v16
 
-The topology holds every node's startup configuration, but not the Manager's
-database (config groups, certificates, device list). Restore it from the frozen
-backup with csdwan (lab tooling outside this pipeline). Its settings and the
-backup live outside the repository, in `~/.csdwan/` on the workstation that
-runs csdwan: `lab.env` (CML and Manager login, mode 0600) and `backups/`.
-
-1. Make sure no other CML lab carries the Manager marker
-   (`manager_external_ip = 198.18.1.131`) in its notes, and import v16; do not
-   start the SD-WAN edges by hand.
-2. Restore (starts the control plane, restores the Manager, re-onboards the edges):
-   ```bash
-   set -a && source ~/.csdwan/lab.env && set +a
-   csdwan restore ~/.csdwan/backups/sdwan-baseline-20261125 --lab "BGP EVPN Campus" --retry \
-     --manager-ip 198.18.1.131 --manager-mask /24 --manager-gateway 198.18.1.1 \
-     --serial-file data-models/sdwan-manager/serialFile.viptela
-   ```
-   Run it from the repository root; the serial file is git-ignored.
-   `--retry` skips the lab import and starts every non-edge node in the lab.
-   Restore sets the Validator and Controller local `admin` password back to
-   csdwan's default; the Manager keeps the lab password.
-3. Run day-1.
+The topology holds every node's startup configuration, but not SD-WAN Manager's
+database. Restore it from the frozen csdwan backup in
+[`backups/`](backups/README.md) (backups git-ignored) with `backups/restore.sh`,
+then run day-1; `backups/backup.sh` takes a new backup. The backups README covers the procedure,
+the settings file (`~/.csdwan/lab.env`), taking a new backup and
+troubleshooting.
 
 ## Known issues
 

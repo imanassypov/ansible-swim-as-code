@@ -3,8 +3,8 @@
 # Server-only files (encrypted vaults, vendored collections, generated lab data)
 # are protected from --delete. Image files (*.bin, *.qcow2, all of sdwan-images/)
 # and SD-WAN serial files are never synced; excluded files are also left alone
-# on the server. csdwan lab files (credentials, backups) live outside the repo in
-# ~/.csdwan/.
+# on the server. Nor are the csdwan backups in ansible/branch-sdwan/backups/
+# (only its README, scripts and requirements.txt are synced); the csdwan credentials live in ~/.csdwan/lab.env.
 set -euo pipefail
 
 STAGE_HOST="${STAGE_HOST:-dcloud@198.18.128.50}"
@@ -17,6 +17,8 @@ rsync -a --delete \
   --exclude .DS_Store --exclude __pycache__/ --exclude '*.bin' \
   --exclude '*.qcow2' --exclude '*.viptela' \
   --exclude 'sdwan-images/' \
+  --include 'ansible/branch-sdwan/backups/README.md' --include 'ansible/branch-sdwan/backups/*.sh' \
+  --include 'ansible/branch-sdwan/backups/requirements.txt' --exclude 'ansible/branch-sdwan/backups/*' \
   --exclude 'ansible_catalystwan*.log' \
   --filter='P **/vault.yml' \
   --filter='P ansible/campus-evpn/vaults/*.yml' \

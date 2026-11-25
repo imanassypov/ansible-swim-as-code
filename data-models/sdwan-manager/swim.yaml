@@ -1,18 +1,30 @@
 ---
 # Software image management for the Catalyst SD-WAN edges, read by the
-# branch-swim pipeline (ansible/branch-swim/playbooks/swim.yml). No Jinja and no
-# secrets: Manager credentials come from the gitignored ansible/branch-sdwan/.env.
+# branch-swim pipeline (ansible/branch-swim). No Jinja and no secrets: the
+# Manager login and the remote server account come from the branch-sdwan vault.
 #
-# SD-WAN Manager stores the image in its software repository, the edges
-# download it over their control connections, then the Manager activates it
-# (RELOADS the edges) and makes it the default. Use `--tags setup` to stop after
-# the repository upload.
+# SD-WAN Manager registers the image from `remote_server` (the script server's
+# nginx, set up by the stage-server bootstrap), the edges download it from there
+# over VPN 0 and install it, then the Manager activates it (RELOADS the edges)
+# and makes it the default. Use `--tags setup` to stop after the install.
 sdwan_manager:
   swim:
+    # The script server's SD-WAN image web root, http://198.18.128.50:8080/sdwan-images/
+    # (/var/www/sdwan-images, bootstrap --tags image_server). The edges' software
+    # installer downloads in VPN 0 (not VPN 512): the frozen baseline routes
+    # 198.18.128.50/32 in VPN 0 via the lab Gateway's INET side (172.16.1.254),
+    # which NATs it out through CML. See data-models/branch-sdwan/network.yaml.
+    remote_server:
+      name: script-server-sdwan-images
+      host: 198.18.128.50
+      protocol: http
+      port: 8080
+      vpn: 0
+      image_location_prefix: /sdwan-images
+
     catalog:
       images:
-        # image_file must exist in the repository's sdwan-images/ folder. The
-        # playbook reads the version string from the Manager software repository.
+        # image_file must be in remote_server's image_location_prefix.
         - id: iosxe-17.18.05
           image_file: c8000v-universalk9.17.18.05.SPA.bin
 
@@ -20,12 +32,13 @@ sdwan_manager:
       - name: edges-17.18
         enabled: true
         image: iosxe-17.18.05
-        # Activate after the install and reload the edges.
+        # Activate the new version after the install (RELOADS the edges).
         activate: true
-        # Make the new version the default so a later reboot keeps it.
+        # Make it the default so a later reboot keeps it.
         set_default: true
-        # Remove versions other than the running and default ones after the upgrade.
+        # Remove versions other than the running and default ones afterwards.
         remove_unused: false
+        # Edge hostnames from data-models/branch-sdwan/network.yaml.
         edges:
           - he01
           - branch01

@@ -1,29 +1,34 @@
 # Ansible SWIM as Code
 
 Infrastructure as Code for **software image management (SWIM) at scale** across
-two environments, each driven from a declarative data model by an Ansible
+three environments, each driven from a declarative data model by an Ansible
 pipeline:
 
 | Environment | Controller | Pipeline | Data model |
 |---|---|---|---|
 | Campus (Catalyst 9000 BGP EVPN) | Cisco Catalyst Center | [ansible/campus-evpn](ansible/campus-evpn/README.md) (build), [ansible/campus-swim](ansible/campus-swim/README.md) (SWIM) | [data-models/catalyst-center](data-models/catalyst-center/README.md) (functional YAML models), [data-models/campus-evpn](data-models/campus-evpn/README.md) (templates) |
 | Data center (VXLAN EVPN) | Cisco Nexus Dashboard | [ansible/dc-evpn](ansible/dc-evpn/README.md) (build), [ansible/dc-swim](ansible/dc-swim/README.md) (SWIM) | [data-models/dc-evpn](data-models/dc-evpn/README.md) (Nexus as Code), [data-models/nexus-dashboard](data-models/nexus-dashboard/README.md) (SWIM) |
+| Branch (Catalyst SD-WAN, C8000v) | Cisco Catalyst SD-WAN Manager | [ansible/branch-sdwan](ansible/branch-sdwan/README.md) (day-1), [ansible/branch-swim](ansible/branch-swim/README.md) (SWIM) | [data-models/branch-sdwan](data-models/branch-sdwan/network.yaml) (fabric), [data-models/sdwan-manager](data-models/sdwan-manager/swim.yaml) (SWIM) |
 
 Campus images are declared in the Catalyst Center data model,
 [data-models/catalyst-center/swim.yaml](data-models/catalyst-center/swim.yaml),
 and rolled out by the
 [campus-swim](ansible/campus-swim/README.md) pipeline. Data-center images are
 declared in [data-models/nexus-dashboard/swim.yaml](data-models/nexus-dashboard/swim.yaml)
-and rolled out by the [dc-swim](ansible/dc-swim/README.md) pipeline.
+and rolled out by the [dc-swim](ansible/dc-swim/README.md) pipeline. Branch
+SD-WAN edge images are declared in
+[data-models/sdwan-manager/swim.yaml](data-models/sdwan-manager/swim.yaml) and
+rolled out by the [branch-swim](ansible/branch-swim/README.md) pipeline.
 
 ## Layout
 
 ```
 ansible/       Requirements, 0.0-stage-script-server bootstrap and the pipelines
-               (campus-evpn, campus-swim, dc-evpn, dc-swim); each folder has its
-               own ansible.cfg, so run it from there
+               (campus-evpn, campus-swim, dc-evpn, dc-swim, branch-sdwan,
+               branch-swim); each folder has its own ansible.cfg, so run it from there
 data-models/   Declarative intent consumed by the pipelines
 iosxe-images/  Drop folder for SWIM .bin files (git-ignored), served by the script server
+sdwan-images/  SD-WAN lab images (.qcow2, .bin; git-ignored)
 ```
 
 ## Getting started
@@ -59,6 +64,7 @@ tracked `*.example` template. The real vault files are git-ignored.
 | `campus-evpn/vaults/device_credentials.yml` | campus-evpn 3.0 | Device CLI/enable passwords, SNMP communities |
 | `campus-evpn/vaults/github.yml` (optional) | campus-evpn 6.0 | GitHub token, only for a private template repo |
 | `dc-evpn/inventory/group_vars/all/vault.yml` | dc-evpn, dc-swim | Nexus Dashboard and NX-OS switch logins; image-store SCP password for dc-swim |
+| `branch-sdwan/inventories/lab/group_vars/all/vault.yml` | branch-sdwan, branch-swim | SD-WAN Manager login, edge local admin password, branch-swim remote image server account |
 
 1. Create the Vault password file once (skip if `~/.ansible/vault_pass`
    already exists, since existing vaults are encrypted with it):
@@ -82,7 +88,8 @@ tracked `*.example` template. The real vault files are git-ignored.
    for v in campus-evpn/group_vars/all/vault.yml \
             campus-evpn/vaults/network_settings.yml \
             campus-evpn/vaults/device_credentials.yml \
-            dc-evpn/inventory/group_vars/all/vault.yml; do
+            dc-evpn/inventory/group_vars/all/vault.yml \
+            branch-sdwan/inventories/lab/group_vars/all/vault.yml; do
      [ -e "$v" ] || cp "$v.example" "$v"
    done
    ```
@@ -95,7 +102,8 @@ tracked `*.example` template. The real vault files are git-ignored.
    ansible-vault encrypt campus-evpn/group_vars/all/vault.yml \
      campus-evpn/vaults/network_settings.yml \
      campus-evpn/vaults/device_credentials.yml \
-     dc-evpn/inventory/group_vars/all/vault.yml
+     dc-evpn/inventory/group_vars/all/vault.yml \
+     branch-sdwan/inventories/lab/group_vars/all/vault.yml
    ```
 
 3. Check a vault, or change a value later:

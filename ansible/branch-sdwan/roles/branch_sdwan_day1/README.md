@@ -30,7 +30,7 @@ Requirements
 ------------
 
 - cisco.catalystwan 0.3.4 with `catalystwan==0.41.5.dev2`, ansible.utils
-  (`ipaddr`, needs `netaddr`): `ansible/requirements-sdwan.txt/.yml`.
+  (`ipaddr`, needs `netaddr`): `ansible/requirements.txt/.yml`.
 - The local module `catalystwan_config_group` (pipeline `library/`).
 - A Manager restored from the frozen baseline (config group `branch_sdwan_baseline`).
 

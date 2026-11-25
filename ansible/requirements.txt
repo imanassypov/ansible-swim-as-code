@@ -9,8 +9,12 @@ netaddr==1.3.0
 nac-yaml==1.0.0
 nac-validate==1.0.0
 macaddress==2.0.2
-packaging==24.2
+# catalystwan 0.41.5.dev2 (branch pipelines) requires packaging>=23,<24.
+packaging==23.2
 jmespath==1.0.1
 # dc-evpn: the pre-release cisco.nd collection builds its models with pydantic.
 pydantic==2.14.3
 jsonpath-ng==1.16.0
+# branch-sdwan / branch-swim: SDK of cisco.catalystwan 0.3.4 (it needs exactly this
+# pre-release; 0.41.7 drops the transport parcel models the collection uses).
+catalystwan==0.41.5.dev2

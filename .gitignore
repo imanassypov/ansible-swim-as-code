@@ -28,3 +28,12 @@ serialFile.viptela
 
 # Local-only sideload guide (lab hosts, out-of-repo tool)
 ansible/campus-swim/README-SIDELOAD.md
+
+# branch-sdwan csdwan backups (Manager config, certificates) and the scripts'
+# virtualenv; the README, scripts and pinned requirements are tracked.
+ansible/branch-sdwan/backups/*
+!ansible/branch-sdwan/backups/README.md
+!ansible/branch-sdwan/backups/restore.sh
+!ansible/branch-sdwan/backups/backup.sh
+!ansible/branch-sdwan/backups/_common.sh
+!ansible/branch-sdwan/backups/requirements.txt

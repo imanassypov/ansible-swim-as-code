@@ -1,0 +1,107 @@
+---
+# =============================================================================
+# swim.yml  —  Branch SD-WAN software image management (SWIM)
+# =============================================================================
+# Upgrades the IOS-XE SD-WAN edges through SD-WAN Manager, driven by
+# data-models/sdwan-manager/swim.yaml. The branch_swim_upgrade role
+# (cisco.catalystwan) runs the phases:
+#   1 remote server  2 image  3 install (no reboot)        = --tags setup
+#   4 activate (RELOADS the edges)  5 default  6 cleanup (if remove_unused)
+# This play only validates swim.yaml and maps it onto the role's variables.
+#
+# Run on the script server from ansible/branch-swim/:
+#   ansible-playbook playbooks/swim.yml --tags setup   # register + install, no reload
+#   ansible-playbook playbooks/swim.yml                # full upgrade, RELOADS
+#   ansible-playbook playbooks/swim.yml --tags activate,default
+#
+# Credentials: the branch-sdwan vault (Manager login, remote server account).
+# =============================================================================
+- name: Branch SD-WAN software image management
+  hosts: sdwan_manager
+  gather_facts: false
+  vars_files:
+    # SD-WAN Manager login and remote server account, shared with branch-sdwan.
+    - ../../branch-sdwan/inventories/lab/group_vars/all/vault.yml
+  pre_tasks:
+    # tags: always — every phase needs these variables, including tag-filtered runs.
+    - name: Load the SWIM data model
+      ansible.builtin.include_vars:
+        file: "{{ branch_swim_model_file }}"
+        name: _branch_swim_model
+      tags: [always]
+
+    - name: Select the upgrade to run
+      ansible.builtin.set_fact:
+        _branch_swim_target: "{{ _selected | first | default({}) }}"
+        _branch_swim_selected_count: "{{ _selected | length }}"
+      vars:
+        _enabled: "{{ _branch_swim_model.sdwan_manager.swim.upgrades | default([]) | selectattr('enabled', 'defined') | selectattr('enabled') | list }}"
+        _selected: >-
+          {{ _enabled | selectattr('name', 'equalto', branch_swim_upgrade) | list
+             if branch_swim_upgrade | length > 0 else _enabled }}
+      tags: [always]
+
+    - name: Require exactly one upgrade
+      ansible.builtin.assert:
+        that: _branch_swim_selected_count | int == 1
+        fail_msg: >-
+          {{ 'No enabled upgrade matches -e branch_swim_upgrade=' ~ branch_swim_upgrade
+             if branch_swim_upgrade | length > 0 else
+             (_branch_swim_selected_count ~ ' upgrades are enabled in swim.yaml; pick one with -e branch_swim_upgrade=<name>') }}
+      tags: [always]
+
+    - name: Resolve the image
+      ansible.builtin.set_fact:
+        _branch_swim_image: >-
+          {{ _branch_swim_model.sdwan_manager.swim.catalog.images
+             | selectattr('id', 'equalto', _branch_swim_target.image) | first | default({}) }}
+      tags: [always]
+
+    - name: Validate swim.yaml
+      ansible.builtin.assert:
+        that:
+          - _branch_swim_image.image_file is defined
+          - _branch_swim_target.edges | default([]) | length > 0
+          - _branch_swim_model.sdwan_manager.swim.remote_server is defined
+          # IOS-XE image names carry the version: c8000v-universalk9.17.18.05.SPA.bin
+          - (_branch_swim_image.version | default('')) | length > 0
+            or _branch_swim_image.image_file is search('\.\d+\.\d+\.\d+[a-z]?\.')
+          - sdwan_manager_username is defined and sdwan_swim_remote_server_user is defined
+        fail_msg: >-
+          swim.yaml problem for upgrade {{ _branch_swim_target.name }}: image
+          {{ _branch_swim_target.image }} must be in catalog.images with an image_file
+          (set catalog.images[].version if the file name has no version), edges must not
+          be empty, remote_server must be set, and the branch-sdwan vault must exist.
+      tags: [always]
+
+    - name: Map the data model onto the branch_swim_upgrade variables
+      ansible.builtin.set_fact:
+        branch_swim_upgrade_manager_credentials: "{{ sdwan_manager_credentials }}"
+        branch_swim_upgrade_remote_server: "{{ _branch_swim_model.sdwan_manager.swim.remote_server }}"
+        branch_swim_upgrade_remote_server_user: "{{ sdwan_swim_remote_server_user }}"
+        branch_swim_upgrade_remote_server_password: "{{ sdwan_swim_remote_server_password }}"
+        branch_swim_upgrade_image_file: "{{ _branch_swim_image.image_file }}"
+        branch_swim_upgrade_version_prefix: >-
+          {{ _branch_swim_image.version | default(_branch_swim_image.image_file
+             | regex_search('\.(\d+\.\d+\.\d+[a-z]?)\.', '\1') | first) }}
+        branch_swim_upgrade_edges: "{{ _branch_swim_target.edges }}"
+        branch_swim_upgrade_activate: "{{ _branch_swim_target.activate | default(true) }}"
+        branch_swim_upgrade_set_default: "{{ _branch_swim_target.set_default | default(true) }}"
+        branch_swim_upgrade_remove_unused: "{{ _branch_swim_target.remove_unused | default(false) }}"
+      no_log: true
+      tags: [always]
+
+    - name: Show the upgrade plan
+      ansible.builtin.debug:
+        msg:
+          - "Upgrade       : {{ _branch_swim_target.name }} on SD-WAN Manager {{ sdwan_manager_host }}"
+          - "Image         : {{ branch_swim_upgrade_image_file }} (version {{ branch_swim_upgrade_version_prefix }}) from
+            {{ branch_swim_upgrade_remote_server.protocol }}://{{ branch_swim_upgrade_remote_server.host }}:{{ branch_swim_upgrade_remote_server.port }}{{ branch_swim_upgrade_remote_server.image_location_prefix }}/
+            (VPN {{ branch_swim_upgrade_remote_server.vpn }})"
+          - "Edges         : {{ branch_swim_upgrade_edges | join(', ') }}"
+          - "After install : activate={{ branch_swim_upgrade_activate }}, set_default={{ branch_swim_upgrade_set_default }}, remove_unused={{ branch_swim_upgrade_remove_unused }}"
+          - "A run without --tags setup ACTIVATES THE IMAGE AND RELOADS these edges."
+      tags: [always]
+
+  roles:
+    - role: branch_swim_upgrade

@@ -1,0 +1,30 @@
+---
+- name: Read the edges' software versions
+  ansible.builtin.include_tasks: edge_versions.yml
+
+# The full version string (e.g. 17.18.05.0.xxxx) is only known once installed.
+- name: Resolve the installed version and the edges still to activate
+  ansible.builtin.set_fact:
+    branch_swim_upgrade_version: >-
+      {{ (branch_swim_upgrade_state | map(attribute='available_versions') | flatten
+          + branch_swim_upgrade_state | map(attribute='current_partition') | list)
+         | select('match', branch_swim_upgrade_version_prefix | regex_escape) | first | default('') }}
+    branch_swim_upgrade_to_activate: >-
+      {{ branch_swim_upgrade_state
+         | rejectattr('current_partition', 'match', branch_swim_upgrade_version_prefix | regex_escape) | list }}
+
+- name: Require the installed version
+  ansible.builtin.assert:
+    that: branch_swim_upgrade_version | length > 0
+    fail_msg: "No {{ branch_swim_upgrade_version_prefix }} version installed; run the install phase first."
+    quiet: true
+
+- name: Activate {{ branch_swim_upgrade_version }} (RELOADS the edges)
+  cisco.catalystwan.software_upgrade:
+    manager_credentials: "{{ branch_swim_upgrade_manager_credentials }}"
+    state: active
+    image_version: "{{ branch_swim_upgrade_version }}"
+    devices: "{{ branch_swim_upgrade_to_activate | map(attribute='uuid') | list }}"
+    wait_for_completed: true
+    wait_timeout_seconds: "{{ branch_swim_upgrade_timeout }}"
+  when: branch_swim_upgrade_to_activate | length > 0

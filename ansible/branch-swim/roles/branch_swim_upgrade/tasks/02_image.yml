@@ -1,0 +1,22 @@
+---
+- name: Read the software repository
+  cisco.catalystwan.software_repository_info:
+    manager_credentials: "{{ branch_swim_upgrade_manager_credentials }}"
+    category: software_images
+  register: branch_swim_upgrade_repository
+
+- name: Look for the image in the repository
+  ansible.builtin.set_fact:
+    branch_swim_upgrade_registered: >-
+      {{ branch_swim_upgrade_repository.software_images
+         | selectattr('available_files', 'search', branch_swim_upgrade_image_file | regex_escape)
+         | list | length > 0 }}
+
+- name: Register {{ branch_swim_upgrade_image_file }} from {{ branch_swim_upgrade_remote_server.name }}
+  cisco.catalystwan.software_repository:
+    manager_credentials: "{{ branch_swim_upgrade_manager_credentials }}"
+    software:
+      state: present
+      remote_server_name: "{{ branch_swim_upgrade_remote_server.name }}"
+      remote_filename: "{{ branch_swim_upgrade_image_file }}"
+  when: not branch_swim_upgrade_registered

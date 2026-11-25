@@ -1,0 +1,74 @@
+---
+# tasks file for branch_swim_upgrade
+#
+#   01 remote server   register the image server on SD-WAN Manager          (setup)
+#   02 image           register the image from the remote server            (setup)
+#   03 install         edges download and install it, no reboot             (setup)
+#   04 activate        activate the new version (RELOADS the edges)
+#   05 default         make it the default version
+#   06 cleanup         remove versions other than the running/default ones
+#
+# apply: propagates each tag to the included tasks, so a tag-filtered run
+# (e.g. --tags setup) also runs the untagged tasks inside each phase.
+
+- name: Register the remote image server
+  ansible.builtin.include_tasks:
+    file: 01_remote_server.yml
+    apply:
+      tags: [remote_server, setup]
+  tags: [remote_server, setup]
+
+- name: Register the image in the software repository
+  ansible.builtin.include_tasks:
+    file: 02_image.yml
+    apply:
+      tags: [image, setup]
+  tags: [image, setup]
+
+- name: Install the image on the edges
+  ansible.builtin.include_tasks:
+    file: 03_install.yml
+    apply:
+      tags: [install, setup]
+  tags: [install, setup]
+
+- name: Activate the new version
+  ansible.builtin.include_tasks:
+    file: 04_activate.yml
+    apply:
+      tags: [activate]
+  when: branch_swim_upgrade_activate | bool
+  tags: [activate]
+
+- name: Make the new version the default
+  ansible.builtin.include_tasks:
+    file: 05_default.yml
+    apply:
+      tags: [default]
+  when: branch_swim_upgrade_set_default | bool
+  tags: [default]
+
+- name: Remove unused versions
+  ansible.builtin.include_tasks:
+    file: 06_cleanup.yml
+    apply:
+      tags: [cleanup]
+  when: branch_swim_upgrade_remove_unused | bool
+  tags: [cleanup]
+
+- name: Report the edge versions
+  ansible.builtin.include_tasks:
+    file: edge_versions.yml
+    apply:
+      tags: [always]
+  tags: [always]
+
+- name: Show the edge versions
+  ansible.builtin.debug:
+    msg: >-
+      {{ branch_swim_upgrade_state | map(attribute='host_name')
+         | zip(branch_swim_upgrade_state | map(attribute='current_partition'),
+               branch_swim_upgrade_state | map(attribute='default_version'),
+               branch_swim_upgrade_state | map(attribute='available_versions'))
+         | map('join', ' | ') | list }}
+  tags: [always]

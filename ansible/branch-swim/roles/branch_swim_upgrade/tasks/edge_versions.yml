@@ -1,0 +1,23 @@
+---
+# Reads the target edges' software state into branch_swim_upgrade_state (list of
+# software_upgrade_info installed_devices entries: host_name, uuid,
+# current_partition, default_version, available_versions).
+- name: Read the edges' software versions
+  cisco.catalystwan.software_upgrade_info:
+    manager_credentials: "{{ branch_swim_upgrade_manager_credentials }}"
+    device_type: vedge
+  register: branch_swim_upgrade_info
+
+- name: Select the target edges
+  ansible.builtin.set_fact:
+    branch_swim_upgrade_state: >-
+      {{ branch_swim_upgrade_info.installed_devices
+         | selectattr('host_name', 'in', branch_swim_upgrade_edges) | list }}
+
+- name: Require every target edge on SD-WAN Manager
+  ansible.builtin.assert:
+    that: branch_swim_upgrade_state | length == branch_swim_upgrade_edges | length
+    fail_msg: >-
+      Not found on SD-WAN Manager: {{ branch_swim_upgrade_edges
+      | difference(branch_swim_upgrade_state | map(attribute='host_name')) | join(', ') }}
+    quiet: true
