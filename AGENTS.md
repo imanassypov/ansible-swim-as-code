@@ -20,28 +20,38 @@ campus EVPN pipeline.
 
 ## Layout and naming
 
-- `sdwan-images/` (gitignored `*.qcow2`, `*.bin`, `*.viptela`) holds the
-  SD-WAN images for `csdwan` (cisco-open/sdwan-lab-deployment-tool): Manager/
-  Controller/Validator 20.18.5 (`viptela-{vmanage,smart,bond}-20.18.5-genericx86-64.qcow2`),
-  edge boot image `c8000v-universalk9_16G_serial.17.15.06.qcow2` (non-EFI; the
-  tool's filename regex skips `_serial_efi`), the serial file, and the SWIM
-  target `c8000v-universalk9.17.18.05.SPA.bin` (goes to the Manager software
-  repository, not CML). Keep Cisco's file names.
+- `sdwan-images/` holds **only SD-WAN images** (gitignored `*.qcow2`, `*.bin`):
+  Manager/Controller/Validator 20.18.5
+  (`viptela-{vmanage,smart,bond}-20.18.5-genericx86-64.qcow2`), edge boot image
+  `c8000v-universalk9_16G_serial.17.15.06.qcow2` (non-EFI; csdwan's filename
+  regex skips `_serial_efi`) and the SWIM target
+  `c8000v-universalk9.17.18.05.SPA.bin`. Keep Cisco's file names. The serial
+  file is `data-models/sdwan-manager/serialFile.viptela` (gitignored).
+- **csdwan lab files live outside the repo** in `~/.csdwan/` on the Mac (user
+  decision 2026-11-25): `lab.env` (CML login, Manager login, csdwan settings;
+  0600) and `backups/` (csdwan backups: Manager config, certificates). csdwan
+  itself is in `~/.venvs/csdwan` (catalyst-sdwan-lab 3.2.1). Never put
+  credentials or backups in `sdwan-images/` or a pipeline folder.
 - **Branch SD-WAN** (see `ansible/branch-sdwan/README.md`): built by csdwan in a
   standalone CML lab `SDWAN-SWIM`, then a one-time **baseline** (VPN 512 mgmt
   `198.18.1.131-.136`, hostnames `he01`/`branch01` = CML labels, admin
   passwords, cabling, core1/core2 Ethernet1/8 handoff `198.19.6.0/24` with
-  static routes to `10.210.{10,20,30}.0/24`) staged with
-  `branch-sdwan/tools/stage_baseline.py` and frozen with `csdwan backup` +
-  `tools/sdwan_cml.py merge` into **v16**. After importing v16, the SD-WAN nodes
-  need `csdwan restore <backup> --retry` (Manager DB is not in the topology).
-  Backups live in gitignored `ansible/branch-sdwan/backups/`. Day-1 (service VPNs
-  only) and SWIM use **cisco.catalystwan 0.3.4** (GitHub commit `b8adf36`, not on
-  Galaxy) with `catalystwan==0.41.5.dev2` in `~/.venvs/catalystwan`
-  (`ansible/requirements-sdwan.txt/.yml`; separate because the SDK needs
-  `packaging<24`). csdwan itself is in `~/.venvs/csdwan`. Credentials: gitignored
-  `ansible/branch-sdwan/.env`. User's choice: cisco.catalystwan only in the
-  pipelines (no `uri`); gaps go into the local module
+  static routes to `10.210.{10,20,30}.0/24`, edges in config group
+  `branch_sdwan_baseline`) frozen into **v16** and the csdwan backup. The
+  one-time staging scripts were removed from the repo (they are in commit
+  `6d9da86`, `ansible/branch-sdwan/tools/`). After importing v16, the SD-WAN
+  nodes need `csdwan restore <backup> --retry` (Manager DB is not in the
+  topology). `ansible/branch-sdwan` contains **only the day-1 pipeline**
+  (service VPNs 10/20/30; user decision), no IP Core hosts (core config is in
+  the CML startup configs). Day-1 and SWIM use **cisco.catalystwan 0.3.4**
+  (GitHub commit `b8adf36`, not on Galaxy) with `catalystwan==0.41.5.dev2`
+  (`ansible/requirements-sdwan.txt/.yml`; separate venv because the SDK needs
+  `packaging<24`): `~/sdwan-venv` on the script server (bootstrap
+  `--tags sdwan_venv`), `~/.venvs/catalystwan` on the Mac. Credentials come from
+  the vault `ansible/branch-sdwan/inventories/lab/group_vars/all/vault.yml`
+  (`sdwan_manager_username/password`, `sdwan_edge_admin_password`; branch-swim
+  reads it too). User's choice: cisco.catalystwan only in the pipelines (no
+  `uri`); gaps go into the local module
   `branch-sdwan/library/catalystwan_config_group.py` on the SDK session.
 - Top-level folders are lowercase: `ansible/`, `data-models/`, `iosxe-images/`.
   (`Resources/Ansible` became `ansible/`; `Data-Models` became `data-models/`.)
@@ -314,7 +324,8 @@ campus EVPN pipeline.
   br-green01/br-blue01 (10.210.{10,20,30}.10/24, gw .1) on branch01 Gi5/Gi6/Gi7, `sdwan-mgmt-sw` uplinked to
   `dc-mgmt-sw` port16, he01 Gi5/Gi6 to core1/core2 Ethernet1/8, the core side of
   the handoff, and the Manager marker in the lab notes. Only core1/core2 differ
-  from v15 among existing nodes. Rerun `merge` against v15 to regenerate.
+  from v15 among existing nodes. To regenerate, restore `tools/sdwan_cml.py` from
+  commit `6d9da86` and rerun `merge` against v15.
 - **Topology:** v14 is the current lab topology (the user recreates the CML
   lab from it). Compared with v13: per-VRF IP Core config on core1/core2;
   dmz1, dmz2, FW-SHARED-SERVICES and campus Border-01/02 removed; dhcp-server
@@ -486,6 +497,15 @@ campus EVPN pipeline.
   and protects server-only files (vaults, `campus-evpn/group_vars/`, vendored
   `cisco.nd`, generated dc files, `iosxe-images/*.bin`). Before renaming a
   folder that contains protected files, rename it on the server first.
+  It never sends `*.bin`, `*.qcow2`, `*.viptela`, `sdwan-images/` or
+  `ansible_catalystwan*.log` (excluded files
+  are also never deleted there, so remove strays by hand). **The hook runs the
+  script as it is at commit time**: add an exclusion before committing new
+  large/secret gitignored files. On 2026-11-25 an old-rule hook run copied the
+  branch-sdwan `.env`, the csdwan backup and a serial file to the server
+  (removed by hand), and a `.git` with 5.4 GB of unreferenced image blobs and
+  `tmp_pack_*` leftovers (cleaned with `git gc --prune=now` + resync). Dry-run
+  the script from the repo root only: it derives the source from its own path.
 - **Passwordless sudo for `dcloud`** (user set it up 2026-11-24, sudoers drop-in),
   so agents can run `sudo -n` on the server (tcpdump, ethtool, package installs).
   Ansible `become` playbooks still conventionally take `-K`. `qemu-utils` was
@@ -495,6 +515,10 @@ campus EVPN pipeline.
   set up by the bootstrap role with `--tags image_server` (running; directory
   listing enabled, which the sideload tool reads). nginx keeps its default
   `send_timeout` 60 s, so a stalled client copy is cut off after a minute.
+  The same site serves `/var/www/sdwan-images` at
+  `http://198.18.128.50:8080/sdwan-images/` (nginx `alias`, bootstrap 2026-11-25)
+  for branch-swim: the SD-WAN edges download
+  `c8000v-universalk9.17.18.05.SPA.bin` from there over VPN 512.
 - Probe helpers left in `/tmp` on the server: `nx.py` (paramiko, one command per
   session; IOS-XE closes after the first) and `nxcfg.py` (interactive shell, reads
   commands on stdin). Both take the device IP and `NXPW` from the environment.

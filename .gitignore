@@ -17,8 +17,7 @@ venv/
 *.bin
 *.qcow2
 
-# SD-WAN serial file (Smart Account device allow-list), wherever it is saved,
-# e.g. sdwan-images/ or data-models/sdwan-manager/
+# SD-WAN serial file (Smart Account device allow-list), e.g. in data-models/sdwan-manager/
 serialFile.viptela
 *.viptela
 
@@ -26,9 +25,6 @@ serialFile.viptela
 .env
 **/vault.yml
 **/.vault_pass
-
-# csdwan backups of the SD-WAN lab (Manager config, certificates, passwords)
-ansible/branch-sdwan/backups/
 
 # Local-only sideload guide (lab hosts, out-of-repo tool)
 ansible/campus-swim/README-SIDELOAD.md

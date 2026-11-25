@@ -1,0 +1,84 @@
+---
+# =============================================================================
+# 01_day1_service_vpns.yml  —  Branch SD-WAN day-1: service VPNs per data model
+# =============================================================================
+# Builds one SD-WAN Manager config group per edge from
+# data-models/branch-sdwan/network.yaml: the frozen baseline's shared profiles
+# (branch_sdwan_baseline) plus a service profile with service_vpns as LAN VPNs
+# (headend: dot1q subinterfaces to the IP Core and a default route to both cores;
+# branch: one LAN interface per VRF). Each edge then moves to its group and is
+# deployed. The branch_sdwan_day1 role does the work (cisco.catalystwan); this
+# play only validates the data model and maps it onto the role's variables.
+#
+# Run on the script server from ansible/branch-sdwan/:
+#   ~/sdwan-venv/bin/ansible-playbook playbooks/01_day1_service_vpns.yml
+#   ~/sdwan-venv/bin/ansible-playbook playbooks/01_day1_service_vpns.yml -e branch_sdwan_edges=he01
+#
+# Credentials: vault inventories/lab/group_vars/all/vault.yml.
+# =============================================================================
+- name: Branch SD-WAN day-1 service VPNs
+  hosts: sdwan_manager
+  gather_facts: false
+  vars:
+    # Comma-separated edge names to limit the run; empty = all edges.
+    branch_sdwan_edges: ""
+  pre_tasks:
+    - name: Require the vault
+      ansible.builtin.assert:
+        that:
+          - sdwan_manager_username is defined
+          - sdwan_manager_password is defined
+          - sdwan_edge_admin_password is defined
+        fail_msg: >-
+          Vault variables missing: create inventories/lab/group_vars/all/vault.yml from
+          vault.yml.example and encrypt it (README "Set up the vaults").
+        quiet: true
+
+    - name: Load the network data model
+      ansible.builtin.include_vars:
+        file: "{{ branch_sdwan_model_file }}"
+        name: _branch_sdwan_model
+
+    - name: Select the edges
+      ansible.builtin.set_fact:
+        _branch_sdwan_targets: >-
+          {{ _branch_sdwan_model.branch_sdwan.edges
+             if branch_sdwan_edges | length == 0 else
+             _branch_sdwan_model.branch_sdwan.edges
+             | selectattr('name', 'in', branch_sdwan_edges.split(',')) | list }}
+
+    - name: Validate the data model
+      ansible.builtin.assert:
+        that:
+          - _branch_sdwan_targets | length > 0
+          - _branch_sdwan_model.branch_sdwan.service_vpns | default([]) | length > 0
+          - _branch_sdwan_targets | rejectattr('config_group', 'defined') | list | length == 0
+          - _branch_sdwan_targets | rejectattr('transport', 'defined') | list | length == 0
+          - >-
+            _branch_sdwan_targets | rejectattr('uplinks', 'defined')
+            | rejectattr('lan_interfaces', 'defined') | list | length == 0
+        fail_msg: >-
+          network.yaml problem: {{ 'no edge matches -e branch_sdwan_edges=' ~ branch_sdwan_edges
+          if _branch_sdwan_targets | length == 0 else
+          'every edge needs config_group, transport and uplinks (headend) or lan_interfaces (branch), and service_vpns must not be empty' }}
+        quiet: true
+
+    - name: Map the data model onto the branch_sdwan_day1 variables
+      ansible.builtin.set_fact:
+        branch_sdwan_day1_manager_credentials: "{{ sdwan_manager_credentials }}"
+        branch_sdwan_day1_edges: "{{ _branch_sdwan_targets }}"
+        branch_sdwan_day1_service_vpns: "{{ _branch_sdwan_model.branch_sdwan.service_vpns }}"
+        branch_sdwan_day1_mgmt_prefix_length: "{{ _branch_sdwan_model.branch_sdwan.management.prefix_length }}"
+        branch_sdwan_day1_edge_admin_password: "{{ sdwan_edge_admin_password }}"
+      no_log: true
+
+    - name: Show the plan
+      ansible.builtin.debug:
+        msg: >-
+          {{ _branch_sdwan_targets | map(attribute='name')
+             | zip(_branch_sdwan_targets | map(attribute='config_group')) | map('join', ' -> ') | list }}
+          with VPNs {{ branch_sdwan_day1_service_vpns | map(attribute='vpn') | join(', ') }}
+          on SD-WAN Manager {{ sdwan_manager_host }}
+
+  roles:
+    - role: branch_sdwan_day1

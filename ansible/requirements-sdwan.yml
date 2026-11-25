@@ -6,7 +6,5 @@ collections:
   - name: https://github.com/cisco-open/ansible-collection-catalystwan.git
     type: git
     version: b8adf36e2279624c6e3dfe573b65de62e2e25b96
-  - name: cisco.nxos
-    version: "10.2.0"
-  - name: ansible.netcommon
-    version: "7.1.0"
+  - name: ansible.utils
+    version: "5.1.2"

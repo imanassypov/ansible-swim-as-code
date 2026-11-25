@@ -1,0 +1,21 @@
+---
+# defaults file for branch_sdwan_day1
+
+# Required inputs (mapped from data-models/branch-sdwan/network.yaml by the playbook):
+#   branch_sdwan_day1_manager_credentials  cisco.catalystwan manager_credentials dict
+#   branch_sdwan_day1_edges                network.yaml edges[] entries to configure
+#   branch_sdwan_day1_service_vpns         network.yaml service_vpns
+#   branch_sdwan_day1_mgmt_prefix_length   network.yaml management.prefix_length
+#   branch_sdwan_day1_edge_admin_password  edge local admin password (vault)
+
+# Config group holding the frozen baseline profiles; each edge starts in it.
+branch_sdwan_day1_baseline_group: branch_sdwan_baseline
+# Baseline profiles shared into each edge's day-1 config group.
+branch_sdwan_day1_shared_profile_types: [system, transport, cli, policy-object]
+# Baseline variables csdwan put on the edges (system profile).
+branch_sdwan_day1_pseudo_commit_timer: 300
+branch_sdwan_day1_ipv6_strict_control: false
+
+# Wait for each edge to report "In Sync" after the deploy.
+branch_sdwan_day1_sync_retries: 60
+branch_sdwan_day1_sync_delay: 10

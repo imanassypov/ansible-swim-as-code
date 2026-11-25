@@ -62,6 +62,34 @@
   register: script_server_bootstrap_dc_nd_install
   changed_when: "'Nothing to do' not in script_server_bootstrap_dc_nd_install.stdout"
 
+# branch-sdwan / branch-swim need cisco.catalystwan with its pinned pre-release SDK,
+# whose packaging<24 pin conflicts with requirements.txt, so they get their own venv.
+# Tagged to (re)build it alone: ansible-playbook ... --tags sdwan_venv
+- name: Ensure the SD-WAN virtual environment exists
+  ansible.builtin.command:
+    argv: [python3, -m, venv, "{{ script_server_bootstrap_sdwan_venv_path }}"]
+    creates: "{{ script_server_bootstrap_sdwan_venv_path }}/bin/python"
+  tags: [sdwan_venv]
+
+- name: Install the SD-WAN Python dependencies
+  ansible.builtin.pip:
+    requirements: "{{ script_server_bootstrap_sdwan_requirements_file }}"
+    virtualenv: "{{ script_server_bootstrap_sdwan_venv_path }}"
+    virtualenv_command: python3 -m venv
+  tags: [sdwan_venv]
+
+- name: Install the SD-WAN Ansible collections
+  ansible.builtin.command:
+    argv:
+      - "{{ script_server_bootstrap_sdwan_venv_path }}/bin/ansible-galaxy"
+      - collection
+      - install
+      - -r
+      - "{{ script_server_bootstrap_sdwan_collections_file }}"
+  register: script_server_bootstrap_sdwan_collection_install
+  changed_when: "'Nothing to do' not in script_server_bootstrap_sdwan_collection_install.stdout"
+  tags: [sdwan_venv]
+
 - name: Add the virtual environment to shell PATH
   ansible.builtin.lineinfile:
     path: "{{ item }}"

@@ -64,6 +64,10 @@ devices:
   description: UUIDs of the devices associated with the group.
   type: list
   returned: when the group exists
+device_status:
+  description: Config status per associated device UUID (e.g. In Sync).
+  type: dict
+  returned: when the group exists
 released:
   description: Devices removed from other config groups, by group name.
   type: dict
@@ -86,7 +90,7 @@ def _groups(module):
 def _devices(module, group_id):
     # The SDK has no getter for associations; use its session on the same endpoint.
     response = module.session.get(f"dataservice/v1/config-group/{group_id}/device/associate")
-    return [d["id"] for d in response.json().get("devices", [])]
+    return response.json().get("devices", [])
 
 
 def run_module():
@@ -134,7 +138,7 @@ def run_module():
 
         for uuid in params.get("release_devices") or []:
             for other in groups.values():
-                if other["name"] != params["name"] and uuid in _devices(module, other["id"]):
+                if other["name"] != params["name"] and uuid in [d["id"] for d in _devices(module, other["id"])]:
                     module.session.api.config_group.disassociate(other["id"], [uuid])
                     released.setdefault(other["name"], []).append(uuid)
                     result.changed = True
@@ -144,12 +148,14 @@ def run_module():
     if not group:
         module.exit_json(**result.model_dump(mode="json"), exists=False, released=released)
 
+    devices = _devices(module, group["id"])
     module.exit_json(
         **result.model_dump(mode="json"),
         exists=True,
         id=group["id"],
         profiles=[{k: p.get(k) for k in ("id", "name", "type")} for p in group.get("profiles", [])],
-        devices=_devices(module, group["id"]),
+        devices=[d["id"] for d in devices],
+        device_status={d["id"]: d.get("configStatusMessage") for d in devices},
         released=released,
     )
 

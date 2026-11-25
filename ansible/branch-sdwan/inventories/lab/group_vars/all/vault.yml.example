@@ -1,0 +1,7 @@
+---
+# Shape of branch-sdwan/inventories/lab/group_vars/all/vault.yml (git-ignored,
+# vault-encrypted). Copy to vault.yml and encrypt it; see "Set up the vaults" in
+# the repository README. branch-swim reads the same file.
+sdwan_manager_username: "admin"
+sdwan_manager_password: "<SD-WAN Manager password>"
+sdwan_edge_admin_password: "<edge local admin password (config group aaa_password)>"

@@ -46,8 +46,13 @@ The script server also serves software images to Catalyst Center for SWIM
 - creates `/var/www/nxos-images` (owned by the login user) as the SCP image
   store Nexus Dashboard pulls NX-OS images from for
   [dc-swim](../dc-swim/README.md);
+- creates `/var/www/sdwan-images` (owned by the login user) and serves it on the
+  same site as `http://198.18.128.50:8080/sdwan-images/`, where the Catalyst
+  SD-WAN edges download their IOS-XE images for
+  [branch-swim](../branch-swim/) (over VPN 512);
 - publishes any `.bin` files in the checkout's git-ignored
-  [`iosxe-images/`](../../iosxe-images/README.md) drop folder.
+  [`iosxe-images/`](../../iosxe-images/README.md) and `sdwan-images/` drop
+  folders to the matching web root.
 
 The images are then at `http://198.18.128.50:8080/<file>`, which must match
 `catalog.image_base_url` in

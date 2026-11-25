@@ -1,0 +1,54 @@
+{#- Service feature profile for one edge, in the SD-WAN Manager API format
+    (parcel name/description/data), as cisco.catalystwan.config_groups expects.
+    Input: edge (network.yaml edges[] entry), vpns (service_vpns), profile_name.
+    Built as data and emitted as JSON (valid YAML), so layout cannot break it. -#}
+{%- macro gl(value) -%}{{ {'optionType': 'global', 'value': value} | to_json }}{%- endmacro -%}
+{%- set ns = namespace(parcels=[]) -%}
+{%- for svc in vpns -%}
+  {%- set ns2 = namespace(ifaces=[]) -%}
+  {#- Headend: one dot1q subinterface per uplink to the IP Core. -#}
+  {%- for up in edge.uplinks | default([]) -%}
+    {%- set ifname = up.interface ~ '.' ~ svc.dot1q -%}
+    {%- set ns2.ifaces = ns2.ifaces + [{
+          'name': profile_name ~ '_' ~ (up.interface | replace('GigabitEthernet', 'gi')) ~ '_' ~ svc.dot1q,
+          'description': svc.vrf ~ ' to ' ~ up.peer ~ ' ' ~ up.peer_interface ~ '.' ~ svc.dot1q,
+          'ifname': ifname, 'cidr': up.vrfs[svc.vrf].ip}] -%}
+  {%- endfor -%}
+  {#- Branch: one LAN interface per VRF. -#}
+  {%- if edge.lan_interfaces is defined -%}
+    {%- set lan = edge.lan_interfaces[svc.vrf] -%}
+    {%- set ns2.ifaces = ns2.ifaces + [{
+          'name': profile_name ~ '_' ~ (lan.interface | replace('GigabitEthernet', 'gi')),
+          'description': svc.vrf ~ ' branch LAN', 'ifname': lan.interface, 'cidr': lan.ip}] -%}
+  {%- endif -%}
+  {%- set subs = [] -%}
+  {%- for i in ns2.ifaces -%}
+    {%- set _ = subs.append({'type': 'ethernet', 'config': {
+          'name': i.name, 'description': i.description,
+          'data': {
+            'shutdown': gl(false) | from_json,
+            'interfaceName': gl(i.ifname) | from_json,
+            'description': gl(i.description) | from_json,
+            'intfIpAddress': {'static': {'staticIpV4AddressPrimary': {
+              'ipAddress': gl(i.cidr | ansible.utils.ipaddr('address')) | from_json,
+              'subnetMask': gl(i.cidr | ansible.utils.ipaddr('netmask')) | from_json}}}}}}) -%}
+  {%- endfor -%}
+  {%- set data = {'vpnId': gl(svc.vpn) | from_json, 'name': gl(svc.vrf) | from_json} -%}
+  {%- if edge.uplinks is defined -%}
+    {#- Default route to the IP Core in this VRF via both cores (ECMP); OMP
+        advertises it to the branches. -#}
+    {%- set hops = [] -%}
+    {%- for up in edge.uplinks -%}
+      {%- set _ = hops.append({'address': gl(up.vrfs[svc.vrf].peer_ip) | from_json, 'distance': gl(1) | from_json}) -%}
+    {%- endfor -%}
+    {%- set _ = data.update({'ipv4Route': [{
+          'prefix': {'ipAddress': gl('0.0.0.0') | from_json, 'subnetMask': gl('0.0.0.0') | from_json},
+          'oneOfIpRoute': {'nextHopContainer': {'nextHop': hops}}}]}) -%}
+  {%- endif -%}
+  {%- set ns.parcels = ns.parcels + [{'type': 'vpn', 'config': {
+        'name': profile_name ~ '_vpn' ~ svc.vpn,
+        'description': svc.vrf ~ ' (VPN ' ~ svc.vpn ~ ')',
+        'data': data}, 'sub_parcels': subs}] -%}
+{%- endfor -%}
+{{ [{'name': profile_name, 'description': 'Day-1 service VPNs for ' ~ edge.name ~ ' (' ~ edge.role ~ ')',
+     'parcels': ns.parcels}] | to_json }}

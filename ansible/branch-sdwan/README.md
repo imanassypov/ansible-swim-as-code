@@ -1,22 +1,21 @@
-# Branch SD-WAN — Catalyst SD-WAN fabric for the branch
+# Branch SD-WAN — day-1 service VPNs
 
+**Playbook:** [`playbooks/01_day1_service_vpns.yml`](playbooks/01_day1_service_vpns.yml)  
+**Role:** [`roles/branch_sdwan_day1/`](roles/branch_sdwan_day1/README.md)  
 **Data model:** [`data-models/branch-sdwan/network.yaml`](../../data-models/branch-sdwan/network.yaml)  
 **Lab topology:** [`data-models/cml/ansible-swim-as-code-v16.yaml`](../../data-models/cml/ansible-swim-as-code-v16.yaml)  
-**SWIM:** [branch-swim](../branch-swim/README.md)
+**SWIM:** [branch-swim](../branch-swim/)
 
 A minimal Catalyst SD-WAN 20.18.5 fabric in the campus/DC CML lab: Manager,
 Validator and Controller, headend **he01** (cabled to the IP Core) and branch
 **branch01**, both C8000v 17.15.06. It is the branch half of this repository's
-software-image-as-code workflow; [branch-swim](../branch-swim/README.md)
-upgrades the edges through SD-WAN Manager.
+software-image-as-code workflow; [branch-swim](../branch-swim/) upgrades the
+edges through SD-WAN Manager.
 
-The fabric is built in three layers:
-
-| Layer | What | How |
+| Layer | What | Where |
 |---|---|---|
-| Build | Control plane, edges onboarded, `edge_basic` config group | [csdwan](https://github.com/cisco-open/sdwan-lab-deployment-tool) in a standalone CML lab (`SDWAN-SWIM`) |
-| Baseline | VPN 512 management, hostnames, admin passwords, cabling, IP Core side of the he01 handoff | Staged once with `tools/`, then **frozen** into the v16 topology and a `csdwan backup` |
-| Day-1 | Service VPNs 10/20/30 (red/green/blue) on he01 and branch01 | This pipeline (cisco.catalystwan) — *to be added* |
+| Baseline | Control plane, edges onboarded, VPN 512 management, hostnames, admin passwords, cabling, IP Core side of the he01 handoff | **Frozen** into the v16 topology and a `csdwan backup` (built once with [csdwan](https://github.com/cisco-open/sdwan-lab-deployment-tool)); the edges start in config group `branch_sdwan_baseline` |
+| Day-1 | Service VPNs 10/20/30 (red/green/blue) on he01 and branch01 | **This pipeline** (cisco.catalystwan) |
 
 ## Addressing
 
@@ -31,7 +30,8 @@ The fabric is built in three layers:
 he01 Gi5/Gi6 hand off to core1/core2 Ethernet1/8 with dot1q 2/3/4 per VRF
 (`198.19.6.0/24`, headend odd, core even). The cores route the branch subnets
 `10.210.{10,20,30}.0/24` to he01 with static routes and announce them in each
-VRF's BGP. `198.18.1.130-.139` is reserved for SD-WAN management.
+VRF's BGP (core startup configs). `198.18.1.130-.139` is reserved for SD-WAN
+management.
 
 Branch LAN test clients (Alpine, user `cisco`/`cisco`, address and default route
 in the CML startup config) sit on branch01's service-VPN interfaces, whose
@@ -46,101 +46,85 @@ addresses (`.1`) come from day-1:
 Once day-1 is deployed, test from each client to the same VRF in the campus
 (e.g. red01 `198.18.101.10`) and the DC (e.g. dc-red01 `10.200.10.10`).
 
+## What day-1 builds
+
+For each `edges[]` entry, a config group `edges[].config_group` made of the
+baseline's shared profiles (system, transport with VPN 512, cli,
+policy-object of `branch_sdwan_baseline`) plus one service profile:
+
+| Edge | Per service VPN (`service_vpns`) |
+|---|---|
+| he01 (`uplinks`) | LAN VPN with a dot1q subinterface per uplink (`Gi5.<tag>`, `Gi6.<tag>`) and a static default route via both cores; OMP advertises it to the branches |
+| branch01 (`lan_interfaces`) | LAN VPN with one LAN interface (`Gi5`/`Gi6`/`Gi7`) |
+
+The edge is then released from `branch_sdwan_baseline`, associated with its
+group, given its variables (baseline values from the data model, edge admin
+password from the vault) and deployed; the play waits until it is `In Sync`.
+
 ## Layout
 
-Run everything from `ansible/branch-sdwan/` after `source .env`.
+Run from `ansible/branch-sdwan/` on the script server.
 
 | Path | Purpose |
 |---|---|
-| `.env` | **Gitignored.** `CML_IP/USER/PASSWORD`, `LAB_NAME`, `MANAGER_IP/MASK/GATEWAY`, `MANAGER_USER/PASSWORD` (lab-standard login), `CSDWAN_CONTROLLER_PASSWORD` (csdwan's controller console default, for `backup-prep`); add `CORE_USER/CORE_PASSWORD` for the IP Core |
-| `inventories/lab/hosts.yml` | `manager` (local, cisco.catalystwan) and `ip_core` (core1/core2 over SSH) |
-| `library/catalystwan_config_group.py` | Local module on the collection's SDK session: config group lookup by name, profile sharing, device release |
-| `tools/stage_baseline.py` | One-time baseline staging on SD-WAN Manager (controllers, edges) |
-| `tools/sdwan_cml.py` | CML helpers: `wire-mgmt` (management cabling in the build lab), `merge` (backup → new campus/DC topology version) |
-| `backups/` | **Gitignored.** `csdwan backup` directories (Manager config, certificates) |
+| `playbooks/01_day1_service_vpns.yml` | Validates `network.yaml`, maps it onto the role's variables, runs the role (`-e branch_sdwan_edges=he01` limits the edges) |
+| `roles/branch_sdwan_day1/` | Day-1 per edge: create the config group with its service profile, share the baseline profiles, release and deploy, wait for `In Sync` ([role README](roles/branch_sdwan_day1/README.md)); service profile template in `templates/service_profile.yml.j2` |
+| `library/catalystwan_config_group.py` | Local module on the collection's SDK session: config group lookup by name and sync status, profile sharing, device release, delete |
+| `ansible.cfg` | Selects this inventory, `roles/` and `library/` |
+| `inventories/lab/hosts.yml` | Host `manager` (local, calls SD-WAN Manager `198.18.1.131`) |
+| `inventories/lab/group_vars/all/vault.yml` | **Git-ignored, vault-encrypted.** `sdwan_manager_username`, `sdwan_manager_password`, `sdwan_edge_admin_password` (template: `vault.yml.example`). branch-swim reads it too |
 
-## Environment
+## Run
 
-Two virtualenvs, both outside the repo:
+The script server's bootstrap builds the SD-WAN virtualenv `~/sdwan-venv`
+(`--tags sdwan_venv`): cisco.catalystwan 0.3.4 needs its pinned SDK
+(`catalystwan==0.41.5.dev2`, `packaging<24`), which conflicts with
+`~/tecops-venv`. Create the vault once (README "Set up the vaults"), then:
 
 ```bash
-# csdwan (lab build, backup, restore, CML helpers)
-python3 -m venv ~/.venvs/csdwan && ~/.venvs/csdwan/bin/pip install catalyst-sdwan-lab
-
-# catalystwan (branch-sdwan and branch-swim pipelines, stage_baseline.py)
-python3 -m venv ~/.venvs/catalystwan
-~/.venvs/catalystwan/bin/pip install -r ../requirements-sdwan.txt
-~/.venvs/catalystwan/bin/ansible-galaxy collection install -r ../requirements-sdwan.yml
+cd ~/ansible-swim-as-code/ansible/branch-sdwan
+~/sdwan-venv/bin/ansible-playbook playbooks/01_day1_service_vpns.yml
+~/sdwan-venv/bin/ansible-playbook playbooks/01_day1_service_vpns.yml -e branch_sdwan_edges=he01
 ```
 
-The catalystwan virtualenv is separate because cisco.catalystwan 0.3.4 (installed
-from GitHub; Galaxy stops at 0.3.2) needs `catalystwan==0.41.5.dev2`, which needs
-`packaging<24`, while `../requirements.txt` pins `packaging==24.2`.
+## Changing day-1
 
-## Rebuilding the frozen baseline
-
-Only needed to change the baseline; the v16 topology and the backup already hold it.
-
-1. Images and lab (images in the repo's gitignored `sdwan-images/`):
-   ```bash
-   export PATH=~/.venvs/csdwan/bin:$PATH
-   csdwan setup && csdwan images upload --dir ../../sdwan-images
-   csdwan deploy 20.18.5 --bridge bridge1 --dns 198.18.133.1 \
-     --serial-file ../../sdwan-images/serialFile.viptela
-   csdwan add 2 edges 17.15.06
-   ```
-   Rename the CML nodes `Edge01`/`Edge02` to `he01`/`branch01`.
-2. Management cabling and baseline:
-   ```bash
-   ~/.venvs/csdwan/bin/python tools/sdwan_cml.py wire-mgmt
-   ~/.venvs/catalystwan/bin/python tools/stage_baseline.py controllers edges
-   ```
-3. Freeze. csdwan logs in to the controller consoles as `admin`/`admin`, so set
-   the controllers back to that first, then back up and merge:
-   ```bash
-   ~/.venvs/catalystwan/bin/python tools/stage_baseline.py backup-prep
-   csdwan backup --directory -o backups/sdwan-baseline-<date>
-   ~/.venvs/csdwan/bin/python tools/sdwan_cml.py merge backups/sdwan-baseline-<date> \
-     --base ../../data-models/cml/ansible-swim-as-code-v15.yaml \
-     --out ../../data-models/cml/ansible-swim-as-code-v16.yaml
-   ```
+An existing config group is reused, not rebuilt; re-runs only re-deploy the
+variables. To change a service profile, move the edge back to
+`branch_sdwan_baseline` and delete the edge's config group in SD-WAN Manager
+(Configuration → Configuration Groups), then re-run the playbook.
 
 ## Bringing up the SD-WAN nodes after importing v16
 
 The topology holds every node's startup configuration, but not the Manager's
-database (config groups, certificates, device list). Restore it from the backup
-the topology was made from:
+database (config groups, certificates, device list). Restore it from the frozen
+backup with csdwan (lab tooling outside this pipeline). Its settings and the
+backup live outside the repository, in `~/.csdwan/` on the workstation that
+runs csdwan: `lab.env` (CML and Manager login, mode 0600) and `backups/`.
 
-1. Stop and delete the `SDWAN-SWIM` build lab first: it uses the same IP
-   addresses, and its notes carry the same Manager marker that
-   `csdwan restore --retry` uses to find the lab.
-2. Import v16 into CML; do not start the SD-WAN edges by hand.
-3. Restore (starts the control plane, restores the Manager, re-onboards the edges):
+1. Make sure no other CML lab carries the Manager marker
+   (`manager_external_ip = 198.18.1.131`) in its notes, and import v16; do not
+   start the SD-WAN edges by hand.
+2. Restore (starts the control plane, restores the Manager, re-onboards the edges):
    ```bash
-   export PATH=~/.venvs/csdwan/bin:$PATH
-   csdwan restore backups/sdwan-baseline-20261125 --lab "BGP EVPN Campus" --retry \
+   set -a && source ~/.csdwan/lab.env && set +a
+   csdwan restore ~/.csdwan/backups/sdwan-baseline-20261125 --lab "BGP EVPN Campus" --retry \
      --manager-ip 198.18.1.131 --manager-mask /24 --manager-gateway 198.18.1.1 \
-     --serial-file ../../sdwan-images/serialFile.viptela
+     --serial-file data-models/sdwan-manager/serialFile.viptela
    ```
+   Run it from the repository root; the serial file is git-ignored.
    `--retry` skips the lab import and starts every non-edge node in the lab.
-4. Re-apply the controller admin password (restore resets it to `admin`):
-   ```bash
-   ~/.venvs/catalystwan/bin/python tools/stage_baseline.py controllers
-   ```
+   Restore sets the Validator and Controller local `admin` password back to
+   csdwan's default; the Manager keeps the lab password.
+3. Run day-1.
 
 ## Known issues
 
 - **Gateway (IOL-XE) can stop right after start**: CML's `iol-runner` panics in
   `netio.go` (nil socket write). Start the node again; it boots normally.
-- **Interfaces cabled while a node runs stay `STOPPED`** in CML, so the guest has
-  no carrier. `sdwan_cml.py wire-mgmt` starts them; fresh imports are not affected.
-- **csdwan hardcodes controller console logins as `admin`/`admin`** (backup) and
-  sets them back to that on restore. Run `stage_baseline.py backup-prep` before a
-  backup and `stage_baseline.py controllers` after a backup or restore.
-- **`csdwan deploy` may fail on its last step** ("Controller ... is not connected
-  to vmanage") when control connections are slow. Run the tool's
-  `configure_controller_network_settings()` and `trigger_rediscovery()` once they
-  are up instead of `deploy --retry`, which repeats the onboarding.
-- The tool's lab CA (`sign.sdwan_autopod.cisco.com`, self-signed, RSA 2048,
-  valid to 2031-10-07) ships a SHA-1-signed copy next to the SHA-256 one. It is
-  public, so treat this PKI as lab-only.
+- **SD-WAN Manager needs 5-20 minutes after a start** before logins work; until
+  then the login page returns 404 and cisco.catalystwan reports a wrong
+  username/password.
+- The csdwan lab CA (`sign.sdwan_autopod.cisco.com`, self-signed, RSA 2048,
+  valid to 2031-10-07) ships a SHA-1-signed copy next to the SHA-256 one. Its
+  key is public, so treat this PKI as lab-only.

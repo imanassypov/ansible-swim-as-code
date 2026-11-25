@@ -1,0 +1,50 @@
+---
+# tasks file for branch_sdwan_day1
+#
+# 1 read the WAN edges and require each target edge onboarded
+# 2 require the frozen baseline config group
+# 3 per edge (edge.yml): create its config group with the service profile,
+#   share the baseline profiles, release the edge from other groups, set its
+#   variables, deploy, wait for In Sync
+
+- name: Read the WAN edges from SD-WAN Manager
+  cisco.catalystwan.devices_info:
+    manager_credentials: "{{ branch_sdwan_day1_manager_credentials }}"
+    device_category: vedges
+  register: branch_sdwan_day1_devices
+
+- name: Map system IPs to device UUIDs
+  ansible.builtin.set_fact:
+    branch_sdwan_day1_uuid_by_ip: >-
+      {{ branch_sdwan_day1_devices.devices | selectattr('system_ip', 'truthy')
+         | items2dict(key_name='system_ip', value_name='uuid') }}
+
+- name: Require every edge onboarded
+  ansible.builtin.assert:
+    that: item.system_ip in branch_sdwan_day1_uuid_by_ip
+    fail_msg: "{{ item.name }} ({{ item.system_ip }}) is not onboarded on SD-WAN Manager."
+    quiet: true
+  loop: "{{ branch_sdwan_day1_edges }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Read the baseline config group
+  catalystwan_config_group:
+    manager_credentials: "{{ branch_sdwan_day1_manager_credentials }}"
+    name: "{{ branch_sdwan_day1_baseline_group }}"
+  register: branch_sdwan_day1_baseline
+
+- name: Require the baseline config group
+  ansible.builtin.assert:
+    that: branch_sdwan_day1_baseline.exists
+    fail_msg: >-
+      Config group {{ branch_sdwan_day1_baseline_group }} is missing: the lab was not
+      restored from the frozen baseline (see the branch-sdwan README).
+    quiet: true
+
+- name: Build and deploy each edge's config group
+  ansible.builtin.include_tasks: edge.yml
+  loop: "{{ branch_sdwan_day1_edges }}"
+  loop_control:
+    loop_var: edge
+    label: "{{ edge.name }}"

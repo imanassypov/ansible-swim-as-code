@@ -56,6 +56,10 @@ branch_sdwan:
       site_id: 1
       mgmt_interface: GigabitEthernet4
       mgmt_ip: 198.18.1.135
+      # Transport (VPN 0, set by csdwan add; the config group variables repeat them).
+      transport:
+        inet: {interface: GigabitEthernet1, ip: 172.16.1.1/24}
+        mpls: {interface: GigabitEthernet2, ip: 172.16.2.1/24}
       config_group: branch_sdwan_headend
       # VRF-Lite handoff to the IP Core: headend odd, core even (like dc-border2).
       # Day-1: each service VPN has a static default route to both cores,
@@ -84,6 +88,10 @@ branch_sdwan:
       site_id: 2
       mgmt_interface: GigabitEthernet4
       mgmt_ip: 198.18.1.136
+      # Transport (VPN 0, set by csdwan add; the config group variables repeat them).
+      transport:
+        inet: {interface: GigabitEthernet1, ip: 172.16.1.2/24}
+        mpls: {interface: GigabitEthernet2, ip: 172.16.2.2/24}
       config_group: branch_sdwan_branch
       # Day-1: one LAN interface per service VPN. Baseline: an Alpine client on
       # each (CML startup config: address, default route via branch01), and the

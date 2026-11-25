@@ -2,6 +2,11 @@
 script_server_bootstrap_venv_path: "{{ ansible_user_dir }}/tecops-venv"
 script_server_bootstrap_requirements_file: "{{ role_path }}/../../../requirements.txt"
 script_server_bootstrap_collections_file: "{{ role_path }}/../../../requirements.yml"
+# branch-sdwan / branch-swim (cisco.catalystwan): separate venv, run its own
+# ansible-playbook (~/sdwan-venv/bin/ansible-playbook).
+script_server_bootstrap_sdwan_venv_path: "{{ ansible_user_dir }}/sdwan-venv"
+script_server_bootstrap_sdwan_requirements_file: "{{ role_path }}/../../../requirements-sdwan.txt"
+script_server_bootstrap_sdwan_collections_file: "{{ role_path }}/../../../requirements-sdwan.yml"
 script_server_bootstrap_dc_nd_requirements_file: "{{ role_path }}/../../../dc-evpn/collections/requirements-cisco-nd.yml"
 script_server_bootstrap_dc_collections_path: "{{ role_path }}/../../../dc-evpn/collections"
 script_server_bootstrap_shell_profiles:
@@ -20,6 +25,13 @@ script_server_bootstrap_image_owner: "{{ ansible_user_id }}"
 # NX-OS images for the dc-swim pipeline: Nexus Dashboard pulls them over SCP
 # (as the login user), so this folder is not served by nginx.
 script_server_bootstrap_nxos_image_root: /var/www/nxos-images
+# IOS-XE SD-WAN edge images for the branch-swim pipeline: the edges download them
+# over HTTP from <script server>:<port>/sdwan-images/ (VPN 512). Same nginx site.
+script_server_bootstrap_sdwan_image_root: /var/www/sdwan-images
+script_server_bootstrap_sdwan_image_url_path: /sdwan-images/
+# Optional drop folder in the checkout (git-ignored); its .bin files are
+# published to the SD-WAN web root on every run.
+script_server_bootstrap_sdwan_image_source_dir: "{{ role_path }}/../../../../sdwan-images"
 # Optional drop folder in the checkout (git-ignored); its .bin files are
 # published to the web root on every run.
 script_server_bootstrap_image_source_dir: "{{ role_path }}/../../../../iosxe-images"

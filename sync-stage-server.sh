@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Mirror this repository (working tree and .git) to the stage script server.
 # Server-only files (encrypted vaults, vendored collections, generated lab data)
-# are protected from --delete. Image files (*.bin) are never synced; excluded
-# files are also left alone on the server.
+# are protected from --delete. Image files (*.bin, *.qcow2, all of sdwan-images/)
+# and SD-WAN serial files are never synced; excluded files are also left alone
+# on the server. csdwan lab files (credentials, backups) live outside the repo in
+# ~/.csdwan/.
 set -euo pipefail
 
 STAGE_HOST="${STAGE_HOST:-dcloud@198.18.128.50}"
@@ -13,6 +15,9 @@ REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 rsync -a --delete \
   -e "ssh -i ${STAGE_SSH_KEY} -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10" \
   --exclude .DS_Store --exclude __pycache__/ --exclude '*.bin' \
+  --exclude '*.qcow2' --exclude '*.viptela' \
+  --exclude 'sdwan-images/' \
+  --exclude 'ansible_catalystwan*.log' \
   --filter='P **/vault.yml' \
   --filter='P ansible/campus-evpn/vaults/*.yml' \
   --filter='P ansible/campus-evpn/group_vars/' \
