@@ -13,13 +13,22 @@ venv/
 *.retry
 *.log
 
-# Software images (IOS-XE and NX-OS .bin, GBs each); never tracked or synced
+# Software images (IOS-XE and NX-OS .bin, SD-WAN .qcow2, GBs each); never tracked or synced
 *.bin
+*.qcow2
+
+# SD-WAN serial file (Smart Account device allow-list), wherever it is saved,
+# e.g. sdwan-images/ or data-models/sdwan-manager/
+serialFile.viptela
+*.viptela
 
 # Secrets (encrypted vaults are also ignored per project; only *.example files are tracked)
 .env
 **/vault.yml
 **/.vault_pass
+
+# csdwan backups of the SD-WAN lab (Manager config, certificates, passwords)
+ansible/branch-sdwan/backups/
 
 # Local-only sideload guide (lab hosts, out-of-repo tool)
 ansible/campus-swim/README-SIDELOAD.md

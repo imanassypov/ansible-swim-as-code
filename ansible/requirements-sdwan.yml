@@ -1,0 +1,12 @@
+---
+# Collections for branch-sdwan and branch-swim (see requirements-sdwan.txt).
+collections:
+  # 0.3.4 is not on Galaxy (latest there is 0.3.2, which pins a 2024 SDK); install it
+  # from GitHub, pinned to the commit that matches catalystwan==0.41.5.dev2.
+  - name: https://github.com/cisco-open/ansible-collection-catalystwan.git
+    type: git
+    version: b8adf36e2279624c6e3dfe573b65de62e2e25b96
+  - name: cisco.nxos
+    version: "10.2.0"
+  - name: ansible.netcommon
+    version: "7.1.0"

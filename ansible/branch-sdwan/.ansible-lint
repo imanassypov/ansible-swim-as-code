@@ -1,0 +1,5 @@
+---
+# Long SD-WAN Manager payloads and filters.
+profile: production
+skip_list:
+  - yaml[line-length]

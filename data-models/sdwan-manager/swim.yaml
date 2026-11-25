@@ -1,0 +1,31 @@
+---
+# Software image management for the Catalyst SD-WAN edges, read by the
+# branch-swim pipeline (ansible/branch-swim/playbooks/swim.yml). No Jinja and no
+# secrets: Manager credentials come from the gitignored ansible/branch-sdwan/.env.
+#
+# SD-WAN Manager stores the image in its software repository, the edges
+# download it over their control connections, then the Manager activates it
+# (RELOADS the edges) and makes it the default. Use `--tags setup` to stop after
+# the repository upload.
+sdwan_manager:
+  swim:
+    catalog:
+      images:
+        # image_file must exist in the repository's sdwan-images/ folder. The
+        # playbook reads the version string from the Manager software repository.
+        - id: iosxe-17.18.05
+          image_file: c8000v-universalk9.17.18.05.SPA.bin
+
+    upgrades:
+      - name: edges-17.18
+        enabled: true
+        image: iosxe-17.18.05
+        # Activate after the install and reload the edges.
+        activate: true
+        # Make the new version the default so a later reboot keeps it.
+        set_default: true
+        # Remove versions other than the running and default ones after the upgrade.
+        remove_unused: false
+        edges:
+          - he01
+          - branch01
