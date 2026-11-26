@@ -26,7 +26,7 @@
 4. [Installation](#installation)
 5. [Configuration](#configuration)
    - [Inventory Variables](#inventory-variables)
-   - [Vault — Encrypted Credentials](#vault--encrypted-credentials)
+   - [Vault — Shared Credentials and Optional GitHub Token](#vault--shared-credentials-and-optional-github-token)
 6. [Repository Layout — What the Playbook Reads](#repository-layout--what-the-playbook-reads)
    - [Template Naming Conventions](#template-naming-conventions)
    - [Composite Definition Files (.yml)](#composite-definition-files-yml)
@@ -63,7 +63,7 @@ Point the playbook at any GitHub repository subfolder containing `.j2` files and
 
 | Capability | Description |
 |---|---|
-| **No local clone** | All content fetched at runtime via the GitHub REST API and raw content URLs |
+| **Two sources** | `source: local` (the lab) reads the `data-models/campus-evpn/BGP_EVPN/<site>/` folder from disk; `source: git` fetches at runtime via the GitHub REST API and raw content URLs (no local clone) |
 | **Idempotent sync** | `state: merged` — creates templates that don't exist yet; updates those that have changed |
 | **Automatic ordering** | Template processing order derived from composite definitions — no hard-coded lists to maintain |
 | **Composite templates** | Builds ordered multi-template composites with full `containingTemplates` resolution |
@@ -139,7 +139,7 @@ source ~/tecops-venv/bin/activate
 # Optional token, only for private repositories or higher API limits:
 cp vaults/github.yml.example vaults/github.yml
 # Set git_token, then encrypt it with the shared Vault password.
-ansible-vault encrypt vaults/github.yml --ask-vault-pass
+ansible-vault encrypt vaults/github.yml
 ```
 
 ---
@@ -192,7 +192,7 @@ for a single run, e.g. `-e git_branch=feature-xyz`.
 > IP, so keep `source: local` for classes, or add `git_token` to the
 > optional `campus-evpn/vaults/github.yml` when using `git`.
 
-> **Note on `git_token`:** This variable is intentionally absent from the inventory and data model. It can be defined in this stage's optional vault file; see the [Vault section](#vault--encrypted-credentials) below.
+> **Note on `git_token`:** This variable is intentionally absent from the inventory and data model. It can be defined in this stage's optional vault file; see the [Vault section](#vault--shared-credentials-and-optional-github-token) below.
 
 #### Catalyst Center Project
 
@@ -251,15 +251,15 @@ is loaded from `campus-evpn/vaults/github.yml` when present.
 
 ```bash
 # Create this only when a token is needed
-cp campus-evpn/vaults/github.yml.example campus-evpn/vaults/github.yml
+cp vaults/github.yml.example vaults/github.yml
 # Uncomment and set git_token, then use the shared Vault password
-ansible-vault encrypt campus-evpn/vaults/github.yml --ask-vault-pass
+ansible-vault encrypt vaults/github.yml
 
 # Edit the token later
-ansible-vault edit campus-evpn/vaults/github.yml --ask-vault-pass
+ansible-vault edit vaults/github.yml
 
 # View without editing
-ansible-vault view campus-evpn/vaults/github.yml --ask-vault-pass
+ansible-vault view vaults/github.yml
 ```
 
 ---
@@ -850,18 +850,17 @@ The `cisco.dnac.template_workflow_manager` module translates each `configuration
 
 ## Running the Playbook
 
-Run commands from `ansible` with the virtual environment activated.
+Run commands from `ansible/campus-evpn` (`ansible-playbook` is on `PATH` from `~/tecops-venv`).
 
 ```bash
 # Standard run — reads the campus inventory automatically via ansible.cfg
-ansible-playbook playbooks/06_sync_templates.yml --ask-vault-pass
+ansible-playbook playbooks/06_sync_templates.yml
 
 # Prompts for the shared Vault password when encrypted variables are loaded
-ansible-playbook playbooks/06_sync_templates.yml --ask-vault-pass
+ansible-playbook playbooks/06_sync_templates.yml
 
 # Override the cli-templates.yaml values for one run
 ansible-playbook playbooks/06_sync_templates.yml \
-  --ask-vault-pass \
   -e "template_project_name=MyTestProject" \
   -e "git_branch=feature-xyz"
 
@@ -869,10 +868,10 @@ ansible-playbook playbooks/06_sync_templates.yml \
 ansible-playbook playbooks/06_sync_templates.yml -v
 
 # Syntax check (no connection required)
-ansible-playbook playbooks/06_sync_templates.yml --syntax-check --ask-vault-pass
+ansible-playbook playbooks/06_sync_templates.yml --syntax-check
 
 # Dry run — shows what would change without actually connecting to CatC
-ansible-playbook playbooks/06_sync_templates.yml --check --ask-vault-pass
+ansible-playbook playbooks/06_sync_templates.yml --check
 ```
 
 ---

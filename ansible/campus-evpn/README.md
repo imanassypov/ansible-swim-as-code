@@ -34,7 +34,7 @@ Create the vaults once by following
 [Set up the vaults](../../README.md#set-up-the-vaults) in the repository
 README. The campus pipeline uses:
 
-| Vault | Contents |
+| Vault (under `ansible/`) | Contents |
 |---|---|
 | `campus-evpn/group_vars/all/vault.yml` | Catalyst Center API credentials (all stages) |
 | `campus-evpn/vaults/network_settings.yml` | ISE RADIUS shared secrets (stage 2.0) |
@@ -69,6 +69,7 @@ See
 ## Table of Contents
 
 1. [Suite Overview](#suite-overview)
+   - [Ansible Role Layout](#ansible-role-layout)
 2. [Provisioning Workflow](#provisioning-workflow)
 3. [Playbook Reference](#playbook-reference)
    - [1.0 — Site Hierarchy](#10--site-hierarchy)
@@ -82,7 +83,7 @@ See
    - [9.0 — Composite Template Deployment](#90--composite-template-deployment)
 4. [Ansible Module Reference](#ansible-module-reference)
 5. [Input Data Sources](#input-data-sources)
-6. [Compatibility Matrix](#compatibility-matrix)
+6. [Configured Runtime Versions](#configured-runtime-versions)
 7. [Ordering and Dependencies](#ordering-and-dependencies)
 
 ---
@@ -276,7 +277,7 @@ Assigns discovered devices to their designated sites in the Catalyst Center hier
 
 #### Function
 
-Implements a GitOps synchronisation workflow between a GitHub repository and a Catalyst Center template project. All content is fetched at runtime via the GitHub REST API — no local repository clone is required. The playbook discovers all `.j2` (Jinja2) and `.yml` (composite definition) files under a configured subfolder in the repository, enriches them with last-commit metadata, determines a processing order that guarantees individual templates exist before the composites that reference them, and syncs all templates and composites to Catalyst Center in two ordered `template_workflow_manager` calls.
+Implements a GitOps synchronisation workflow between a template source and a Catalyst Center template project. The source is set by `cli_templates` in the data model: `local` (the lab: the `data-models/campus-evpn/BGP_EVPN/<site>/` folder, read from disk, no GitHub API calls) or `git` (fetched at runtime via the GitHub REST API, no clone required, enriched with last-commit metadata). The playbook discovers all `.j2` (Jinja2) and `.yml` (composite definition) files in that source, determines a processing order that guarantees individual templates exist before the composites that reference them, and syncs all templates and composites to Catalyst Center in two ordered `template_workflow_manager` calls.
 
 #### Outcome in Catalyst Center
 
@@ -410,13 +411,13 @@ ansible-galaxy collection install cisco.catalystcenter:==2.14.0
 ansible-galaxy collection install cisco.dnac:==6.46.0
 ```
 
-Or install all dependencies at once from any playbook directory using the shared `requirements.yml`:
+Or install all pinned collections at once from the shared `ansible/requirements.yml` (the script-server bootstrap already does this):
 
 ```bash
-ansible-galaxy collection install -r requirements.yml
+ansible-galaxy collection install -r ../requirements.yml
 ```
 
-> **Note:** `cisco.catalystcenter` and `cisco.dnac` are maintained as separate collections on Ansible Galaxy. Playbooks 1.0 and 2.0 use `cisco.catalystcenter` (newer API structure, `catalystcenter_response` key, `nameHierarchy` attribute). Playbooks 3.0–8.0 use `cisco.dnac` (legacy key names but broader module coverage). Do not substitute one for the other — the response schemas differ.
+> **Note:** `cisco.catalystcenter` and `cisco.dnac` are maintained as separate collections on Ansible Galaxy. Playbooks 1.0 and 2.0 use `cisco.catalystcenter` (newer API structure, `catalystcenter_response` key, `nameHierarchy` attribute). Playbooks 3.0–9.0 use `cisco.dnac` (legacy key names but broader module coverage). Do not substitute one for the other — the response schemas differ.
 
 ---
 

@@ -21,7 +21,7 @@ Requirements
 ------------
 
 - `ansible-core >= 2.15.0`
-- No additional Ansible collections are required. All tasks use `ansible.builtin.uri` and `ansible.builtin.set_fact`.
+- No additional Ansible collections are required. All tasks use `ansible.builtin` modules (`uri`, `set_fact`, `assert`, `debug`, `include_tasks`).
 - A Nexus Dashboard instance reachable from the Ansible control node.
 - A remote storage server (SCP) accessible by Nexus Dashboard that holds the target NOS image.
 - An ND user with sufficient privileges to manage SWIM operations, with its password
@@ -109,7 +109,7 @@ These are computed from `nd_host` and should not be overridden.
 | `nd_swim_upgrade_infra_base_url` | `https://{{ nd_host }}/api/v1/infra` | Base URL for ND infrastructure API endpoints |
 | `nd_swim_upgrade_manage_base_url` | `https://{{ nd_host }}/api/v1/manage` | Base URL for ND management API endpoints |
 | `nd_swim_upgrade_polling_max_attempts` | `60` | Maximum polling attempts for long-running operations |
-| `nd_swim_upgrade_nd_polling_timeout` | `3600` | Total polling timeout in seconds |
+| `nd_swim_upgrade_nd_polling_timeout` | `3600` | Not used by the tasks (kept from upstream); polls are bounded by attempts × delay |
 
 Tags
 ----
@@ -191,7 +191,11 @@ Security Notes
 License
 -------
 
-Cisco Sample Code License, Version 1.1
+Cisco Sample Code License, Version 1.1 — see [LICENSE](LICENSE), copied from
+[rjohnston6/ansible-nd-swim](https://github.com/rjohnston6/ansible-nd-swim/blob/main/LICENSE).
+This role is adopted from that repository (via the
+[imanassypov/ansible-nd-swim](https://github.com/imanassypov/ansible-nd-swim) fork) with local
+changes; see [Origin and local changes](../../README.md#origin-and-local-changes) in the dc-swim README.
 
 Author Information
 ------------------

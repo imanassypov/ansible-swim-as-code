@@ -30,7 +30,7 @@
 4. [Installation](#installation)
 5. [Configuration](#configuration)
    - [Inventory](#inventory)
-   - [Vault (Credentials)](#vault-credentials)
+   - [Vault (Stage-specific secrets)](#vault-stage-specific-secrets)
 6. [Input Data Structure — `settings.json`](#input-data-structure--settingsjson)
    - [Top-Level Schema](#top-level-schema)
    - [The `network_settings` Block](#the-network_settings-block)
@@ -187,7 +187,7 @@ data-models/catalyst-center/
 ## Installation
 
 The shared bootstrap installs the pinned dependencies and collections. Run
-stage commands from `ansible`.
+stage commands from `ansible/campus-evpn`.
 
 ---
 
@@ -221,15 +221,15 @@ all:
 | `catc_version` | SDK version string — must be ≤ appliance version |
 | `catc_verify` | SSL certificate verification (`false` for self-signed certs) |
 | `catc_debug` | Enable verbose `catalystcentersdk` tracing |
-| `catalyst_center_model_dir` | Path to the `settings.json` input file (relative or absolute) |
+| `catalyst_center_model_dir` | Directory of the functional YAML data model files (relative paths resolve from the inventory directory) |
 
 > **Note:** `cisco.catalystcenter` does not support `dnac_log` / `dnac_log_level`. Set `catc_debug: true` for SDK-level tracing.
 
 ### Vault (Stage-specific secrets)
 
 ```bash
-cp campus-evpn/vaults/network_settings.yml.example campus-evpn/vaults/network_settings.yml
-ansible-vault encrypt campus-evpn/vaults/network_settings.yml --ask-vault-pass
+cp vaults/network_settings.yml.example vaults/network_settings.yml
+ansible-vault encrypt vaults/network_settings.yml
 ```
 
 The example contains the network AAA shared secret. Catalyst Center API
@@ -392,7 +392,7 @@ All fields use **snake_case names** matching `settings.json`.
 
 ### Step 1: Load and Validate Input Data
 
-The path is resolved to absolute, then `lookup('file', catc_common_resolved_json_path) | from_json` reads and parses the JSON in one step. An `assert` task validates the shape before any processing begins.
+Every stage loads the model through `catc_common` ([`roles/catc_common/tasks/load_settings.yml`](../roles/catc_common/tasks/load_settings.yml)): it resolves `catalyst_center_model_dir` (relative paths from `inventory_dir`), deep-merges every `*.yaml` in that directory, validates the cross-references between the files, rebuilds them into `catc_common_settings_data` (`swim_catalog` plus one `project` entry per floor), keeps only the `settings_sites` of the inventory, and asserts that at least one entry is left.
 
 ### Step 2: Derive Site Names
 
@@ -583,14 +583,13 @@ settings.json
 ### Apply settings from the default path
 
 ```bash
-ansible-playbook playbooks/02_network_settings.yml --ask-vault-pass
+ansible-playbook playbooks/02_network_settings.yml
 ```
 
 ### Override the input file at runtime
 
 ```bash
 ansible-playbook playbooks/02_network_settings.yml \
-  --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 

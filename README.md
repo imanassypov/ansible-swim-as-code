@@ -35,7 +35,8 @@ sdwan-images/  SD-WAN lab images (.qcow2, .bin; git-ignored)
 
 1. Stage the script server with the
    [bootstrap](ansible/0.0-stage-script-server/README.md). It installs
-   the toolchain only and never asks for credentials.
+   the toolchain only; it asks for the sudo password (`-K`) but never for lab
+   credentials.
 2. [Set up the vaults](#set-up-the-vaults) below.
 3. Follow the [Ansible README](ansible/README.md) to run a pipeline.
 

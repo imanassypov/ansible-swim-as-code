@@ -128,8 +128,8 @@ The path is configurable at runtime (see [Running the Playbook](#running-the-pla
 ## Installation
 
 The shared bootstrap installs the pinned Python dependencies and Galaxy
-collections. Run all stage commands from `ansible` and use
-`--ask-vault-pass` when executing a playbook.
+collections. Run all stage commands from `ansible/campus-evpn`; the Vault password
+comes from `ANSIBLE_VAULT_PASSWORD_FILE`, which the bootstrap exports.
 
 ---
 
@@ -170,7 +170,7 @@ Key variables:
 | `dnac_verify` | TLS certificate verification (`true` in production) | `false` |
 | `dnac_log` | Enable SDK-level logging to `dnac.log` | `true` |
 | `dnac_log_level` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) | `INFO` |
-| `catalyst_center_model_dir` | Relative or absolute path to the input JSON file | see above |
+| `catalyst_center_model_dir` | Directory of the functional YAML data model files (relative paths resolve from the inventory directory) | see above |
 
 > **Tip:** `catalyst_center_model_dir` can be a relative path. The playbook resolves it to absolute using `playbook_dir` so it works regardless of where `ansible-playbook` is invoked from.
 
@@ -299,54 +299,16 @@ To create a second profile that spans multiple sites and uses both template type
 
 ### Step 1: Load and Validate Input Data
 
-**Purpose:** Read `settings.json` from disk, parse it into an Ansible variable, and assert it is well-formed.
+**Purpose:** Load and validate the data model.
 
-#### Task 1.1 — Resolve the input file path
+Every stage loads the model through `catc_common` ([`roles/catc_common/tasks/load_settings.yml`](../roles/catc_common/tasks/load_settings.yml)): it resolves `catalyst_center_model_dir` (relative paths from `inventory_dir`), deep-merges every `*.yaml` in that directory, validates the cross-references between the files, rebuilds them into `catc_common_settings_data` (`swim_catalog` plus one `project` entry per floor), keeps only the `settings_sites` of the inventory, and asserts that at least one entry is left.
 
-```yaml
-- name: Resolve catalyst_center_model_dir to absolute
-  set_fact:
-    catc_common_resolved_json_path: >-
-      {{ catalyst_center_model_dir if catalyst_center_model_dir.startswith('/')
-         else (playbook_dir + '/' + catalyst_center_model_dir) }}
-```
-
-`playbook_dir` is an Ansible magic variable that holds the directory containing the playbook file. For a relative path like `../../../data-models/catalyst-center/`, the resolved value would be:
-
-```
-/path/to/repo/ansible/
-../../../data-models/catalyst-center/
-→ /path/to/repo/data-models/catalyst-center/
-```
-
-You can override `catalyst_center_model_dir` entirely at runtime:
+Override the model directory at run time with:
 
 ```bash
 ansible-playbook playbooks/07_network_profile.yml \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
-
-#### Task 1.2 — Load and parse
-
-```yaml
-- name: Load settings input JSON
-  set_fact:
-    catc_common_settings_data: "{{ lookup('file', catc_common_resolved_json_path) | from_json }}"
-```
-
-The `lookup('file', ...)` plugin reads the file from the controller filesystem and returns its raw text content. The `from_json` filter parses that text into a native Ansible dictionary. After this task, `catc_common_settings_data` is a Python dictionary equivalent to the full parsed JSON file.
-
-#### Task 1.3 — Assert validity
-
-```yaml
-- name: Validate that project key exists in input data
-  assert:
-    that: catc_common_settings_data.project is defined and catc_common_settings_data.project | length > 0
-    fail_msg: "Input JSON must contain a non-empty 'project' list."
-    success_msg: "Input data loaded — {{ catc_common_settings_data.project | length }} entries found."
-```
-
-This guard prevents confusing downstream failures. If `project` is missing or empty, the play fails immediately with a clear error message.
 
 ---
 
@@ -627,15 +589,13 @@ The module resolves both template names and site path strings to UUIDs internall
 ### Basic execution (uses `catalyst_center_model_dir` from `campus-evpn/inventories/lab/hosts.yml`)
 
 ```bash
-ansible-playbook playbooks/07_network_profile.yml \
-  --ask-vault-pass
+ansible-playbook playbooks/07_network_profile.yml
 ```
 
 ### Override the input file at runtime
 
 ```bash
 ansible-playbook playbooks/07_network_profile.yml \
-  --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
@@ -643,7 +603,6 @@ ansible-playbook playbooks/07_network_profile.yml \
 
 ```bash
 ansible-playbook playbooks/07_network_profile.yml \
-  --ask-vault-pass \
   -e dnac_host=10.0.0.50
 ```
 
@@ -672,20 +631,14 @@ A successful run with one profile produces output similar to the following:
 ```
 PLAY [Create and Assign Network Switching Profiles from settings.json] *********
 
-TASK [Resolve catalyst_center_model_dir to absolute] **********************************
+TASK [catc_common : Merge the functional data model files] ********************
 ok: [catalyst_center]
 
-TASK [Load settings input JSON] ************************************************
+TASK [catc_common : Rebuild the master data model] *****************************
 ok: [catalyst_center]
 
-TASK [Parse settings input JSON] ***********************************************
-ok: [catalyst_center]
-
-TASK [Validate that project key exists in input data] **************************
-ok: [catalyst_center] => {
-    "changed": false,
-    "msg": "Input data loaded — 1 entries found."
-}
+TASK [catc_common : Validate project settings] *********************************
+ok: [catalyst_center] => Loaded 1 project settings entry/entries.
 
 TASK [Build network profile config list] ***************************************
 ok: [catalyst_center]
@@ -749,7 +702,7 @@ catalyst_center  : ok=7   changed=1   unreachable=0   failed=0   skipped=1
 ### Authentication failures
 
 - Confirm `vault.yml` was encrypted with the shared Vault password entered during staging.
-- Re-encrypt if needed: `ansible-vault rekey vault.yml --ask-vault-pass`
+- Re-encrypt if needed: `ansible-vault rekey group_vars/all/vault.yml`
 - Verify the credentials with a direct API call: `curl -k -u admin:password https://<dnac_host>/dna/system/api/v1/auth/token -X POST`
 
 ### Viewing the SDK log

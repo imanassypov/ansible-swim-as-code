@@ -4,7 +4,8 @@
 # =============================================================================
 # Upgrades the NX-OS image on a Nexus Dashboard fabric, driven by
 # data-models/nexus-dashboard/swim.yaml. The nd_swim_upgrade role (adopted from
-# github.com/imanassypov/ansible-nd-swim) calls the ND 4.1+ REST API:
+# github.com/rjohnston6/ansible-nd-swim, Cisco Sample Code License 1.1; see
+# roles/nd_swim_upgrade/LICENSE) calls the ND 4.1+ REST API:
 #   1 remote storage  2 image upload  3 upgrade group  4 stage
 #   5 start upgrade (RELOADS the switches)  6 post-upgrade report
 #

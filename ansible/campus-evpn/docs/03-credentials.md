@@ -79,10 +79,10 @@ The playbook is data-driven and reads `settings.json` (the single source of trut
 
 | Collection | Module | Purpose in this playbook | Module Docs |
 |---|---|---|---|
-| cisco.dnac | device_credential_workflow_manager | Idempotent create/update/delete/assign for CLI and SNMP credentials | cisco.dnac 6.48.2: [device_credential_workflow_manager](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/device_credential_workflow_manager/) |
-| cisco.dnac | global_credential_info | Read existing NETCONF global credentials for UUID matching | cisco.dnac 6.48.2: [global_credential_info](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/global_credential_info/) |
+| cisco.dnac | device_credential_workflow_manager | Idempotent create/update/delete/assign for CLI and SNMP credentials | cisco.dnac 6.46.0: [device_credential_workflow_manager](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/device_credential_workflow_manager/) |
+| cisco.dnac | global_credential_info | Read existing NETCONF global credentials for UUID matching | cisco.dnac 6.46.0: [global_credential_info](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/global_credential_info/) |
 | ansible.builtin | uri | Execute NETCONF create/update REST operations and poll async task status | ansible-core: [uri](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/uri_module.html) |
-| cisco.dnac | global_credential_delete | Delete NETCONF credentials by globalCredentialId | cisco.dnac 6.48.2: [global_credential_delete](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/global_credential_delete/) |
+| cisco.dnac | global_credential_delete | Delete NETCONF credentials by globalCredentialId | cisco.dnac 6.46.0: [global_credential_delete](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/global_credential_delete/) |
 
 ### Endpoint Summary by Phase
 
@@ -117,7 +117,7 @@ The diagram below shows every decision point and state transition from startup t
 | Ansible | >= 2.15 |
 | Python | >= 3.9 |
 | `catalystcentersdk` | 3.1.6.0.7 |
-| `cisco.dnac` collection | >= 6.7.0 (installed: 6.48.2) |
+| `cisco.dnac` collection | >= 6.7.0 (pinned: 6.46.0) |
 | `dnacentersdk` | >= 2.11.0 (installed: 2.11.2) |
 | `ansible.utils` collection | 5.1.2 (required by action plugins) |
 | Cisco Catalyst Center | >= 2.3.7.6 |
@@ -158,11 +158,11 @@ source of truth for `device_credentials` and `assign_credentials`.
 ## Installation
 
 The shared bootstrap installs the pinned Python dependencies and Galaxy
-collections. Run all stage commands from `ansible`.
+collections. Run all stage commands from `ansible/campus-evpn`.
 
 ```bash
-cp campus-evpn/vaults/device_credentials.yml.example campus-evpn/vaults/device_credentials.yml
-ansible-vault encrypt campus-evpn/vaults/device_credentials.yml --ask-vault-pass
+cp vaults/device_credentials.yml.example vaults/device_credentials.yml
+ansible-vault encrypt vaults/device_credentials.yml
 ```
 
 ---
@@ -199,13 +199,13 @@ all:
 | `catc_version` | SDK version string — must be ≤ appliance version |
 | `catc_verify` | SSL certificate verification (`false` for self-signed certs) |
 | `catc_debug` | Enable verbose SDK tracing and `config_verify` |
-| `catalyst_center_model_dir` | Relative or absolute path to `settings.json` (single source of truth) |
+| `catalyst_center_model_dir` | Directory of the functional YAML data model files (relative paths resolve from the inventory directory) |
 
 ### Vault (Credentials)
 
 ```bash
-cp campus-evpn/vaults/device_credentials.yml.example campus-evpn/vaults/device_credentials.yml
-ansible-vault encrypt campus-evpn/vaults/device_credentials.yml --ask-vault-pass
+cp vaults/device_credentials.yml.example vaults/device_credentials.yml
+ansible-vault encrypt vaults/device_credentials.yml
 ```
 
 The example contains the device CLI/SNMP secret values merged into the
@@ -329,7 +329,7 @@ Multiple entries may declare the same credential set (same `description`). The p
 
 ### Step 1: Load and Validate Input Data
 
-The `catalyst_center_model_dir` inventory variable is resolved to an absolute path (relative paths are expanded from `playbook_dir`). `lookup('file', catc_common_resolved_json_path) | from_json` reads and parses the JSON in one step. An `assert` task validates that the `project` key is present and non-empty before any processing begins.
+Every stage loads the model through `catc_common` ([`roles/catc_common/tasks/load_settings.yml`](../roles/catc_common/tasks/load_settings.yml)): it resolves `catalyst_center_model_dir` (relative paths from `inventory_dir`), deep-merges every `*.yaml` in that directory, validates the cross-references between the files, rebuilds them into `catc_common_settings_data` (`swim_catalog` plus one `project` entry per floor), keeps only the `settings_sites` of the inventory, and asserts that at least one entry is left.
 
 ### Step 2: Build Workflow Manager Config
 
@@ -577,14 +577,13 @@ Duplicate credential blocks across multiple `project[]` entries are de-duplicate
 ### Create / update credentials (default)
 
 ```bash
-ansible-playbook playbooks/03_credentials.yml --ask-vault-pass
+ansible-playbook playbooks/03_credentials.yml
 ```
 
 ### Override the input path at runtime
 
 ```bash
 ansible-playbook playbooks/03_credentials.yml \
-  --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
@@ -592,7 +591,6 @@ ansible-playbook playbooks/03_credentials.yml \
 
 ```bash
 ansible-playbook playbooks/03_credentials.yml \
-  --ask-vault-pass \
   -e state=deleted
 ```
 

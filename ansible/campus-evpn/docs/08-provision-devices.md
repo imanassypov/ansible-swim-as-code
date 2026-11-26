@@ -151,7 +151,7 @@ The diagram below shows every decision point and state transition from startup t
 | Network settings | Must be configured for the site (Step 2.0) |
 | Network Profile | Must be created and assigned (Step 7.0) |
 | `settings.json` | Must have non-empty `device_list` per project entry |
-| Vault password | Entered interactively with `--ask-vault-pass` |
+| Vault password | `~/.ansible/vault_pass`, exported as `ANSIBLE_VAULT_PASSWORD_FILE` by the bootstrap |
 
 ---
 
@@ -175,7 +175,7 @@ ansible/
 ## Installation
 
 The shared bootstrap installs the pinned dependencies and collections. Run
-stage commands from `ansible`.
+stage commands from `ansible/campus-evpn`.
 
 ---
 
@@ -196,7 +196,7 @@ standard operation.
 | `dnac_debug` | `false` | Enable SDK debug logging |
 | `dnac_log` | `true` | Enable collection-level logging |
 | `dnac_log_level` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
-| `catalyst_center_model_dir` | `../../../data-models/catalyst-center/` | Path to the input JSON file. Relative paths are resolved from the playbook directory |
+| `catalyst_center_model_dir` | `{{ inventory_dir }}/../../../../data-models/catalyst-center` | Directory of the functional YAML data model files (relative paths resolve from the inventory directory) |
 | `force_reprovision` | `false` | Re-provision devices already provisioned at the target site |
 | `task_poll_retries` | `36` | Maximum poll attempts before giving up on an async task |
 | `task_poll_delay` | `5` | Seconds between poll attempts (36 × 5 s = 3 minutes maximum) |
@@ -205,8 +205,8 @@ standard operation.
 
 Catalyst Center API credentials are loaded from the shared encrypted
 `../group_vars/all/vault.yml`, created during script-server staging. Do not
-create a separate stage 8.0 vault. Use the same Vault password when running
-this playbook with `--ask-vault-pass` or a password file.
+create a separate stage 8.0 vault. The bootstrap exports the Vault password file
+(`ANSIBLE_VAULT_PASSWORD_FILE`), so no prompt is needed.
 
 ---
 
@@ -255,13 +255,7 @@ Global/PODS + POD 0 + Building P0 + Floor 1
 
 #### Step 1: Load and Validate Input Data
 
-```yaml
-- name: Resolve catalyst_center_model_dir to absolute
-- name: Load settings input JSON
-- name: Validate that project key exists in input data
-```
-
-The playbook resolves the path to `settings.json` to an absolute path (supporting both absolute and repo-relative paths passed via `-e`). It then loads and validates the JSON, asserting that the `project` array is non-empty.
+Every stage loads the model through `catc_common` ([`roles/catc_common/tasks/load_settings.yml`](../roles/catc_common/tasks/load_settings.yml)): it resolves `catalyst_center_model_dir` (relative paths from `inventory_dir`), deep-merges every `*.yaml` in that directory, validates the cross-references between the files, rebuilds them into `catc_common_settings_data` (`swim_catalog` plus one `project` entry per floor), keeps only the `settings_sites` of the inventory, and asserts that at least one entry is left.
 
 #### Step 2: Build Per-Site Device Map
 
@@ -523,14 +517,13 @@ This playbook uses `ansible.builtin.uri` for all Catalyst Center interactions ra
 ### Basic run (uses inventory defaults)
 
 ```bash
-ansible-playbook playbooks/08_provision_devices.yml --ask-vault-pass
+ansible-playbook playbooks/08_provision_devices.yml
 ```
 
 ### Override input file path
 
 ```bash
 ansible-playbook playbooks/08_provision_devices.yml \
-  --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
@@ -538,7 +531,6 @@ ansible-playbook playbooks/08_provision_devices.yml \
 
 ```bash
 ansible-playbook playbooks/08_provision_devices.yml \
-  --ask-vault-pass \
   -e force_reprovision=true
 ```
 
@@ -562,7 +554,6 @@ ansible-playbook playbooks/08_provision_devices.yml --syntax-check
 
 ```bash
 ansible-playbook playbooks/08_provision_devices.yml \
-  --ask-vault-pass \
   -e '{"force_reprovision": false}' \
   -v
 ```

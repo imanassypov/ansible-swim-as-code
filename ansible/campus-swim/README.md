@@ -30,8 +30,8 @@ other intent, and the pipeline converges the devices onto it.
 
 The image is declared in [`data-models/catalyst-center/swim.yaml`](../../data-models/catalyst-center/swim.yaml),
 one of the functional Catalyst Center data models. Images live once in
-`swim.catalog`; each entry in `swim.sites` names the catalog ids that site wants. Nothing is passed on the command line except the safety
-gates.
+`swim.catalog`; each entry in `swim.sites` names the catalog ids that site wants. The command line only carries the safety gates and
+the optional overrides in [Running it](#running-it).
 
 ## Data read
 
@@ -46,7 +46,7 @@ gates.
 | `images[].image_version` | Recorded in evidence; not sent to the API |
 | `images[].rollback_image_file` | Recovery target, imported up front alongside the upgrade |
 | `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER`, or a list of them (`[DISTRIBUTION, ACCESS]`): each role becomes its own tag, distribution and activation. Images at one site must not share a role. Roles are assigned per device by campus-evpn stage 5.0 from `discovery.yaml` (`devices[].role`); lab: spines `DISTRIBUTION`, leafs `ACCESS`, borders `BORDER ROUTER` |
-| `images[].device_image_family_name` | **SWIM identifier** for tagging, e.g. `Cisco Catalyst 9000 UADP 8 Port Virtual Switch` |
+| `images[].device_image_family_name` | **SWIM identifier** for tagging, e.g. `Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch` (lab) |
 | `images[].device_family_name` | **Inventory family** for distribute/activate, e.g. `Switches and Hubs` |
 | `images[].device_series_name` | **Inventory series**, e.g. `Cisco Catalyst 9000 Series Virtual Switches` |
 | `images[].activate_lower_image_version` | `false` blocks accidental downgrades |
@@ -180,7 +180,8 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
 ## Running it
 
-Run from `ansible/campus-swim/` with the virtual environment active; its
+Run from `ansible/campus-swim/` (`ansible-playbook` comes from `~/tecops-venv`,
+which the bootstrap puts on `PATH`); its
 `ansible.cfg` selects the SWIM inventory (`inventories/lab/hosts.yml`).
 
 

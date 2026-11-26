@@ -111,8 +111,8 @@ organization `example.com`.
      panic in `netio.go`), start it again.
    - The Validator/Controller local `admin` password is back to csdwan's
      default (csdwan resets it); the Manager keeps `MANAGER_PASSWORD`.
-   - Run day-1 on the script server (idempotent; with the current backup it
-     only re-deploys):
+   - Run day-1 on the script server (with the current backup the groups exist
+     already, so it re-associates and re-deploys them):
      ```bash
      cd ~/ansible-swim-as-code/ansible/branch-sdwan
      ansible-playbook playbooks/01_day1_service_vpns.yml

@@ -1,13 +1,13 @@
 ---
 # Branch SD-WAN fabric: addressing and day-1 intent, read by ansible/branch-sdwan.
-# No Jinja and no secrets: CML and Manager credentials come from the gitignored
-# ansible/branch-sdwan/.env.
+# No Jinja and no secrets: the Manager credentials come from the branch-sdwan vault
+# (ansible/branch-sdwan/inventories/lab/group_vars/all/vault.yml).
 #
 # Built in steps that keep every address below unchanged:
 #   1. csdwan (cisco-open/sdwan-lab-deployment-tool) builds a standalone CML lab
 #      (lab.build_lab) with the control plane and onboards the edges.
-#   2. BASELINE, staged once with ansible/branch-sdwan/tools/stage_baseline.py and
-#      frozen into the lab (csdwan backup, import into lab.target_lab, CML export):
+#   2. BASELINE, staged once on SD-WAN Manager and frozen into the lab (csdwan
+#      backup in ansible/branch-sdwan/backups/, merged into CML topology v16):
 #      VPN 512 management, hostnames, admin passwords, cabling, IP Core side of
 #      the he01 handoff. The edges sit in config group branch_sdwan_baseline.
 #   3. DAY-1, the branch-sdwan pipeline (cisco.catalystwan): service VPNs.

@@ -3,8 +3,8 @@ branch_swim_upgrade
 
 Upgrades IOS-XE SD-WAN edges through SD-WAN Manager with the cisco.catalystwan
 collection. The image stays on a remote HTTP server (the script server); the
-Manager registers it from there and the edges download it over their management
-VPN.
+Manager registers it from there and the edges download it in VPN 0
+(`remote_server.vpn`).
 
 ```text
 01_remote_server  →  register the remote image server on SD-WAN Manager        (setup)
@@ -19,8 +19,10 @@ edge_versions     →  read current/default/available versions (every phase, and
 An image registered from a remote server has no version name in the
 repository, so the role matches versions by prefix: the version in the image
 file name (`17.18.05` from `c8000v-universalk9.17.18.05.SPA.bin`) against the
-edges' full versions (`17.18.05.0.xxxx`). Activation and default use the full
-version the install reports.
+edges' full versions (`17.18.05.0.xxxx`). Activation uses the full version the
+install reports; phase 05 sets the running version as default (`current`) on the
+edges that already run the target, because once active it is no longer listed
+among the device's available versions.
 
 Requirements
 ------------

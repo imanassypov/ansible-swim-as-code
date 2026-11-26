@@ -38,7 +38,7 @@
    - [Vault (Credentials)](#vault-credentials)
 6. [Input Data Structure — `settings.json`](#input-data-structure--settingsjson)
    - [Top-Level Schema](#top-level-schema)
-   - [The `DayNTemplateNames` Block](#the-dayntemplatesnames-block)
+   - [The `DayNTemplateNames` Block](#the-dayntemplatenames-block)
    - [Full Example](#full-example)
 7. [How It Works](#how-it-works)
    - [Architecture Overview](#architecture-overview)
@@ -53,7 +53,7 @@
      - [Step C: Device UUID Resolution](#step-c-device-uuid-resolution)
      - [Step D: Build `memberTemplateDeploymentInfo`](#step-d-build-membertemplatedeploymentinfo)
      - [Step E: Deploy via REST API (`ansible.builtin.uri`)](#step-e-deploy-via-rest-api-ansiblebuiltinuri)
-     - [Step F: Poll Async Task Status](#step-f-poll-async-task-status)
+     - [Step F: Poll Async Task Status (per device)](#step-f-poll-async-task-status-per-device)
      - [Step F2: Extract Deployment Result from Task Progress](#step-f2-extract-deployment-result-from-task-progress)
      - [Step G: Summary and Error Propagation](#step-g-summary-and-error-propagation)
 8. [Data Transformation Reference](#data-transformation-reference)
@@ -177,7 +177,7 @@ site hierarchy, device list, and template deployment data.
 ## Installation
 
 The shared bootstrap installs the pinned dependencies and collections. Run
-stage commands from `ansible`.
+stage commands from `ansible/campus-evpn`.
 
 ---
 
@@ -220,7 +220,7 @@ all:
 
 | Variable | Purpose | Default |
 |----------|---------|---------|
-| `catalyst_center_model_dir` | Relative or absolute path to the `settings.json` input file | `../../../data-models/catalyst-center/` |
+| `catalyst_center_model_dir` | Directory of the functional YAML data model files (relative paths resolve from the inventory directory) | `../../../data-models/catalyst-center/` |
 | `force_push_template` | When `true`, push to devices even if they appear in-sync with the template | `false` |
 | `member_template_params` | Dict of per-member template parameter overrides keyed by template name | `{}` |
 | `task_poll_retries` | Maximum number of task status polls after submitting a deploy request | `36` |
@@ -394,15 +394,7 @@ In this example, one deployment is submitted: composite template `BGP-EVPN-BUILD
 
 #### Step 1: Load and Validate Input Data
 
-The path is resolved to absolute, then a single `set_fact` reads and parses the file:
-
-```yaml
-- name: Load settings input JSON
-  set_fact:
-    catc_common_settings_data: "{{ lookup('file', catc_common_resolved_json_path) | from_json }}"
-```
-
-`lookup('file', ...)` reads the file from the controller filesystem and returns raw text; `from_json` parses it into a native Ansible dict. An `assert` task validates that `catc_common_settings_data.project` is non-empty before any network calls are made.
+Every stage loads the model through `catc_common` ([`roles/catc_common/tasks/load_settings.yml`](../roles/catc_common/tasks/load_settings.yml)): it resolves `catalyst_center_model_dir` (relative paths from `inventory_dir`), deep-merges every `*.yaml` in that directory, validates the cross-references between the files, rebuilds them into `catc_common_settings_data` (`swim_catalog` plus one `project` entry per floor), keeps only the `settings_sites` of the inventory, and asserts that at least one entry is left.
 
 #### Step 2: Build Deploy Entries
 
@@ -954,7 +946,6 @@ member_template_params:
 
 ```bash
 ansible-playbook playbooks/09_deploy_composite_template.yml \
-  --ask-vault-pass \
   -e '{"member_template_params": {"FABRIC-VRF.j2": {"vrf_name": "STAGING"}}}'
 ```
 
@@ -1076,14 +1067,13 @@ The deploy call is issued **once per device** (not once per template): a single 
 **Basic run (all defaults from inventory):**
 
 ```bash
-ansible-playbook playbooks/09_deploy_composite_template.yml --ask-vault-pass
+ansible-playbook playbooks/09_deploy_composite_template.yml
 ```
 
 **Override the input file:**
 
 ```bash
 ansible-playbook playbooks/09_deploy_composite_template.yml \
-  --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
@@ -1091,7 +1081,6 @@ ansible-playbook playbooks/09_deploy_composite_template.yml \
 
 ```bash
 ansible-playbook playbooks/09_deploy_composite_template.yml \
-  --ask-vault-pass \
   -e force_push_template=true
 ```
 
@@ -1099,7 +1088,6 @@ ansible-playbook playbooks/09_deploy_composite_template.yml \
 
 ```bash
 ansible-playbook playbooks/09_deploy_composite_template.yml \
-  --ask-vault-pass \
   -e '{"member_template_params": {"FABRIC-VRF.j2": {"vrf_name": "PROD"}}}'
 ```
 
@@ -1107,7 +1095,6 @@ ansible-playbook playbooks/09_deploy_composite_template.yml \
 
 ```bash
 ansible-playbook playbooks/09_deploy_composite_template.yml \
-  --ask-vault-pass \
   -e task_poll_retries=60 \
   -e task_poll_delay=10
 ```
@@ -1133,14 +1120,14 @@ A successful run for one composite template across six devices looks like:
 ```
 PLAY [Deploy Composite Templates to Managed Devices from settings.json] *********
 
-TASK [Resolve catalyst_center_model_dir to absolute] **********************************
+TASK [catc_common : Merge the functional data model files] ********************
 ok: [catalyst_center]
 
-TASK [Load settings input JSON] ************************************************
+TASK [catc_common : Rebuild the master data model] *****************************
 ok: [catalyst_center]
 
-TASK [Validate that project key exists in input data] **************************
-ok: [catalyst_center] => Input data loaded — 1 entries found.
+TASK [catc_common : Validate project settings] *********************************
+ok: [catalyst_center] => Loaded 1 project settings entry/entries.
 
 TASK [Build DayN composite template deploy entries] ****************************
 ok: [catalyst_center]

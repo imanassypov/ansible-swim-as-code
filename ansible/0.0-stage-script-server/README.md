@@ -20,7 +20,9 @@ project:
    environment, and sudo access.
 3. `playbooks/01_bootstrap_script_server.yml` installs the pinned collections,
    installs the pre-release `cisco.nd` collection into `dc-evpn/collections/`,
-   sets up the IOS-XE image server, and verifies Ansible.
+   sets up the image server (IOS-XE, NX-OS and SD-WAN images), and verifies
+   Ansible. The pinned collections include `cisco.catalystwan` 0.3.4, installed
+   from GitHub for branch-sdwan/branch-swim.
 
 Staging does not prompt for or create any credentials. It uses `sudo` (and so
 asks for the account password) only when one of its Ubuntu packages — `git`,
@@ -49,7 +51,8 @@ The script server also serves software images to Catalyst Center for SWIM
 - creates `/var/www/sdwan-images` (owned by the login user) and serves it on the
   same site as `http://198.18.128.50:8080/sdwan-images/`, where the Catalyst
   SD-WAN edges download their IOS-XE images for
-  [branch-swim](../branch-swim/) (over VPN 512);
+  [branch-swim](../branch-swim/README.md) (over VPN 0, through a /32 route to
+  the script server in the SD-WAN baseline);
 - publishes any `.bin` files in the checkout's git-ignored
   [`iosxe-images/`](../../iosxe-images/README.md) and `sdwan-images/` drop
   folders to the matching web root.

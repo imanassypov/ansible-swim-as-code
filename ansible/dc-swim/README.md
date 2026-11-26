@@ -11,11 +11,24 @@ API (ND 4.1+). It is the data-center half of this repository's
 software-image-as-code workflow; [campus-swim](../campus-swim/README.md) is the
 Catalyst Center half.
 
+## Origin and local changes
+
 The `nd_swim_upgrade` role is adopted from
-[imanassypov/ansible-nd-swim](https://github.com/imanassypov/ansible-nd-swim)
-(Cisco Sample Code License 1.1). The only change to it is in
-`tasks/main.yml`: each `include_tasks` now carries `apply: tags`, so tag-filtered
-runs such as `--tags setup` also run the untagged tasks inside each phase.
+[rjohnston6/ansible-nd-swim](https://github.com/rjohnston6/ansible-nd-swim), via
+the [imanassypov/ansible-nd-swim](https://github.com/imanassypov/ansible-nd-swim)
+fork, under the Cisco Sample Code License 1.1; the license is kept with the role in
+[roles/nd_swim_upgrade/LICENSE](roles/nd_swim_upgrade/LICENSE). Local changes:
+
+- `tasks/main.yml`: each `include_tasks` carries `apply: tags`, so tag-filtered
+  runs such as `--tags setup` also run the untagged tasks inside each phase.
+- Password login, the same authentication as dc-evpn: `tasks/login.yml` logs in
+  with `nd_username` / `nd_password` (or keeps the upstream `nd_api_key`) and logs
+  in again once the token is older than `nd_swim_upgrade_token_refresh_after`
+  (900 s; ND tokens expire after 1200 s). Every `uri` call sends
+  `nd_swim_upgrade_headers` (`vars/main.yml`) instead of fixed API-key headers.
+- Long polls (staging, pre-report, upgrade) go through `tasks/poll_summary.yml` /
+  `poll_summary_chunk.yml`, which poll in chunks and refresh the login between
+  them so a multi-hour upgrade outlives the token.
 
 ## Pipeline layout
 

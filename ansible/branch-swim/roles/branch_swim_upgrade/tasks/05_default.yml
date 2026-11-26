@@ -12,11 +12,14 @@
          | selectattr('current_partition', 'match', branch_swim_upgrade_version_prefix | regex_escape)
          | rejectattr('default_version', 'match', branch_swim_upgrade_version_prefix | regex_escape) | list }}
 
+# Only edges already running the target are picked, so make the running version the
+# default: with an explicit version the module searches the device's *available*
+# (non-running) versions, which no longer list the target after activation.
 - name: Make {{ branch_swim_upgrade_version }} the default version
   cisco.catalystwan.software_upgrade:
     manager_credentials: "{{ branch_swim_upgrade_manager_credentials }}"
     state: default
-    image_version: "{{ branch_swim_upgrade_version }}"
+    image_version: current
     devices: "{{ branch_swim_upgrade_to_default | map(attribute='uuid') | list }}"
     wait_for_completed: true
     wait_timeout_seconds: "{{ branch_swim_upgrade_timeout }}"

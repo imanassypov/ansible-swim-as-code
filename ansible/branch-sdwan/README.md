@@ -95,8 +95,9 @@ ansible-playbook playbooks/01_day1_service_vpns.yml -e branch_sdwan_edges=he01
 
 ## Changing day-1
 
-An existing config group is reused, not rebuilt; re-runs only re-deploy the
-variables. To change a service profile, move the edge back to
+An existing config group is reused, not rebuilt; re-runs share the baseline
+profiles, keep each edge out of other groups, and re-deploy the variables (each
+edge reports `changed`). To change a service profile, move the edge back to
 `branch_sdwan_baseline` and delete the edge's config group in SD-WAN Manager
 (Configuration → Configuration Groups), then re-run the playbook.
 

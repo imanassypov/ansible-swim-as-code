@@ -193,20 +193,19 @@ traversal, so children are deleted before parents.
 ### Create/Update (default)
 
 ```bash
-ansible-playbook playbooks/01_site_hierarchy.yml --ask-vault-pass
+ansible-playbook playbooks/01_site_hierarchy.yml
 ```
 
 ### Delete
 
 ```bash
-ansible-playbook playbooks/01_site_hierarchy.yml --ask-vault-pass -e state=deleted
+ansible-playbook playbooks/01_site_hierarchy.yml -e state=deleted
 ```
 
 ### Override settings path
 
 ```bash
 ansible-playbook playbooks/01_site_hierarchy.yml \
-  --ask-vault-pass \
   -e catalyst_center_model_dir=/absolute/path/to/model-dir
 ```
 
