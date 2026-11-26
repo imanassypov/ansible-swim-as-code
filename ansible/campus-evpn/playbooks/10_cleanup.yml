@@ -1,0 +1,208 @@
+# ============================================================================
+# Authors
+# ============================================================================
+# | Name            | Role                              | Contact              |
+# |-----------------|-----------------------------------|----------------------|
+# | Igor Manassypov | Systems Engineer                  | imanassy@cisco.com   |
+# Copyright © 2024-2026 Cisco Systems, Inc. All rights reserved.
+# ============================================================================
+#
+# Stage 10.0 - DESTRUCTIVE: returns Catalyst Center to its day-0 state by
+# removing what stages 1.0-9.0 created for the inventory's settings_sites, in
+# reverse dependency order. Objects the data model does not name, and objects
+# that also serve other sites, are kept. It does nothing unless you confirm.
+#
+# Run from ansible/campus-evpn/:
+#   ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_plan_only=true      # read-only plan
+#   ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK
+#   ... -e campus_cleanup_skip=credentials,sites                                    # leave steps alone
+#
+# The catc_cleanup role does the work; see roles/catc_cleanup/README.md.
+---
+- name: "10.0 - Return Catalyst Center to day-0 (undo stages 1.0-9.0)"
+  hosts: catalyst_center
+  gather_facts: false
+  vars_files:
+    - ../group_vars/all/vault.yml
+
+  module_defaults:
+    cisco.catalystcenter.areas: &catc_auth
+      catalystcenter_host: "{{ catc_host }}"
+      catalystcenter_username: "{{ catc_username }}"
+      catalystcenter_password: "{{ catc_password }}"
+      catalystcenter_verify: "{{ catc_verify }}"
+      catalystcenter_port: "{{ catc_port }}"
+      catalystcenter_version: "{{ catc_version }}"
+      catalystcenter_debug: "{{ catc_debug }}"
+    cisco.catalystcenter.buildings: *catc_auth
+    cisco.catalystcenter.floors: *catc_auth
+    cisco.dnac.global_credential_delete:
+      dnac_host: "{{ dnac_host }}"
+      dnac_username: "{{ catc_username }}"
+      dnac_password: "{{ catc_password }}"
+      dnac_verify: "{{ dnac_verify }}"
+      dnac_port: "{{ dnac_port }}"
+      dnac_version: "{{ dnac_version }}"
+      dnac_debug: "{{ dnac_debug }}"
+    cisco.dnac.inventory_workflow_manager:
+      dnac_host: "{{ dnac_host }}"
+      dnac_username: "{{ catc_username }}"
+      dnac_password: "{{ catc_password }}"
+      dnac_verify: "{{ dnac_verify }}"
+      dnac_port: "{{ dnac_port }}"
+      dnac_version: "{{ dnac_version }}"
+      dnac_debug: "{{ dnac_debug }}"
+      dnac_log_level: "{{ dnac_log_level }}"
+      dnac_log: "{{ dnac_log }}"
+
+  tasks:
+    - name: Require the confirmation string unless this is a plan-only run
+      ansible.builtin.assert:
+        that: >-
+          campus_cleanup_plan_only | default(false) | bool
+          or campus_cleanup_confirm | default('') == 'CLEANUP_OK'
+        fail_msg: >-
+          10_cleanup.yml deletes the sites, devices, templates, profiles, discovery jobs and
+          credentials that stages 1.0-9.0 created. Preview it with
+          -e campus_cleanup_plan_only=true, then re-run with -e campus_cleanup_confirm=CLEANUP_OK
+          if that is what you want.
+        quiet: true
+
+    - name: Load and validate shared settings
+      ansible.builtin.import_role:
+        name: catc_common
+
+    - name: List the local template sources (stage 6.0)
+      ansible.builtin.set_fact:
+        _campus_cleanup_tpl_sources: >-
+          {%- set out = [] -%}
+          {%- for p in catc_common_settings_data.project
+                if (p.cli_templates | default({})).source | default('') == 'local' -%}
+            {%- set d = p.cli_templates.local_dir -%}
+            {%- set _ = out.append({'project': p.cli_templates.project,
+                                    'dir': d if d.startswith('/') else catc_common_model_dir ~ '/../../' ~ d}) -%}
+          {%- endfor -%}
+          {{ out }}
+
+    - name: Find the local template and composite files
+      ansible.builtin.find:
+        paths: "{{ item.dir }}"
+        patterns: ["*.{{ template_extension }}", "*.yml"]
+      loop: "{{ _campus_cleanup_tpl_sources }}"
+      loop_control:
+        label: "{{ item.project }}"
+      register: _campus_cleanup_tpl_files
+
+    # Template names follow stage 6.0: the file name, and for a composite the
+    # .yml composite_name or the file name with .yml replaced by .j2.
+    - name: Map the data model onto the cleanup role inputs
+      ansible.builtin.set_fact:
+        _campus_cleanup_inputs:
+          catc_cleanup_sites: "{{ _sites }}"
+          catc_cleanup_device_ips: "{{ _device_ips }}"
+          catc_cleanup_discovery_names: "{{ _discovery_names }}"
+          catc_cleanup_credentials: "{{ _credentials }}"
+          catc_cleanup_profiles: "{{ _projects | selectattr('network_profile', 'defined') | map(attribute='network_profile.profile_name') | unique | list }}"
+          catc_cleanup_template_projects: "{{ _template_projects }}"
+          catc_cleanup_network_settings: "{{ _network_settings }}"
+          catc_cleanup_deployments: "{{ _deployments }}"
+      vars:
+        _projects: "{{ catc_common_settings_data.project }}"
+        _sites: "{{ _projects | map(attribute='HierarchyParent') | zip(_projects | map(attribute='HierarchyArea'),
+                    _projects | map(attribute='HierarchyBldg'), _projects | map(attribute='HierarchyFloor'))
+                    | map('join', '/') | list }}"
+        _device_ips: >-
+          {%- set out = [] -%}
+          {%- for p in _projects -%}
+            {%- set _ = out.extend((p.device_list | default('')).split(',') | map('trim') | select | list) -%}
+            {%- set _ = out.extend(p.device_roles | default({}) | list) -%}
+          {%- endfor -%}
+          {{ out | unique | sort }}
+        _discovery_names: >-
+          {%- set out = [] -%}
+          {%- for p in _projects if p.device_list | default('') and (p.discovery | default({})).enabled | default(true) | bool -%}
+            {%- set _ = out.append((p.discovery | default({})).discovery_name
+                                   | default([p.HierarchyParent, p.HierarchyArea, p.HierarchyBldg, p.HierarchyFloor] | join('/'))) -%}
+          {%- endfor -%}
+          {{ out | unique }}
+        _credentials: >-
+          {%- set types = {'cli_credential': 'cliCredential', 'snmp_v2c_read': 'snmpV2cRead',
+                           'snmp_v2c_write': 'snmpV2cWrite', 'netconf_credential': 'netconfCredential'} -%}
+          {%- set out = [] -%}
+          {%- for p in _projects -%}
+            {%- for key, ctype in types | dictsort if (p.device_credentials | default({})).get(key) -%}
+              {%- set c = p.device_credentials[key] -%}
+              {%- set _ = out.append({'type': ctype, 'description': c.description,
+                                      'username': c.username | default('')}) -%}
+            {%- endfor -%}
+          {%- endfor -%}
+          {{ out | unique }}
+        _template_projects: >-
+          {%- set names = {} -%}
+          {%- for p in _projects if p.cli_templates is defined -%}
+            {%- set _ = names.update({p.cli_templates.project: names.get(p.cli_templates.project, [])}) -%}
+          {%- endfor -%}
+          {%- for r in _campus_cleanup_tpl_files.results | default([]) -%}
+            {%- for f in r.files | map(attribute='path') | sort -%}
+              {%- if f.endswith('.yml') -%}
+                {%- set n = (lookup('ansible.builtin.file', f) | from_yaml).composite_name
+                            | default(f | basename | regex_replace('\\.yml$', '.j2')) -%}
+              {%- else -%}
+                {%- set n = f | basename -%}
+              {%- endif -%}
+              {%- set _ = names[r.item.project].append(n) -%}
+            {%- endfor -%}
+          {%- endfor -%}
+          {%- for p in _projects -%}
+            {%- for t in (p.network_profile | default({})).DayNTemplateNames | default([])
+                  if t.Project and t.Project in names -%}
+              {%- set _ = names[t.Project].append(t.TemplateName) -%}
+            {%- endfor -%}
+          {%- endfor -%}
+          {%- set out = [] -%}
+          {%- for project, tpl in names | dictsort -%}
+            {%- set _ = out.append({'project': project, 'templates': tpl | unique | list}) -%}
+          {%- endfor -%}
+          {{ out }}
+        _network_settings: >-
+          {%- set out = [] -%}
+          {%- for p in _projects if p.network_settings is defined -%}
+            {%- set _ = out.append({'site': _sites[loop.index0],
+                                    'keys': p.network_settings | dict2items | selectattr('value') | map(attribute='key') | list}) -%}
+          {%- endfor -%}
+          {{ out }}
+        _deployments: >-
+          {%- set out = [] -%}
+          {%- for p in _projects -%}
+            {%- for t in (p.network_profile | default({})).DayNTemplateNames | default([]) if t.DeployTemplate | default(false) -%}
+              {%- set _ = out.append({'template': t.TemplateName, 'project': t.Project, 'targets': t.TemplateTarget}) -%}
+            {%- endfor -%}
+          {%- endfor -%}
+          {{ out }}
+
+    - name: Show what the data model says the pipeline created
+      ansible.builtin.debug:
+        msg: "{{ _campus_cleanup_inputs }}"
+
+    - name: Clean up Catalyst Center
+      ansible.builtin.include_role:
+        name: catc_cleanup
+      vars:
+        catc_cleanup_plan_only: "{{ campus_cleanup_plan_only | default(false) | bool }}"
+        catc_cleanup_skip: >-
+          {{ (campus_cleanup_skip.split(',') if campus_cleanup_skip is string else campus_cleanup_skip)
+             | map('trim') | select | list if campus_cleanup_skip is defined else [] }}
+        catc_cleanup_device_config: "{{ campus_cleanup_device_config | default(true) | bool }}"
+        catc_cleanup_keep_sites: >-
+          {{ (campus_cleanup_keep_sites.split(',') if campus_cleanup_keep_sites is string else campus_cleanup_keep_sites)
+             | map('trim') | select | list if campus_cleanup_keep_sites is defined else [] }}
+        catc_cleanup_task_retries: "{{ task_poll_retries | default(36) }}"
+        catc_cleanup_task_delay: "{{ task_poll_delay | default(5) }}"
+        catc_cleanup_sites: "{{ _campus_cleanup_inputs.catc_cleanup_sites }}"
+        catc_cleanup_device_ips: "{{ _campus_cleanup_inputs.catc_cleanup_device_ips }}"
+        catc_cleanup_discovery_names: "{{ _campus_cleanup_inputs.catc_cleanup_discovery_names }}"
+        catc_cleanup_credentials: "{{ _campus_cleanup_inputs.catc_cleanup_credentials }}"
+        catc_cleanup_profiles: "{{ _campus_cleanup_inputs.catc_cleanup_profiles }}"
+        catc_cleanup_template_projects: "{{ _campus_cleanup_inputs.catc_cleanup_template_projects }}"
+        catc_cleanup_network_settings: "{{ _campus_cleanup_inputs.catc_cleanup_network_settings }}"
+        catc_cleanup_deployments: "{{ _campus_cleanup_inputs.catc_cleanup_deployments }}"

@@ -1,0 +1,24 @@
+---
+# defaults file for branch_sdwan_cleanup
+
+# Required inputs (mapped from data-models/branch-sdwan/network.yaml by the playbook):
+#   branch_sdwan_cleanup_manager_credentials  cisco.catalystwan manager_credentials dict
+#   branch_sdwan_cleanup_edges                network.yaml edges[] entries to return to day-0
+#   branch_sdwan_cleanup_mgmt_prefix_length   network.yaml management.prefix_length
+#   branch_sdwan_cleanup_edge_admin_password  edge local admin password (vault)
+
+# Config group holding the frozen baseline (day-0) profiles; each edge returns to it.
+branch_sdwan_cleanup_baseline_group: branch_sdwan_baseline
+# Day-1 names its service profile <config_group><suffix> (branch_sdwan_day1).
+branch_sdwan_cleanup_service_profile_suffix: _lan
+# Baseline variables csdwan put on the edges (system profile), as in branch_sdwan_day1.
+branch_sdwan_cleanup_pseudo_commit_timer: 300
+branch_sdwan_cleanup_ipv6_strict_control: false
+
+# Retry the deploy while the shared baseline group is still deploying the previous edge.
+branch_sdwan_cleanup_deploy_retries: 30
+branch_sdwan_cleanup_deploy_delay: 10
+
+# Wait for each edge to report "In Sync" after the baseline deploy.
+branch_sdwan_cleanup_sync_retries: 60
+branch_sdwan_cleanup_sync_delay: 10

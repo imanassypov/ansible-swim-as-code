@@ -28,17 +28,33 @@ sdwan_manager:
         - id: iosxe-17.18.05
           image_file: c8000v-universalk9.17.18.05.SPA.bin
 
+    # Each upgrade targets edges by site ID: `regions` (names from
+    # data-models/branch-sdwan/network.yaml: hq 1-99, east 100-199, central 200-299,
+    # west 300-399) and/or explicit `site_ranges` ({from, to}). The playbook runs one
+    # enabled upgrade (pick another with -e branch_swim_upgrade=<name>) and can narrow
+    # it to some of its regions with -e branch_swim_regions=east.
+    #
+    # Lab rollout: East and West move to 17.18.05; Central stays on the original
+    # 17.15.06 (no upgrade targets it); HQ (the he01 headend) has its own upgrade,
+    # disabled until the branches are done.
     upgrades:
-      - name: edges-17.18
+      - name: hq-17.18
+        enabled: false
+        image: iosxe-17.18.05
+        targets:
+          regions: [hq]
+        activate: true
+        set_default: true
+        remove_unused: false
+
+      - name: east-west-17.18
         enabled: true
         image: iosxe-17.18.05
+        targets:
+          regions: [east, west]
         # Activate the new version after the install (RELOADS the edges).
         activate: true
         # Make it the default so a later reboot keeps it.
         set_default: true
         # Remove versions other than the running and default ones afterwards.
         remove_unused: false
-        # Edge hostnames from data-models/branch-sdwan/network.yaml.
-        edges:
-          - he01
-          - branch01

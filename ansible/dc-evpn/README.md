@@ -6,7 +6,7 @@ Nexus Dashboard 4.3.1 from a declarative YAML model. It also hands the DC
 stays its own routing domain and meets the matching campus VRF.
 
 It is a port of the CiscoOne Experience Lab data-center track to the CML
-topology in [ansible-swim-as-code-v16.yaml](../../data-models/cml/ansible-swim-as-code-v16.yaml).
+topology in [ansible-swim-as-code-v17.yaml](../../data-models/cml/ansible-swim-as-code-v17.yaml).
 
 ## What it builds
 
@@ -17,7 +17,7 @@ topology in [ansible-swim-as-code-v16.yaml](../../data-models/cml/ansible-swim-a
 | vPC | dc-leaf1/dc-leaf2, peer-link Ethernet1/3-4 (auto-detected), Port-channel5/6/7 as vPC 5/6/7 |
 | VRFs | `red` 50000, `green` 50001, `blue` 50002 (VLAN 2000-2002) |
 | Networks | RedNetwork1 `10.200.10.1/24`, GreenNetwork1 `10.200.20.1/24`, BlueNetwork1 `10.200.30.1/24` |
-| Hosts (CML v16) | dc-red01 `10.200.10.10`, dc-green01 `10.200.20.10`, dc-blue01 `10.200.30.10`, LACP-bonded to both leaves |
+| Hosts (CML v17) | dc-red01 `10.200.10.10`, dc-green01 `10.200.20.10`, dc-blue01 `10.200.30.10`, LACP-bonded to both leaves |
 | External fabric | `TECOPS-External`, AS `65002`, Monitor Mode, with `core1` `198.18.1.108` and `core2` `198.18.1.109` |
 | Inter-fabric links | dc-border1 Ethernet1/3 → core1 Ethernet1/7 (`198.19.2.98/30`), Ethernet1/4 → core2 Ethernet1/7 (`.102/30`); dc-border2 Ethernet1/3 → core1 Ethernet1/6 (`198.19.2.106/30`), Ethernet1/4 → core2 Ethernet1/6 (`.110/30`); MTU 1500 |
 | Handoffs | Twelve L3Outs: each VRF on each of the four inter-fabric links, so each VRF leaves through both border leaves to both cores |
@@ -41,7 +41,7 @@ topology in [ansible-swim-as-code-v16.yaml](../../data-models/cml/ansible-swim-a
 
 The IP Core side is not part of the pipeline. Its configuration is in the
 core1/core2 startup configs of
-[CML v16](../../data-models/cml/ansible-swim-as-code-v16.yaml). On each core, `vrf red`, `vrf green` and
+[CML v17](../../data-models/cml/ansible-swim-as-code-v17.yaml). On each core, `vrf red`, `vrf green` and
 `vrf blue` are separate routing domains:
 
 - each VRF has eBGP sessions (AS 65002 ↔ 65005) to dc-border1 on
@@ -85,7 +85,7 @@ model lives with the other project data models.
    `dc-evpn/collections/`. Then create the encrypted
    `dc-evpn/inventory/group_vars/all/vault.yml` by following
    [Set up the vaults](../../README.md#set-up-the-vaults).
-2. Load [ansible-swim-as-code-v16.yaml](../../data-models/cml/ansible-swim-as-code-v16.yaml)
+2. Load [ansible-swim-as-code-v17.yaml](../../data-models/cml/ansible-swim-as-code-v17.yaml)
    in CML. It has the vPC peer-link (dc-leaf1/dc-leaf2 Ethernet1/3-4), the
    three DC hosts (each LACP-bonded to Ethernet1/5, 1/6 or 1/7 on both
    leaves), and the per-VRF IP Core configuration. dc-border2
@@ -93,14 +93,14 @@ model lives with the other project data models.
    dc-spine1/dc-spine2 Ethernet1/4 (fabric links, discovered by Nexus
    Dashboard), Ethernet1/3 to core1 Ethernet1/6 and Ethernet1/4 to core2
    Ethernet1/6 (inter-fabric links in `dc_vrf_lite.yml`).
-3. Build the lab from CML v16; its core1/core2 startup configs carry the IP Core
+3. Build the lab from CML v17; its core1/core2 startup configs carry the IP Core
    side (see
    [VRF-Lite handoff and per-VRF IP Core](#vrf-lite-handoff-and-per-vrf-ip-core)).
 4. Make sure the script server can reach Nexus Dashboard (`198.18.133.101`) and
    the switch management network `198.18.1.0/24`.
 5. Nexus Dashboard discovers the switches over SNMPv3 as the vault's
    `dc_switch_username` (`net-admin`). In
-   [ansible-swim-as-code-v16.yaml](../../data-models/cml/ansible-swim-as-code-v16.yaml)
+   [ansible-swim-as-code-v17.yaml](../../data-models/cml/ansible-swim-as-code-v17.yaml)
    sets the `net-admin` SNMP user on each DC switch and core from the
    plain-text password, so each switch derives its keys from the engine ID it
    generates at boot.

@@ -3,7 +3,7 @@
 # Local module for the branch-sdwan pipeline. Fills the gaps of the cisco.catalystwan
 # collection (0.3.4) around config groups with the same catalystwan SDK session:
 # look a group up by name, share existing feature profiles with it, move devices out
-# of other config groups, and delete it.
+# of other config groups, and delete it with its own feature profiles.
 DOCUMENTATION = r"""
 ---
 module: catalystwan_config_group
@@ -15,7 +15,8 @@ description:
   - With I(state=present) and I(release_devices), removes those devices from every
     other config group so cisco.catalystwan.config_group_deployment can associate
     them here.
-  - With I(state=absent), deletes the group (its own profiles are left in place).
+  - With I(state=absent), deletes the group (it must have no devices) and then the
+    feature profiles named in I(delete_profiles) that no other config group uses.
 options:
   name:
     description: Config group name.
@@ -41,6 +42,14 @@ options:
         required: true
   release_devices:
     description: Device UUIDs to disassociate from any other config group.
+    type: list
+    elements: str
+  delete_profiles:
+    description:
+      - With I(state=absent), SD-WAN feature profile names to delete after the group.
+      - A profile still used by another config group is kept, so shared baseline
+        profiles are never removed. Also cleans up a profile left by an earlier run
+        whose group is already gone.
     type: list
     elements: str
 extends_documentation_fragment:
@@ -72,6 +81,10 @@ released:
   description: Devices removed from other config groups, by group name.
   type: dict
   returned: always
+deleted_profiles:
+  description: Feature profiles deleted (name, type).
+  type: list
+  returned: with state=absent
 """
 
 from ansible_collections.cisco.catalystwan.plugins.module_utils.result import ModuleResult  # noqa: E402
@@ -93,6 +106,29 @@ def _devices(module, group_id):
     return response.json().get("devices", [])
 
 
+# Feature profile types of the SDK's sdwan_feature_profiles API, as config groups name them.
+_PROFILE_APIS = {
+    "service": "service",
+    "system": "system",
+    "transport": "transport",
+    "cli": "cli",
+    "policy-object": "policy_object",
+    "other": "other",
+}
+
+
+def _delete_profiles(module, names, groups):
+    in_use = {p["id"] for g in groups.values() for p in g.get("profiles", [])}
+    deleted = []
+    for ptype, attr in _PROFILE_APIS.items():
+        api = getattr(module.session.api.sdwan_feature_profiles, attr)
+        for profile in api.get_profiles():
+            if profile.profile_name in names and str(profile.profile_id) not in in_use:
+                api.delete_profile(profile.profile_id)
+                deleted.append({"name": profile.profile_name, "type": ptype})
+    return deleted
+
+
 def run_module():
     module_args = dict(
         name=dict(type="str", required=True),
@@ -105,6 +141,7 @@ def run_module():
             ),
         ),
         release_devices=dict(type="list", elements="str"),
+        delete_profiles=dict(type="list", elements="str"),
     )
     module = AnsibleCatalystwanModule(argument_spec=module_args)
     params = module.params
@@ -116,9 +153,21 @@ def run_module():
 
     if params["state"] == "absent":
         if group:
+            devices = _devices(module, group["id"])
+            if devices:
+                module.fail_json(
+                    msg=f"Config group {params['name']} still has devices "
+                    f"{[d['id'] for d in devices]}; move them to another group first."
+                )
             module.session.api.config_group.delete(group["id"])
+            del groups[params["name"]]
             result.changed = True
-        module.exit_json(**result.model_dump(mode="json"), exists=False, released=released)
+        deleted = _delete_profiles(module, params.get("delete_profiles") or [], groups)
+        if deleted:
+            result.changed = True
+        module.exit_json(
+            **result.model_dump(mode="json"), exists=False, released=released, deleted_profiles=deleted
+        )
 
     if group and params["state"] == "present":
         source = params.get("include_profiles_from")

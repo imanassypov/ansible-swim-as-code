@@ -1,0 +1,90 @@
+---
+# =============================================================================
+# 02_cleanup.yml  —  Branch SD-WAN: undo day-1, back to the day-0 baseline
+# =============================================================================
+# DISRUPTIVE: removes the service VPNs (red/green/blue) from the edges, so the
+# branch LAN clients lose connectivity. It does nothing unless you confirm.
+#
+# For each edge in data-models/branch-sdwan/network.yaml: move it back to the
+# frozen baseline config group (branch_sdwan_baseline: VPN 0 transport, VPN 512
+# management, system, cli), deploy it and wait until it is In Sync, then delete
+# its day-1 config group and that group's service profile. The baseline's shared
+# profiles are never deleted. The branch_sdwan_cleanup role does the work
+# (cisco.catalystwan); 01_day1_service_vpns.yml builds day-1 again from here.
+# Re-runs skip edges already back in the baseline.
+#
+# Run on the script server from ansible/branch-sdwan/:
+#   ansible-playbook playbooks/02_cleanup.yml -e branch_sdwan_cleanup_confirm=CLEANUP_OK
+#   ansible-playbook playbooks/02_cleanup.yml -e branch_sdwan_cleanup_confirm=CLEANUP_OK -e branch_sdwan_edges=he01
+#
+# Credentials: vault inventories/lab/group_vars/all/vault.yml.
+# =============================================================================
+- name: Branch SD-WAN cleanup back to day-0
+  hosts: sdwan_manager
+  gather_facts: false
+  vars:
+    # Comma-separated edge names to limit the run; empty = all edges.
+    branch_sdwan_edges: ""
+  pre_tasks:
+    - name: Require the confirmation string
+      ansible.builtin.assert:
+        that: branch_sdwan_cleanup_confirm | default('') == 'CLEANUP_OK'
+        fail_msg: >-
+          02_cleanup.yml removes the service VPNs from the edges and deletes their day-1
+          config groups. Re-run it with -e branch_sdwan_cleanup_confirm=CLEANUP_OK if that
+          is what you want.
+        quiet: true
+
+    - name: Require the vault
+      ansible.builtin.assert:
+        that:
+          - sdwan_manager_username is defined
+          - sdwan_manager_password is defined
+          - sdwan_edge_admin_password is defined
+        fail_msg: >-
+          Vault variables missing: create inventories/lab/group_vars/all/vault.yml from
+          vault.yml.example and encrypt it (README "Set up the vaults").
+        quiet: true
+
+    - name: Load the network data model
+      ansible.builtin.include_vars:
+        file: "{{ branch_sdwan_model_file }}"
+        name: _branch_sdwan_model
+
+    - name: Select the edges
+      ansible.builtin.set_fact:
+        _branch_sdwan_targets: >-
+          {{ _branch_sdwan_model.branch_sdwan.edges
+             if branch_sdwan_edges | length == 0 else
+             _branch_sdwan_model.branch_sdwan.edges
+             | selectattr('name', 'in', branch_sdwan_edges.split(',')) | list }}
+
+    - name: Validate the data model
+      ansible.builtin.assert:
+        that:
+          - _branch_sdwan_targets | length > 0
+          - _branch_sdwan_targets | rejectattr('config_group', 'defined') | list | length == 0
+          - _branch_sdwan_targets | rejectattr('transport', 'defined') | list | length == 0
+        fail_msg: >-
+          network.yaml problem: {{ 'no edge matches -e branch_sdwan_edges=' ~ branch_sdwan_edges
+          if _branch_sdwan_targets | length == 0 else 'every edge needs config_group and transport' }}
+        quiet: true
+
+    - name: Map the data model onto the branch_sdwan_cleanup variables
+      ansible.builtin.set_fact:
+        branch_sdwan_cleanup_manager_credentials: "{{ sdwan_manager_credentials }}"
+        branch_sdwan_cleanup_edges: "{{ _branch_sdwan_targets }}"
+        branch_sdwan_cleanup_mgmt_prefix_length: "{{ _branch_sdwan_model.branch_sdwan.management.prefix_length }}"
+        branch_sdwan_cleanup_edge_admin_password: "{{ sdwan_edge_admin_password }}"
+      no_log: true
+
+    - name: Show the plan
+      ansible.builtin.debug:
+        msg: >-
+          {{ _branch_sdwan_targets | map(attribute='name')
+             | zip(_branch_sdwan_targets | map(attribute='config_group'))
+             | map('join', ': remove day-1 group ') | list }}; edges return to
+          branch_sdwan_baseline on SD-WAN Manager {{ sdwan_manager_host }}
+
+  roles:
+    - role: branch_sdwan_cleanup

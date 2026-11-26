@@ -4,7 +4,7 @@
 > **Authors:** Igor Manassypov — Systems Engineer (imanassy@cisco.com)
 > **Copyright © 2024–2026 Cisco Systems, Inc. All rights reserved.**
 
-This document describes the Ansible automation suite for provisioning the Cat9kv BGP EVPN lab through Cisco Catalyst Center. Stages `1.0`–`9.0` are flat playbooks in `playbooks/` and can run individually or through the ordered `00_site_deploy.yml` playbook. Software image management lives in the separate [campus-swim](../campus-swim/README.md) pipeline. Run all commands from `ansible/campus-evpn` so its `ansible.cfg` is used.
+This document describes the Ansible automation suite for provisioning the Cat9kv BGP EVPN lab through Cisco Catalyst Center. Stages `1.0`–`9.0` are flat playbooks in `playbooks/` and can run individually or through the ordered `00_site_deploy.yml` playbook; stage `10.0` removes what they created, returning Catalyst Center to day-0. Software image management lives in the separate [campus-swim](../campus-swim/README.md) pipeline. Run all commands from `ansible/campus-evpn` so its `ansible.cfg` is used.
 
 ---
 
@@ -81,6 +81,7 @@ See
    - [7.0 — Network Profile](#70--network-profile)
    - [8.0 — Provision Devices](#80--provision-devices)
    - [9.0 — Composite Template Deployment](#90--composite-template-deployment)
+   - [10.0 — Cleanup to Day-0](#100--cleanup-to-day-0)
 4. [Ansible Module Reference](#ansible-module-reference)
 5. [Input Data Sources](#input-data-sources)
 6. [Configured Runtime Versions](#configured-runtime-versions)
@@ -101,6 +102,7 @@ See
 | 7.0 | [Network Profile](docs/07-network-profile.md) | `playbooks/07_network_profile.yml` | Switching Network Profile created and assigned to sites with Day-N templates bound |
 | 8.0 | [Provision Devices](docs/08-provision-devices.md) | `playbooks/08_provision_devices.yml` | Devices provisioned to their site via SDA provisionDevices API; site-level settings pushed; idempotent skip for already-provisioned devices |
 | 9.0 | [Composite Deployment](docs/09-composite-deployment.md) | `playbooks/09_deploy_composite_template.yml` | Composite Day-N templates deployed to managed devices; verification via async task poll |
+| 10.0 | [Cleanup to Day-0](docs/10-cleanup.md) | `playbooks/10_cleanup.yml` | **Destructive.** Everything stages 1.0–9.0 created for `settings_sites` removed in reverse order; pre-existing objects kept. Not part of `00_site_deploy.yml` |
 
 ---
 
@@ -376,6 +378,41 @@ Deploys composite Day-N templates to managed devices. A composite template bundl
 
 ---
 
+### 10.0 — Cleanup to Day-0
+
+**Playbook:** [`playbooks/10_cleanup.yml`](playbooks/10_cleanup.yml)
+**Full README:** [docs/10-cleanup.md](docs/10-cleanup.md) | **Role:** [`catc_cleanup`](roles/catc_cleanup/README.md)
+**Configured CatC:** 3.1.6 | **Collections:** `cisco.catalystcenter 2.14.0`, `cisco.dnac 6.46.0`
+
+#### Function
+
+**Destructive.** Returns Catalyst Center to the state it was in before stages 1.0–9.0 ran. The `catc_cleanup` role reads Catalyst Center (GETs only), builds a plan of the objects that both exist and match the data model for `settings_sites`, prints it, then deletes it in reverse dependency order. It refuses to run without `-e campus_cleanup_confirm=CLEANUP_OK`; `-e campus_cleanup_plan_only=true` prints the plan and changes nothing. `00_site_deploy.yml` never runs it.
+
+```bash
+ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_plan_only=true
+ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK
+```
+
+#### Outcome in Catalyst Center
+
+- Provisioning records, the switching profile and its site assignment, the synced templates and their project, the devices, the discovery job, the global credentials and the site hierarchy created by the pipeline are gone
+- Pre-existing objects are kept: `Global`, sites with children or devices outside the model, templates not synced by 6.0, profiles also used by other sites, credentials assigned at `Global`, system projects and Global settings
+- Re-runs report no changes; device running configuration from 8.0/9.0 stays on the switches
+
+| Action | Module / Mechanism |
+|--------|-------------------|
+| Read state and build the plan | `ansible.builtin.uri` → GETs on sites, devices, provisioning, profiles, templates, discovery, credentials, site settings |
+| Un-provision devices (8.0) | `ansible.builtin.uri` → `DELETE /dna/intent/api/v1/sda/provisionDevices/{id}` |
+| Unassign and delete the profile (7.0) | `ansible.builtin.uri` → `DELETE /dna/intent/api/v1/networkProfilesForSites/{id}[/siteAssignments/{siteId}]` |
+| Delete templates and project (6.0) | `ansible.builtin.uri` → `DELETE /dna/intent/api/v1/template-programmer/{template\|project}/{id}` |
+| Remove devices from inventory (5.0/4.0) | `cisco.dnac.inventory_workflow_manager` (state: deleted) |
+| Delete the discovery job (4.0) | `ansible.builtin.uri` → `DELETE /dna/intent/api/v1/discovery/{id}` |
+| Delete credentials (3.0) | `cisco.dnac.global_credential_delete` |
+| Reset kept sites' settings to inherit (2.0) | `ansible.builtin.uri` → `PUT /dna/intent/api/v1/sites/{id}/{…}Settings` |
+| Delete sites, deepest first (1.0) | `site_hierarchy` role → `cisco.catalystcenter.floors/buildings/areas` (state: absent) |
+
+---
+
 ---
 
 ## Ansible Module Reference
@@ -384,22 +421,22 @@ The following table lists every Ansible module used across the suite, the collec
 
 | Module | Collection | Used In | Galaxy Docs |
 |--------|-----------|---------|-------------|
-| `areas` | `cisco.catalystcenter` | 1.0 Site Hierarchy | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/areas/) |
-| `buildings` | `cisco.catalystcenter` | 1.0 Site Hierarchy | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/buildings/) |
-| `floors` | `cisco.catalystcenter` | 1.0 Site Hierarchy | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/floors/) |
+| `areas` | `cisco.catalystcenter` | 1.0 Site Hierarchy, 10.0 Cleanup | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/areas/) |
+| `buildings` | `cisco.catalystcenter` | 1.0 Site Hierarchy, 10.0 Cleanup | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/buildings/) |
+| `floors` | `cisco.catalystcenter` | 1.0 Site Hierarchy, 10.0 Cleanup | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/floors/) |
 | `sites_info` | `cisco.catalystcenter` | 1.0 Site Hierarchy, 2.0 Settings | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/catalystcenter/content/module/sites_info/) |
 | `device_credential_workflow_manager` | `cisco.dnac` | 3.0 Credentials | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/device_credential_workflow_manager/) |
 | `global_credential_info` | `cisco.dnac` | 3.0 Credentials | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/global_credential_info/) |
 | `netconf_credential` | `cisco.dnac` | 3.0 Credentials | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/netconf_credential/) |
-| `global_credential_delete` | `cisco.dnac` | 3.0 Credentials | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/global_credential_delete/) |
+| `global_credential_delete` | `cisco.dnac` | 3.0 Credentials, 10.0 Cleanup | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/global_credential_delete/) |
 | `discovery_workflow_manager` | `cisco.dnac` | 4.0 Device Discovery | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/discovery_workflow_manager/) |
 | `site_info` | `cisco.dnac` | 5.0 Assign to Site | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/site_info/) |
-| `inventory_workflow_manager` | `cisco.dnac` | 5.0 Assign to Site (device roles) | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/inventory_workflow_manager/) |
+| `inventory_workflow_manager` | `cisco.dnac` | 5.0 Assign to Site (device roles), 10.0 Cleanup (device delete) | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/inventory_workflow_manager/) |
 | `assign_device_to_site` | `cisco.dnac` | 5.0 Assign to Site | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/assign_device_to_site/) |
 | `template_workflow_manager` | `cisco.dnac` | 6.0 Template GitOps | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/template_workflow_manager/) |
 | `network_profile_switching_workflow_manager` | `cisco.dnac` | 7.0 Network Profile | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/network_profile_switching_workflow_manager/) |
 | `configuration_template_deploy_v2` | `cisco.dnac` | 9.0 Composite Deployment | [docs](https://galaxy.ansible.com/ui/repo/published/cisco/dnac/content/module/configuration_template_deploy_v2/) |
-| `ansible.builtin.uri` | Ansible Core | 2.0, 6.0, 8.0, 9.0 | [docs](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/uri_module.html) |
+| `ansible.builtin.uri` | Ansible Core | 2.0, 6.0, 8.0, 9.0, 10.0 | [docs](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/uri_module.html) |
 
 ### Collection Installation
 
@@ -431,7 +468,7 @@ folder or GitHub.
 
 ### Catalyst Center data model
 
-Used by: **1.0–9.0**
+Used by: **1.0–10.0**
 
 | File | Stages |
 |---|---|
@@ -446,7 +483,7 @@ Used by: **1.0–9.0**
 Every file is rooted at `catalyst_center:` and refers to sites by their full
 floor path. At the start of each stage, `catc_common` merges the files,
 validates the cross-references, and rebuilds the `project[]` structure the
-stages use (one entry per site, plus `swim_catalog`). Stages 1.0–9.0 then keep
+stages use (one entry per site, plus `swim_catalog`). Stages 1.0–10.0 then keep
 only the sites in the inventory variable `settings_sites`
 (`Global/PODS/POD 0/Building P0/Floor 1`, the Cat9kv EVPN fabric, in the lab).
 The separate [campus-swim](../campus-swim/README.md) pipeline reads the same
@@ -555,4 +592,4 @@ playbooks can also be run on their own from `ansible/campus-evpn/`.
 
 ```
 
-**Deletion runs in reverse order** — 9.0 → 8.0 → 7.0 → 6.0 → 5.0 → 4.0 → 3.0 → 2.0 → 1.0 — to respect parent-child and dependency constraints.
+**Deletion runs in reverse order** — 9.0 → 8.0 → 7.0 → 6.0 → 5.0 → 4.0 → 3.0 → 2.0 → 1.0 — to respect parent-child and dependency constraints. Stage 10.0 ([`10_cleanup.yml`](docs/10-cleanup.md)) does exactly that for the whole pipeline.

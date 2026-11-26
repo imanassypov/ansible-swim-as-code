@@ -6,8 +6,9 @@
 **Safety:** **Disruptive by default — a plain run activates the image and reloads
 the edges.** Run `--tags setup` to stop after the install.
 
-Upgrades the IOS-XE software on the branch SD-WAN edges (he01, branch01; see
-[branch-sdwan](../branch-sdwan/README.md)) through SD-WAN Manager with the
+Upgrades the IOS-XE software on the branch SD-WAN edges (HQ headend he01 and six
+branches in three regions; see [branch-sdwan](../branch-sdwan/README.md)) through
+SD-WAN Manager with the
 cisco.catalystwan collection. It is the branch half of this repository's
 software-image-as-code workflow, next to [campus-swim](../campus-swim/README.md)
 (Catalyst Center) and [dc-swim](../dc-swim/README.md) (Nexus Dashboard).
@@ -30,8 +31,8 @@ Run it from `ansible/branch-swim/` on the script server.
 | Path | Purpose |
 |---|---|
 | `ansible.cfg` | Selects this inventory and `roles/` |
-| `inventories/lab/hosts.yml` | Host `manager` (runs locally, calls SD-WAN Manager `198.18.1.131`): data model path, `branch_swim_upgrade` |
-| `playbooks/swim.yml` | Loads the branch-sdwan vault, validates `swim.yaml`, picks the upgrade, maps it onto the role's variables, runs the role |
+| `inventories/lab/hosts.yml` | Host `manager` (runs locally, calls SD-WAN Manager `198.18.1.131`): data model paths (`swim.yaml`, `network.yaml`), `branch_swim_upgrade`, `branch_swim_regions` |
+| `playbooks/swim.yml` | Loads the branch-sdwan vault, validates `swim.yaml`, picks the upgrade, resolves its targets to edges by site ID, maps it onto the role's variables, runs the role |
 | `roles/branch_swim_upgrade/` | The six phases ([role README](roles/branch_swim_upgrade/README.md)) |
 
 ## Data read
@@ -46,7 +47,13 @@ Run it from `ansible/branch-swim/` on the script server.
 | `upgrades[].name` / `enabled` | One enabled upgrade per run (or `-e branch_swim_upgrade=<name>`) |
 | `upgrades[].image` | `catalog.images[].id` to install |
 | `upgrades[].activate` / `set_default` / `remove_unused` | Phases after the install |
-| `upgrades[].edges` | Edge hostnames (`data-models/branch-sdwan/network.yaml`) |
+| `upgrades[].targets.regions` | Region names from [`network.yaml`](../../data-models/branch-sdwan/network.yaml) `regions` (site ID ranges): `hq` 1–99, `east` 100–199, `central` 200–299, `west` 300–399 |
+| `upgrades[].targets.site_ranges` | Extra `{from, to}` site ID ranges |
+
+The targets resolve to every `network.yaml` edge whose `site_id` falls in one of
+the ranges, so a new branch is picked up by its site number alone. The lab model
+upgrades East and West (`east-west-17.18`, enabled), defines `hq-17.18` (disabled)
+for the headend, and leaves Central on 17.15.06 to show a staged rollout.
 
 ## Credentials
 
@@ -65,7 +72,12 @@ cd ~/ansible-swim-as-code/ansible/branch-swim
 ansible-playbook playbooks/swim.yml --tags setup             # register + install, no reload
 ansible-playbook playbooks/swim.yml                          # full upgrade, RELOADS
 ansible-playbook playbooks/swim.yml --tags activate,default   # after a setup run
+ansible-playbook playbooks/swim.yml -e branch_swim_regions=west  # only West of the upgrade
+ansible-playbook playbooks/swim.yml -e branch_swim_upgrade=hq-17.18  # after enabling it
 ```
+
+The plan at the start of every run shows the regions, site ID ranges and edges
+it resolved.
 
 It runs from the shared `~/tecops-venv` like every pipeline. Every run ends with each edge's running, default and
 available versions.

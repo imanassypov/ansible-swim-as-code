@@ -13,6 +13,11 @@
 #   ansible-playbook playbooks/swim.yml --tags setup   # register + install, no reload
 #   ansible-playbook playbooks/swim.yml                # full upgrade, RELOADS
 #   ansible-playbook playbooks/swim.yml --tags activate,default
+#   ansible-playbook playbooks/swim.yml -e branch_swim_regions=east   # one region of the upgrade
+#   ansible-playbook playbooks/swim.yml -e branch_swim_upgrade=hq-17.18
+#
+# Targets: each upgrade names regions and/or site ID ranges; the edges are the
+# data-models/branch-sdwan/network.yaml edges whose site_id falls in them.
 #
 # Credentials: the branch-sdwan vault (Manager login, remote server account).
 # =============================================================================
@@ -28,6 +33,12 @@
       ansible.builtin.include_vars:
         file: "{{ branch_swim_model_file }}"
         name: _branch_swim_model
+      tags: [always]
+
+    - name: Load the branch network data model (edges, site IDs, regions)
+      ansible.builtin.include_vars:
+        file: "{{ branch_swim_network_file }}"
+        name: _branch_swim_network
       tags: [always]
 
     - name: Select the upgrade to run
@@ -50,6 +61,34 @@
              (_branch_swim_selected_count ~ ' upgrades are enabled in swim.yaml; pick one with -e branch_swim_upgrade=<name>') }}
       tags: [always]
 
+    # Regions narrowed by -e branch_swim_regions, then turned into site ID ranges.
+    - name: Resolve the target site ranges
+      ansible.builtin.set_fact:
+        _branch_swim_unknown_regions: "{{ _requested | difference(_known) }}"
+        _branch_swim_ranges: >-
+          {{ _branch_swim_network.branch_sdwan.regions | selectattr('name', 'in', _regions)
+             | map(attribute='site_ids') | list
+             + (_branch_swim_target.targets | default({})).site_ranges | default([]) }}
+      vars:
+        _known: "{{ _branch_swim_network.branch_sdwan.regions | map(attribute='name') | list }}"
+        _upgrade_regions: "{{ (_branch_swim_target.targets | default({})).regions | default([]) }}"
+        _filter: "{{ branch_swim_regions | default('') | split(',') | select | list }}"
+        _requested: "{{ _upgrade_regions + _filter }}"
+        _regions: "{{ _upgrade_regions | intersect(_filter) if _filter | length > 0 else _upgrade_regions }}"
+      tags: [always]
+
+    - name: Select the edges in those site ranges
+      ansible.builtin.set_fact:
+        _branch_swim_edges: >-
+          {%- set out = [] -%}
+          {%- for e in _branch_swim_network.branch_sdwan.edges -%}
+            {%- for r in _branch_swim_ranges if (r['from'] | int) <= (e.site_id | int) <= (r['to'] | int) -%}
+              {%- if loop.first -%}{%- set _ = out.append(e.name) -%}{%- endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+          {{ out }}
+      tags: [always]
+
     - name: Resolve the image
       ansible.builtin.set_fact:
         _branch_swim_image: >-
@@ -61,7 +100,8 @@
       ansible.builtin.assert:
         that:
           - _branch_swim_image.image_file is defined
-          - _branch_swim_target.edges | default([]) | length > 0
+          - _branch_swim_unknown_regions | length == 0
+          - _branch_swim_edges | length > 0
           - _branch_swim_model.sdwan_manager.swim.remote_server is defined
           # IOS-XE image names carry the version: c8000v-universalk9.17.18.05.SPA.bin
           - (_branch_swim_image.version | default('')) | length > 0
@@ -70,8 +110,10 @@
         fail_msg: >-
           swim.yaml problem for upgrade {{ _branch_swim_target.name }}: image
           {{ _branch_swim_target.image }} must be in catalog.images with an image_file
-          (set catalog.images[].version if the file name has no version), edges must not
-          be empty, remote_server must be set, and the branch-sdwan vault must exist.
+          (set catalog.images[].version if the file name has no version), targets must
+          name known regions ({{ _branch_swim_unknown_regions | join(', ') or 'ok' }}) and
+          match at least one edge's site_id, remote_server must be set, and the
+          branch-sdwan vault must exist.
       tags: [always]
 
     - name: Map the data model onto the branch_swim_upgrade variables
@@ -84,7 +126,7 @@
         branch_swim_upgrade_version_prefix: >-
           {{ _branch_swim_image.version | default(_branch_swim_image.image_file
              | regex_search('\.(\d+\.\d+\.\d+[a-z]?)\.', '\1') | first) }}
-        branch_swim_upgrade_edges: "{{ _branch_swim_target.edges }}"
+        branch_swim_upgrade_edges: "{{ _branch_swim_edges }}"
         branch_swim_upgrade_activate: "{{ _branch_swim_target.activate | default(true) }}"
         branch_swim_upgrade_set_default: "{{ _branch_swim_target.set_default | default(true) }}"
         branch_swim_upgrade_remove_unused: "{{ _branch_swim_target.remove_unused | default(false) }}"
@@ -98,6 +140,9 @@
           - "Image         : {{ branch_swim_upgrade_image_file }} (version {{ branch_swim_upgrade_version_prefix }}) from
             {{ branch_swim_upgrade_remote_server.protocol }}://{{ branch_swim_upgrade_remote_server.host }}:{{ branch_swim_upgrade_remote_server.port }}{{ branch_swim_upgrade_remote_server.image_location_prefix }}/
             (VPN {{ branch_swim_upgrade_remote_server.vpn }})"
+          - "Targets       : regions {{ (_branch_swim_target.targets | default({})).regions | default([]) | join(', ') or '-' }}{{
+            ' (narrowed to ' ~ branch_swim_regions ~ ')' if branch_swim_regions | default('') | length > 0 else '' }}, site IDs
+            {{ _branch_swim_ranges | map('dict2items') | map('map', attribute='value') | map('join', '-') | join(', ') }}"
           - "Edges         : {{ branch_swim_upgrade_edges | join(', ') }}"
           - "After install : activate={{ branch_swim_upgrade_activate }}, set_default={{ branch_swim_upgrade_set_default }}, remove_unused={{ branch_swim_upgrade_remove_unused }}"
           - "A run without --tags setup ACTIVATES THE IMAGE AND RELOADS these edges."

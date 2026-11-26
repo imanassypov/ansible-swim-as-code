@@ -1,0 +1,81 @@
+---
+# Day-0 for one edge (loop_var: edge, a network.yaml edges[] entry).
+- name: "{{ edge.name }}: read its state in {{ branch_sdwan_cleanup_baseline_group }}"
+  catalystwan_config_group:
+    manager_credentials: "{{ branch_sdwan_cleanup_manager_credentials }}"
+    name: "{{ branch_sdwan_cleanup_baseline_group }}"
+  register: branch_sdwan_cleanup_group
+
+# Skipped once the edge is In Sync in the baseline with the hostname and site ID
+# from the data model (a renamed or renumbered edge is redeployed).
+- name: "{{ edge.name }}: move back to {{ branch_sdwan_cleanup_baseline_group }} and deploy (removes the service VPNs)"
+  vars:
+    _device: "{{ branch_sdwan_cleanup_device_by_ip[edge.system_ip] }}"
+  when: >-
+    branch_sdwan_cleanup_group.device_status.get(_device.uuid, '') != 'In Sync'
+    or _device.host_name != edge.name
+    or (_device.site_id | int) != (edge.site_id | int)
+  block:
+    - name: "{{ edge.name }}: release it from the day-1 config group"
+      catalystwan_config_group:
+        manager_credentials: "{{ branch_sdwan_cleanup_manager_credentials }}"
+        name: "{{ branch_sdwan_cleanup_baseline_group }}"
+        state: present
+        release_devices:
+          - "{{ branch_sdwan_cleanup_uuid_by_ip[edge.system_ip] }}"
+
+    # Same baseline variables as day-1 (the baseline profiles are the ones day-1 shares).
+    # Every edge shares the baseline group, and Manager refuses a new association while
+    # the previous edge's group deploy is still finishing (GNGRP0017): retry until it
+    # is accepted.
+    - name: "{{ edge.name }}: associate, set the baseline variables and deploy"
+      cisco.catalystwan.config_group_deployment:
+        manager_credentials: "{{ branch_sdwan_cleanup_manager_credentials }}"
+        config_group_id: "{{ branch_sdwan_cleanup_baseline.id }}"
+        edge_device_variables:
+          - uuid: "{{ branch_sdwan_cleanup_uuid_by_ip[edge.system_ip] }}"
+            system_ip: "{{ edge.system_ip }}"
+            host_name: "{{ edge.name }}"
+            site_id: "{{ edge.site_id }}"
+            pseudo_commit_timer: "{{ branch_sdwan_cleanup_pseudo_commit_timer }}"
+            ipv6_strict_control: "{{ branch_sdwan_cleanup_ipv6_strict_control }}"
+            aaa_password: "{{ branch_sdwan_cleanup_edge_admin_password }}"
+            vpn0_gi1_inet_ip: "{{ edge.transport.inet.ip | ansible.utils.ipaddr('address') }}"
+            vpn0_gi1_inet_mask: "{{ edge.transport.inet.ip | ansible.utils.ipaddr('netmask') }}"
+            vpn0_gi2_mpls_ip: "{{ edge.transport.mpls.ip | ansible.utils.ipaddr('address') }}"
+            vpn0_gi2_mpls_mask: "{{ edge.transport.mpls.ip | ansible.utils.ipaddr('netmask') }}"
+            vpn512_mgmt_ip: "{{ edge.mgmt_ip }}"
+            vpn512_mgmt_mask: "{{ ('0.0.0.0/' ~ branch_sdwan_cleanup_mgmt_prefix_length) | ansible.utils.ipaddr('netmask') }}"
+      register: branch_sdwan_cleanup_deploy
+      until: branch_sdwan_cleanup_deploy is succeeded
+      retries: "{{ branch_sdwan_cleanup_deploy_retries }}"
+      delay: "{{ branch_sdwan_cleanup_deploy_delay }}"
+      no_log: true
+
+    - name: "{{ edge.name }}: wait until the configuration is in sync"
+      catalystwan_config_group:
+        manager_credentials: "{{ branch_sdwan_cleanup_manager_credentials }}"
+        name: "{{ branch_sdwan_cleanup_baseline_group }}"
+      register: branch_sdwan_cleanup_status
+      until: >-
+        (branch_sdwan_cleanup_status.device_status | default({})).get(branch_sdwan_cleanup_uuid_by_ip[edge.system_ip], '')
+        == 'In Sync'
+      retries: "{{ branch_sdwan_cleanup_sync_retries }}"
+      delay: "{{ branch_sdwan_cleanup_sync_delay }}"
+
+- name: "{{ edge.name }}: delete config group {{ edge.config_group }} and its service profile"
+  catalystwan_config_group:
+    manager_credentials: "{{ branch_sdwan_cleanup_manager_credentials }}"
+    name: "{{ edge.config_group }}"
+    state: absent
+    delete_profiles:
+      - "{{ edge.config_group ~ branch_sdwan_cleanup_service_profile_suffix }}"
+  register: branch_sdwan_cleanup_deleted
+
+- name: "{{ edge.name }}: day-0"
+  ansible.builtin.debug:
+    msg: >-
+      {{ edge.name }} ({{ edge.system_ip }}) is In Sync in {{ branch_sdwan_cleanup_baseline_group }}
+      (no service VPNs); {{ edge.config_group }} removed
+      {%- if branch_sdwan_cleanup_deleted.deleted_profiles | length > 0 %}
+      with {{ branch_sdwan_cleanup_deleted.deleted_profiles | map(attribute='name') | join(', ') }}{% endif %}.

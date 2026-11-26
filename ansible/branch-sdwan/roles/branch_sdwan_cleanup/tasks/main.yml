@@ -1,0 +1,55 @@
+---
+# tasks file for branch_sdwan_cleanup
+#
+# Returns the branch SD-WAN edges to day-0, the frozen baseline day-1 builds on:
+# 1 read the WAN edges and require each target edge onboarded
+# 2 require the baseline config group
+# 3 per edge (edge.yml): move the edge back to the baseline group and deploy it
+#   (removes the service VPNs), wait for In Sync, then delete its day-1 config
+#   group and service profile
+
+- name: Read the WAN edges from SD-WAN Manager
+  cisco.catalystwan.devices_info:
+    manager_credentials: "{{ branch_sdwan_cleanup_manager_credentials }}"
+    device_category: vedges
+  register: branch_sdwan_cleanup_devices
+
+- name: Map system IPs to device UUIDs and devices
+  ansible.builtin.set_fact:
+    branch_sdwan_cleanup_uuid_by_ip: >-
+      {{ branch_sdwan_cleanup_devices.devices | selectattr('system_ip', 'truthy')
+         | items2dict(key_name='system_ip', value_name='uuid') }}
+    branch_sdwan_cleanup_device_by_ip: >-
+      {{ branch_sdwan_cleanup_devices.devices | selectattr('system_ip', 'truthy')
+         | map(attribute='system_ip') | zip(branch_sdwan_cleanup_devices.devices | selectattr('system_ip', 'truthy'))
+         | community.general.dict }}
+
+- name: Require every edge onboarded
+  ansible.builtin.assert:
+    that: item.system_ip in branch_sdwan_cleanup_uuid_by_ip
+    fail_msg: "{{ item.name }} ({{ item.system_ip }}) is not onboarded on SD-WAN Manager."
+    quiet: true
+  loop: "{{ branch_sdwan_cleanup_edges }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Read the baseline config group
+  catalystwan_config_group:
+    manager_credentials: "{{ branch_sdwan_cleanup_manager_credentials }}"
+    name: "{{ branch_sdwan_cleanup_baseline_group }}"
+  register: branch_sdwan_cleanup_baseline
+
+- name: Require the baseline config group
+  ansible.builtin.assert:
+    that: branch_sdwan_cleanup_baseline.exists
+    fail_msg: >-
+      Config group {{ branch_sdwan_cleanup_baseline_group }} is missing: the lab was not
+      restored from the frozen baseline (see the branch-sdwan README).
+    quiet: true
+
+- name: Return each edge to day-0
+  ansible.builtin.include_tasks: edge.yml
+  loop: "{{ branch_sdwan_cleanup_edges }}"
+  loop_control:
+    loop_var: edge
+    label: "{{ edge.name }}"

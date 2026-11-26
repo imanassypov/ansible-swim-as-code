@@ -8,7 +8,7 @@ The Ansible automation is organized by domain and function:
 | [campus-swim/](campus-swim/README.md) | Catalyst Center software image management (SWIM) for the campus sites; run from `campus-swim/` |
 | [dc-swim/](dc-swim/README.md) | Nexus Dashboard software image management (SWIM) for the DC fabric; run from `dc-swim/` |
 | [dc-evpn/](dc-evpn/README.md) | Nexus Dashboard automation for the NX-OSv data-center VXLAN EVPN fabric and its IP Core handoff |
-| [branch-sdwan/](branch-sdwan/README.md) | SD-WAN Manager day-1 (service VPNs) for the branch SD-WAN edges; run from `branch-sdwan/` |
+| [branch-sdwan/](branch-sdwan/README.md) | SD-WAN Manager day-1 (service VPNs) for the branch SD-WAN edges, and cleanup back to day-0; run from `branch-sdwan/` |
 | [branch-swim/](branch-swim/README.md) | SD-WAN Manager software image management (SWIM) for the branch SD-WAN edges; run from `branch-swim/` |
 
 Shared project data models live in [data-models/](../data-models/).
