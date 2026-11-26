@@ -40,6 +40,32 @@ Each backup folder contains:
 | `topology.yaml` | CML topology of the SD-WAN nodes with configs extracted from the running nodes |
 | `manager_configs/` | Sastre export of SD-WAN Manager: `config_groups/` (groups, associations, variable values), `feature_profiles/`, `feature_templates/`, `device_templates/`, `policy_lists/`, `certificates/`, `inventory/`, `server_info.json`, `mrf.json` |
 
+## Python environment
+
+The pipelines share one environment on the script server (`~/tecops-venv`, from
+[`ansible/requirements.txt`](../../requirements.txt)). These scripts do not use
+it: they run **on the workstation** next to the git-ignored backups (which are
+never synced to the script server), and they need csdwan, which is not an
+Ansible pipeline dependency.
+
+On first run, `_common.sh` creates `./.venv` with `python3 -m venv` and installs
+[`requirements.txt`](requirements.txt). The file is fully pinned because
+`catalyst-sdwan-lab==3.2.1` imports `httpx`, and `virl2_client` 2.11+ replaced
+it with `httpx2`; `virl2_client==2.10.1` is the key pin.
+
+To rebuild it (for example after a Python upgrade, or after a
+`ModuleNotFoundError`):
+
+```bash
+cd ansible/branch-sdwan/backups
+rm -rf .venv
+./restore.sh --check     # recreates .venv from requirements.txt
+```
+
+To move to a newer csdwan, install it into a scratch venv, confirm
+`./backup.sh --check` and `./restore.sh --check` pass, then replace the pins with
+that venv's `pip freeze`.
+
 ## Settings
 
 Both scripts read `~/.csdwan/lab.env` (mode 0600, outside the repository;
