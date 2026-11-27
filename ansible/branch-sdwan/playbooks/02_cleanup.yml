@@ -5,7 +5,7 @@
 # DISRUPTIVE: removes the service VPNs (red/green/blue) from the edges, so the
 # branch LAN clients lose connectivity. It does nothing unless you confirm.
 #
-# For each edge in data-models/branch-sdwan/network.yaml: move it back to the
+# For each edge in data-models/branch-sdwan/ (edges/*.yaml): move it back to the
 # frozen baseline config group (branch_sdwan_baseline: VPN 0 transport, VPN 512
 # management, system, cli), deploy it and wait until it is In Sync, then delete
 # its day-1 config group and that group's service profile. The baseline's shared
@@ -46,17 +46,16 @@
           vault.yml.example and encrypt it (README "Set up the vaults").
         quiet: true
 
-    - name: Load the network data model
-      ansible.builtin.include_vars:
-        file: "{{ branch_sdwan_model_file }}"
-        name: _branch_sdwan_model
+    - name: Assemble the branch SD-WAN data model (data-models/branch-sdwan/)
+      ansible.builtin.include_role:
+        name: branch_sdwan_model
 
     - name: Select the edges
       ansible.builtin.set_fact:
         _branch_sdwan_targets: >-
-          {{ _branch_sdwan_model.branch_sdwan.edges
+          {{ branch_sdwan_model.branch_sdwan.edges
              if branch_sdwan_edges | length == 0 else
-             _branch_sdwan_model.branch_sdwan.edges
+             branch_sdwan_model.branch_sdwan.edges
              | selectattr('name', 'in', branch_sdwan_edges.split(',')) | list }}
 
     - name: Validate the data model
@@ -66,7 +65,7 @@
           - _branch_sdwan_targets | rejectattr('config_group', 'defined') | list | length == 0
           - _branch_sdwan_targets | rejectattr('transport', 'defined') | list | length == 0
         fail_msg: >-
-          network.yaml problem: {{ 'no edge matches -e branch_sdwan_edges=' ~ branch_sdwan_edges
+          branch-sdwan data model problem: {{ 'no edge matches -e branch_sdwan_edges=' ~ branch_sdwan_edges
           if _branch_sdwan_targets | length == 0 else 'every edge needs config_group and transport' }}
         quiet: true
 
@@ -74,7 +73,7 @@
       ansible.builtin.set_fact:
         branch_sdwan_cleanup_manager_credentials: "{{ sdwan_manager_credentials }}"
         branch_sdwan_cleanup_edges: "{{ _branch_sdwan_targets }}"
-        branch_sdwan_cleanup_mgmt_prefix_length: "{{ _branch_sdwan_model.branch_sdwan.management.prefix_length }}"
+        branch_sdwan_cleanup_mgmt_prefix_length: "{{ branch_sdwan_model.branch_sdwan.management.prefix_length }}"
         branch_sdwan_cleanup_edge_admin_password: "{{ sdwan_edge_admin_password }}"
       no_log: true
 

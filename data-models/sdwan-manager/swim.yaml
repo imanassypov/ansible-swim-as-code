@@ -13,7 +13,7 @@ sdwan_manager:
     # (/var/www/sdwan-images, bootstrap --tags image_server). The edges' software
     # installer downloads in VPN 0 (not VPN 512): the frozen baseline routes
     # 198.18.128.50/32 in VPN 0 via the lab Gateway's INET side (172.16.1.254),
-    # which NATs it out through CML. See data-models/branch-sdwan/network.yaml.
+    # which NATs it out through CML. See data-models/branch-sdwan/fabric.yaml.
     remote_server:
       name: script-server-sdwan-images
       host: 198.18.128.50
@@ -29,7 +29,7 @@ sdwan_manager:
           image_file: c8000v-universalk9.17.18.05.SPA.bin
 
     # Each upgrade targets edges by site ID: `regions` (names from
-    # data-models/branch-sdwan/network.yaml: hq 1-99, east 100-199, central 200-299,
+    # data-models/branch-sdwan/regions.yaml: hq 1-99, east 100-199, central 200-299,
     # west 300-399) and/or explicit `site_ranges` ({from, to}). The playbook runs one
     # enabled upgrade (pick another with -e branch_swim_upgrade=<name>) and can narrow
     # it to some of its regions with -e branch_swim_regions=east.

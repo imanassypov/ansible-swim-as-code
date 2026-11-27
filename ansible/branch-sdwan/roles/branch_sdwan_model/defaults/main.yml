@@ -1,0 +1,6 @@
+---
+# defaults file for branch_sdwan_model
+
+# Required input: the directory of the functional data model files
+# (data-models/branch-sdwan/), set in each pipeline's inventory.
+#   branch_sdwan_model_dir

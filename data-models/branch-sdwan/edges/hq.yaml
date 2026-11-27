@@ -1,0 +1,45 @@
+---
+# HQ edges (site IDs 1-99): the he01 headend and its VRF-Lite handoff to the IP Core.
+# No Jinja and no secrets: the Manager credentials come from the branch-sdwan vault
+# (ansible/branch-sdwan/inventories/lab/group_vars/all/vault.yml). Every file in
+# data-models/branch-sdwan/ is rooted at branch_sdwan: and merged at run time by the
+# branch_sdwan_model role (mappings merge, lists such as edges append); see README.md.
+branch_sdwan:
+  # One file per region; the edges of every file are appended into one list.
+  # CML label = hostname. system_ip and the transport addresses were assigned by
+  # csdwan add (edge n: 10.0.0.n, 172.16.1.n, 172.16.2.n); site_id must fall in
+  # the region's range (regions.yaml). Baseline (02_cleanup.yml): hostname, site_id, mgmt_ip (VPN 512),
+  # config group branch_sdwan_baseline, cabling, the core side of each uplink.
+  # Day-1 (01_day1_service_vpns.yml): config_group, service VPN interfaces and routes.
+  edges:
+    - name: he01
+      role: headend
+      system_ip: 10.0.0.1
+      site_id: 1
+      mgmt_interface: GigabitEthernet4
+      mgmt_ip: 198.18.1.135
+      # Transport (VPN 0, set by csdwan add; the config group variables repeat them).
+      transport:
+        inet: {interface: GigabitEthernet1, ip: 172.16.1.1/24}
+        mpls: {interface: GigabitEthernet2, ip: 172.16.2.1/24}
+      config_group: branch_sdwan_headend
+      # VRF-Lite handoff to the IP Core: headend odd, core even (like dc-border2).
+      # Day-1: each service VPN has a static default route to both cores,
+      # advertised to the branches through OMP. Baseline: the cores route the
+      # branch LAN aggregate back to he01 (static routes in core startup config).
+      uplinks:
+        - interface: GigabitEthernet5
+          peer: core1
+          peer_interface: Ethernet1/8
+          vrfs:
+            red: {ip: 198.19.6.1/30, peer_ip: 198.19.6.2}
+            green: {ip: 198.19.6.5/30, peer_ip: 198.19.6.6}
+            blue: {ip: 198.19.6.9/30, peer_ip: 198.19.6.10}
+        - interface: GigabitEthernet6
+          peer: core2
+          peer_interface: Ethernet1/8
+          vrfs:
+            red: {ip: 198.19.6.13/30, peer_ip: 198.19.6.14}
+            green: {ip: 198.19.6.17/30, peer_ip: 198.19.6.18}
+            blue: {ip: 198.19.6.21/30, peer_ip: 198.19.6.22}
+      # Reserved for an untagged global-table link per core: 198.19.6.24/30, 198.19.6.28/30.

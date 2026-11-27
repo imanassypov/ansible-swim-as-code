@@ -1,5 +1,5 @@
 ---
-# Day-0 for one edge (loop_var: edge, a network.yaml edges[] entry).
+# Day-0 for one edge (loop_var: edge, a data model edges[] entry).
 - name: "{{ edge.name }}: read its state in {{ branch_sdwan_cleanup_baseline_group }}"
   catalystwan_config_group:
     manager_credentials: "{{ branch_sdwan_cleanup_manager_credentials }}"

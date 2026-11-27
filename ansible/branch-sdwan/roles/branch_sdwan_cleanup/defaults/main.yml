@@ -1,10 +1,10 @@
 ---
 # defaults file for branch_sdwan_cleanup
 
-# Required inputs (mapped from data-models/branch-sdwan/network.yaml by the playbook):
+# Required inputs (mapped from the data-models/branch-sdwan/ model by the playbook):
 #   branch_sdwan_cleanup_manager_credentials  cisco.catalystwan manager_credentials dict
-#   branch_sdwan_cleanup_edges                network.yaml edges[] entries to return to day-0
-#   branch_sdwan_cleanup_mgmt_prefix_length   network.yaml management.prefix_length
+#   branch_sdwan_cleanup_edges                edges[] entries (edges/*.yaml) to return to day-0
+#   branch_sdwan_cleanup_mgmt_prefix_length   management.prefix_length (fabric.yaml)
 #   branch_sdwan_cleanup_edge_admin_password  edge local admin password (vault)
 
 # Config group holding the frozen baseline (day-0) profiles; each edge returns to it.

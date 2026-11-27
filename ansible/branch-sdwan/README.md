@@ -2,7 +2,7 @@
 
 **Playbooks:** [`playbooks/01_day1_service_vpns.yml`](playbooks/01_day1_service_vpns.yml) (build), [`playbooks/02_cleanup.yml`](playbooks/02_cleanup.yml) (back to day-0)  
 **Roles:** [`roles/branch_sdwan_day1/`](roles/branch_sdwan_day1/README.md), [`roles/branch_sdwan_cleanup/`](roles/branch_sdwan_cleanup/README.md)  
-**Data model:** [`data-models/branch-sdwan/network.yaml`](../../data-models/branch-sdwan/network.yaml)  
+**Data model:** [`data-models/branch-sdwan/`](../../data-models/branch-sdwan/README.md) (functional files, assembled at run time)
 **Lab topology:** [`data-models/cml/ansible-swim-as-code-v17.yaml`](../../data-models/cml/ansible-swim-as-code-v17.yaml)  
 **SWIM:** [branch-swim](../branch-swim/)
 
@@ -22,7 +22,7 @@ Manager.
 ## Regions and site IDs
 
 Sites are numbered by region; [branch-swim](../branch-swim/README.md) targets
-upgrades by these ranges (`regions` in `network.yaml`):
+upgrades by these ranges (`regions.yaml`):
 
 | Region | Site IDs | Branch LAN block | Edges |
 |---|---|---|---|
@@ -116,9 +116,11 @@ Run from `ansible/branch-sdwan/` on the script server.
 
 | Path | Purpose |
 |---|---|
-| `playbooks/01_day1_service_vpns.yml` | Validates `network.yaml`, maps it onto the role's variables, runs the role (`-e branch_sdwan_edges=he01` limits the edges) |
+| `playbooks/01_day1_service_vpns.yml` | Assembles and validates the data model, maps it onto the role's variables, runs the role (`-e branch_sdwan_edges=he01` limits the edges) |
 | `playbooks/02_cleanup.yml` | **Disruptive, needs `-e branch_sdwan_cleanup_confirm=CLEANUP_OK`.** Returns the edges to day-0 (`-e branch_sdwan_edges=he01` limits the edges) |
 | `roles/branch_sdwan_cleanup/` | Per edge: move it back to `branch_sdwan_baseline` and deploy (removes the service VPNs), wait for `In Sync`, delete its day-1 config group and service profile ([role README](roles/branch_sdwan_cleanup/README.md)) |
+| `roles/branch_sdwan_model/` | Assembles and validates the functional data model files in `data-models/branch-sdwan/` ([role README](roles/branch_sdwan_model/README.md)); branch-swim uses it too |
+| `playbooks/render_data_model.yml` | Prints the assembled data model (read-only) |
 | `roles/branch_sdwan_day1/` | Day-1 per edge: create the config group with its service profile, share the baseline profiles, release and deploy, wait for `In Sync` ([role README](roles/branch_sdwan_day1/README.md)); service profile template in `templates/service_profile.yml.j2` |
 | `library/catalystwan_config_group.py` | Local module on the collection's SDK session: config group lookup by name and sync status, profile sharing, device release, delete with the group's unshared feature profiles |
 | `ansible.cfg` | Selects this inventory, `roles/` and `library/` |
@@ -166,7 +168,7 @@ troubleshooting.
    `.venv/bin/csdwan add <n> edges 17.15.06 --lab "$LAB_NAME"` (the serial file
    has 3 spare C8000V entries). csdwan names them `EdgeNN` (system IP 10.0.0.NN)
    and cables only Gi1/Gi2.
-2. Add each edge to `network.yaml` (name, `site_id` in its region,
+2. Add each edge to its region's `edges/<region>.yaml` (name, `site_id` in its region,
    `mgmt_ip` from `.142-.149`, LAN `/27`s by the rule above, `config_group`).
 3. In CML, **before the edge's interfaces are needed**: a CML VM only gets the
    NICs that are cabled when it first boots, and csdwan has already booted it.

@@ -40,9 +40,9 @@ Role Variables
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `branch_sdwan_day1_manager_credentials` | yes | | cisco.catalystwan `manager_credentials` (url, port, username, password) |
-| `branch_sdwan_day1_edges` | yes | | `network.yaml` `edges[]` entries to configure |
-| `branch_sdwan_day1_service_vpns` | yes | | `network.yaml` `service_vpns` |
-| `branch_sdwan_day1_mgmt_prefix_length` | yes | | `network.yaml` `management.prefix_length` |
+| `branch_sdwan_day1_edges` | yes | | `edges[]` entries (`edges/*.yaml`) to configure |
+| `branch_sdwan_day1_service_vpns` | yes | | `service_vpns` (`service-vpns.yaml`) |
+| `branch_sdwan_day1_mgmt_prefix_length` | yes | | `management.prefix_length` (`fabric.yaml`) |
 | `branch_sdwan_day1_edge_admin_password` | yes | | Edge local admin password (`aaa_password`) |
 | `branch_sdwan_day1_baseline_group` | no | `branch_sdwan_baseline` | Config group with the baseline profiles |
 | `branch_sdwan_day1_shared_profile_types` | no | system, transport, cli, policy-object | Baseline profile types shared into each group |

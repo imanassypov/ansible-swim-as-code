@@ -1,0 +1,80 @@
+---
+# Assembles the branch SD-WAN data model from the functional YAML files under
+# branch_sdwan_model_dir (fabric.yaml, regions.yaml, service-vpns.yaml,
+# edges/<region>.yaml, ...). Every file is rooted at branch_sdwan:; files are
+# deep-merged in path order (mappings merge key by key, lists such as edges
+# append), then cross-checked. Result: branch_sdwan_model = {branch_sdwan: {...}}.
+
+- name: Require branch_sdwan_model_dir
+  ansible.builtin.assert:
+    that: branch_sdwan_model_dir is defined and branch_sdwan_model_dir | length > 0
+    fail_msg: Set branch_sdwan_model_dir in the inventory (data-models/branch-sdwan).
+    quiet: true
+
+- name: Find the functional data model files
+  ansible.builtin.find:
+    paths: "{{ branch_sdwan_model_dir }}"
+    patterns: ["*.yaml", "*.yml"]
+    recurse: true
+  register: _branch_sdwan_model_files
+
+- name: Require at least one data model file
+  ansible.builtin.assert:
+    that: _branch_sdwan_model_files.files | length > 0
+    fail_msg: "No *.yaml data model files found in {{ branch_sdwan_model_dir }}."
+    quiet: true
+
+- name: Merge the functional data model files
+  ansible.builtin.set_fact:
+    branch_sdwan_model: >-
+      {%- set ns = namespace(m={}) -%}
+      {%- for f in _branch_sdwan_model_files.files | map(attribute='path') | sort -%}
+        {%- set ns.m = ns.m | combine(lookup('ansible.builtin.file', f) | from_yaml | default({}, true),
+                                      recursive=True, list_merge='append') -%}
+      {%- endfor -%}
+      {{ ns.m }}
+
+- name: Cross-check the assembled model
+  ansible.builtin.assert:
+    that:
+      - _bs.edges | default([]) | length > 0
+      - _bs.regions | default([]) | length > 0
+      - _bs.service_vpns | default([]) | length > 0
+      - _dups.names | length == 0
+      - _dups.site_ids | length == 0
+      - _dups.system_ips | length == 0
+      - _dups.mgmt_ips | length == 0
+      - _dups.regions | length == 0
+      - _outside | length == 0
+    fail_msg: >-
+      Branch SD-WAN data model problem in {{ branch_sdwan_model_dir }}:
+      edges/regions/service_vpns must not be empty; duplicate edge names {{ _dups.names }},
+      site IDs {{ _dups.site_ids }}, system IPs {{ _dups.system_ips }}, management IPs
+      {{ _dups.mgmt_ips }}, region names {{ _dups.regions }}; edges whose site_id is in no
+      region or in more than one: {{ _outside }}.
+    quiet: true
+  vars:
+    _bs: "{{ branch_sdwan_model.branch_sdwan | default({}) }}"
+    _edges: "{{ _bs.edges | default([]) }}"
+    _dups:
+      names: "{{ _edges | map(attribute='name') | community.general.counter | dict2items | selectattr('value', '>', 1) | map(attribute='key') | list }}"
+      site_ids: "{{ _edges | map(attribute='site_id') | community.general.counter | dict2items | selectattr('value', '>', 1) | map(attribute='key') | list }}"
+      system_ips: "{{ _edges | map(attribute='system_ip') | community.general.counter | dict2items | selectattr('value', '>', 1) | map(attribute='key') | list }}"
+      mgmt_ips: "{{ _edges | map(attribute='mgmt_ip') | community.general.counter | dict2items | selectattr('value', '>', 1) | map(attribute='key') | list }}"
+      regions: "{{ _bs.regions | default([]) | map(attribute='name') | community.general.counter | dict2items | selectattr('value', '>', 1) | map(attribute='key') | list }}"
+    _outside: >-
+      {%- set out = [] -%}
+      {%- for e in _edges -%}
+        {%- set hits = _bs.regions | default([]) | selectattr('site_ids.from', 'le', e.site_id | int)
+                       | selectattr('site_ids.to', 'ge', e.site_id | int) | list -%}
+        {%- if hits | length != 1 -%}{%- set _ = out.append(e.name ~ ' (' ~ e.site_id ~ ')') -%}{%- endif -%}
+      {%- endfor -%}
+      {{ out }}
+
+- name: Show the assembled model summary
+  ansible.builtin.debug:
+    msg: >-
+      {{ _branch_sdwan_model_files.files | length }} files,
+      {{ branch_sdwan_model.branch_sdwan.edges | length }} edges
+      ({{ branch_sdwan_model.branch_sdwan.edges | map(attribute='name') | join(', ') }}),
+      regions {{ branch_sdwan_model.branch_sdwan.regions | map(attribute='name') | join(', ') }}

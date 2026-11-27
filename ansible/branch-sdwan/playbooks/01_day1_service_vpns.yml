@@ -3,7 +3,7 @@
 # 01_day1_service_vpns.yml  —  Branch SD-WAN day-1: service VPNs per data model
 # =============================================================================
 # Builds one SD-WAN Manager config group per edge from
-# data-models/branch-sdwan/network.yaml: the frozen baseline's shared profiles
+# data-models/branch-sdwan/ (functional files): the frozen baseline's shared profiles
 # (branch_sdwan_baseline) plus a service profile with service_vpns as LAN VPNs
 # (headend: dot1q subinterfaces to the IP Core and a default route to both cores;
 # branch: one LAN interface per VRF). Each edge then moves to its group and is
@@ -34,31 +34,30 @@
           vault.yml.example and encrypt it (README "Set up the vaults").
         quiet: true
 
-    - name: Load the network data model
-      ansible.builtin.include_vars:
-        file: "{{ branch_sdwan_model_file }}"
-        name: _branch_sdwan_model
+    - name: Assemble the branch SD-WAN data model (data-models/branch-sdwan/)
+      ansible.builtin.include_role:
+        name: branch_sdwan_model
 
     - name: Select the edges
       ansible.builtin.set_fact:
         _branch_sdwan_targets: >-
-          {{ _branch_sdwan_model.branch_sdwan.edges
+          {{ branch_sdwan_model.branch_sdwan.edges
              if branch_sdwan_edges | length == 0 else
-             _branch_sdwan_model.branch_sdwan.edges
+             branch_sdwan_model.branch_sdwan.edges
              | selectattr('name', 'in', branch_sdwan_edges.split(',')) | list }}
 
     - name: Validate the data model
       ansible.builtin.assert:
         that:
           - _branch_sdwan_targets | length > 0
-          - _branch_sdwan_model.branch_sdwan.service_vpns | default([]) | length > 0
+          - branch_sdwan_model.branch_sdwan.service_vpns | default([]) | length > 0
           - _branch_sdwan_targets | rejectattr('config_group', 'defined') | list | length == 0
           - _branch_sdwan_targets | rejectattr('transport', 'defined') | list | length == 0
           - >-
             _branch_sdwan_targets | rejectattr('uplinks', 'defined')
             | rejectattr('lan_interfaces', 'defined') | list | length == 0
         fail_msg: >-
-          network.yaml problem: {{ 'no edge matches -e branch_sdwan_edges=' ~ branch_sdwan_edges
+          branch-sdwan data model problem: {{ 'no edge matches -e branch_sdwan_edges=' ~ branch_sdwan_edges
           if _branch_sdwan_targets | length == 0 else
           'every edge needs config_group, transport and uplinks (headend) or lan_interfaces (branch), and service_vpns must not be empty' }}
         quiet: true
@@ -67,8 +66,8 @@
       ansible.builtin.set_fact:
         branch_sdwan_day1_manager_credentials: "{{ sdwan_manager_credentials }}"
         branch_sdwan_day1_edges: "{{ _branch_sdwan_targets }}"
-        branch_sdwan_day1_service_vpns: "{{ _branch_sdwan_model.branch_sdwan.service_vpns }}"
-        branch_sdwan_day1_mgmt_prefix_length: "{{ _branch_sdwan_model.branch_sdwan.management.prefix_length }}"
+        branch_sdwan_day1_service_vpns: "{{ branch_sdwan_model.branch_sdwan.service_vpns }}"
+        branch_sdwan_day1_mgmt_prefix_length: "{{ branch_sdwan_model.branch_sdwan.management.prefix_length }}"
         branch_sdwan_day1_edge_admin_password: "{{ sdwan_edge_admin_password }}"
       no_log: true
 

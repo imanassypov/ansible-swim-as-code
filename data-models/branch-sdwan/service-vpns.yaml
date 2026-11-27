@@ -1,0 +1,14 @@
+---
+# Service VPNs (VRFs) every edge carries on day-1.
+# No Jinja and no secrets: the Manager credentials come from the branch-sdwan vault
+# (ansible/branch-sdwan/inventories/lab/group_vars/all/vault.yml). Every file in
+# data-models/branch-sdwan/ is rooted at branch_sdwan: and merged at run time by the
+# branch_sdwan_model role (mappings merge, lists such as edges append); see README.md.
+branch_sdwan:
+  # Service VPNs carried over SD-WAN: the IP Core VRFs, with the same dot1q tags
+  # as the core1/core2 handoffs to the campus spines and DC borders. lan_offset:
+  # the VPN's /27 inside each branch site /24.
+  service_vpns:
+    - {vrf: red, vpn: 10, dot1q: 2, lan_offset: 0}
+    - {vrf: green, vpn: 20, dot1q: 3, lan_offset: 32}
+    - {vrf: blue, vpn: 30, dot1q: 4, lan_offset: 64}

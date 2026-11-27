@@ -1,0 +1,53 @@
+---
+# Branch SD-WAN fabric: lab, VPN 512 management, VPN 0 transport routes and
+# the control plane. Read by ansible/branch-sdwan and ansible/branch-swim.
+#
+# Built in steps:
+#   1. csdwan (cisco-open/sdwan-lab-deployment-tool) builds a standalone CML lab
+#      (lab.build_lab) with the control plane and onboards the edges; more edges
+#      are added later with `csdwan add <n> edges <version>`.
+#   2. BASELINE (day-0), frozen into the lab (CML topology v17, csdwan backup in
+#      ansible/branch-sdwan/backups/): VPN 0 transport, VPN 512 management, cabling,
+#      IP Core side of the he01 handoff. The edges sit in config group
+#      branch_sdwan_baseline; 02_cleanup.yml (re)applies the hostname, site ID and
+#      management address below to every edge there.
+#   3. DAY-1, the branch-sdwan pipeline (cisco.catalystwan): service VPNs.
+#
+# Fixed by csdwan (not configurable, listed for reference):
+#   VPN0 172.16.0.0/24 (Gateway .254), INET 172.16.1.0/24, MPLS 172.16.2.0/24,
+#   controller system IPs 100.0.0.x, edge n: system IP 10.0.0.n / site n,
+#   INET Gi1 172.16.1.n, MPLS Gi2 172.16.2.n.
+#
+# No Jinja and no secrets: the Manager credentials come from the branch-sdwan vault
+# (ansible/branch-sdwan/inventories/lab/group_vars/all/vault.yml). Every file in
+# data-models/branch-sdwan/ is rooted at branch_sdwan: and merged at run time by the
+# branch_sdwan_model role (mappings merge, lists such as edges append); see README.md.
+branch_sdwan:
+  lab:
+    build_lab: SDWAN-SWIM
+    target_lab: BGP EVPN Campus
+    controller_version: 20.18.5
+    edge_boot_version: 17.15.06
+
+  # BASELINE (staged once, frozen into the CML lab; not applied by a pipeline):
+  # VPN 512 on every SD-WAN node, on the shared CML management network
+  # (dc-mgmt-sw / external connector bridge1). 198.18.1.130-.149 is reserved for
+  # SD-WAN: .130 second Manager, .131-.133 controllers, .134 Gateway, .135 he01,
+  # .136-.141 branch edges, .142-.149 future edges.
+  management:
+    vpn: 512
+    prefix_length: 24
+    gateway: 198.18.1.1
+    dns: 198.18.133.1
+
+  # Baseline (transport profile branch_sdwan_wan, VPN 0): besides csdwan's ECMP
+  # default route via the Gateway (INET 172.16.1.254, MPLS 172.16.2.254), a host
+  # route to the script server via INET only, where the Gateway NATs out through
+  # CML. The edges' software installer downloads branch-swim images over it.
+  transport_routes:
+    - {prefix: 198.18.128.50/32, next_hop: 172.16.1.254, purpose: script server image store (branch-swim)}
+
+  controllers:
+    - {name: Manager01, type: manager, system_ip: 100.0.0.1, mgmt_interface: eth0, mgmt_ip: 198.18.1.131}
+    - {name: Validator01, type: validator, system_ip: 100.0.0.201, mgmt_interface: eth0, mgmt_ip: 198.18.1.132}
+    - {name: Controller01, type: controller, system_ip: 100.0.0.101, mgmt_interface: eth0, mgmt_ip: 198.18.1.133}

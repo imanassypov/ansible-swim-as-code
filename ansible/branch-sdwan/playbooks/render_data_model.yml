@@ -1,0 +1,14 @@
+---
+# Prints the branch SD-WAN data model assembled from data-models/branch-sdwan/
+# (functional files merged and validated by the branch_sdwan_model role).
+# Read-only; no SD-WAN Manager calls.
+#   ansible-playbook playbooks/render_data_model.yml
+- name: Render the branch SD-WAN data model
+  hosts: sdwan_manager
+  gather_facts: false
+  roles:
+    - role: branch_sdwan_model
+  tasks:
+    - name: Show the assembled model
+      ansible.builtin.debug:
+        var: branch_sdwan_model

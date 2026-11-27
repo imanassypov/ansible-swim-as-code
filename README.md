@@ -8,7 +8,7 @@ pipeline:
 |---|---|---|---|
 | Campus (Catalyst 9000 BGP EVPN) | Cisco Catalyst Center | [ansible/campus-evpn](ansible/campus-evpn/README.md) (build), [ansible/campus-swim](ansible/campus-swim/README.md) (SWIM) | [data-models/catalyst-center](data-models/catalyst-center/README.md) (functional YAML models), [data-models/campus-evpn](data-models/campus-evpn/README.md) (templates) |
 | Data center (VXLAN EVPN) | Cisco Nexus Dashboard | [ansible/dc-evpn](ansible/dc-evpn/README.md) (build), [ansible/dc-swim](ansible/dc-swim/README.md) (SWIM) | [data-models/dc-evpn](data-models/dc-evpn/README.md) (Nexus as Code), [data-models/nexus-dashboard](data-models/nexus-dashboard/README.md) (SWIM) |
-| Branch (Catalyst SD-WAN, C8000v) | Cisco Catalyst SD-WAN Manager | [ansible/branch-sdwan](ansible/branch-sdwan/README.md) (day-1, cleanup to day-0), [ansible/branch-swim](ansible/branch-swim/README.md) (SWIM) | [data-models/branch-sdwan](data-models/branch-sdwan/network.yaml) (fabric), [data-models/sdwan-manager](data-models/sdwan-manager/swim.yaml) (SWIM) |
+| Branch (Catalyst SD-WAN, C8000v) | Cisco Catalyst SD-WAN Manager | [ansible/branch-sdwan](ansible/branch-sdwan/README.md) (day-1, cleanup to day-0), [ansible/branch-swim](ansible/branch-swim/README.md) (SWIM) | [data-models/branch-sdwan](data-models/branch-sdwan/README.md) (fabric), [data-models/sdwan-manager](data-models/sdwan-manager/swim.yaml) (SWIM) |
 
 Campus images are declared in the Catalyst Center data model,
 [data-models/catalyst-center/swim.yaml](data-models/catalyst-center/swim.yaml),

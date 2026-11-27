@@ -1,0 +1,19 @@
+---
+# Branch regions by site ID and the branch LAN addressing plan.
+# No Jinja and no secrets: the Manager credentials come from the branch-sdwan vault
+# (ansible/branch-sdwan/inventories/lab/group_vars/all/vault.yml). Every file in
+# data-models/branch-sdwan/ is rooted at branch_sdwan: and merged at run time by the
+# branch_sdwan_model role (mappings merge, lists such as edges append); see README.md.
+branch_sdwan:
+  # Regions by site ID: SWIM (data-models/sdwan-manager/swim.yaml) targets them,
+  # and each region owns a /18 of the branch LAN aggregate. A branch's site /24 is
+  # the region's /18 base + (site_id % 100), split into one /27 per service VPN
+  # (lan_offsets; up to 30 hosts each, 5 /27s spare): site 101 -> 10.210.1.0/24,
+  # 202 -> 10.210.66.0/24, 302 -> 10.210.130.0/24. The IP Core routes the whole
+  # aggregate to he01 in each VRF (core startup configs).
+  branch_lan_aggregate: 10.210.0.0/16
+  regions:
+    - {name: hq, description: Headquarters / SD-WAN headends, site_ids: {from: 1, to: 99}}
+    - {name: east, description: Eastern Canada, site_ids: {from: 100, to: 199}, lan_block: 10.210.0.0/18}
+    - {name: central, description: Central Canada, site_ids: {from: 200, to: 299}, lan_block: 10.210.64.0/18}
+    - {name: west, description: Western Canada, site_ids: {from: 300, to: 399}, lan_block: 10.210.128.0/18}

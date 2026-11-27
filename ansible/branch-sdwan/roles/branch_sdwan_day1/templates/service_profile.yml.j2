@@ -1,6 +1,6 @@
 {#- Service feature profile for one edge, in the SD-WAN Manager API format
     (parcel name/description/data), as cisco.catalystwan.config_groups expects.
-    Input: edge (network.yaml edges[] entry), vpns (service_vpns), profile_name.
+    Input: edge (data model edges[] entry), vpns (service_vpns), profile_name.
     Built as data and emitted as JSON (valid YAML), so layout cannot break it. -#}
 {%- macro gl(value) -%}{{ {'optionType': 'global', 'value': value} | to_json }}{%- endmacro -%}
 {%- set ns = namespace(parcels=[]) -%}

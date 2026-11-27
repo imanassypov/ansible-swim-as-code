@@ -1,0 +1,51 @@
+---
+# Central region branch edges (site IDs 200-299, LAN block 10.210.64.0/18).
+# No Jinja and no secrets: the Manager credentials come from the branch-sdwan vault
+# (ansible/branch-sdwan/inventories/lab/group_vars/all/vault.yml). Every file in
+# data-models/branch-sdwan/ is rooted at branch_sdwan: and merged at run time by the
+# branch_sdwan_model role (mappings merge, lists such as edges append); see README.md.
+branch_sdwan:
+  # One file per region; the edges of every file are appended into one list.
+  # CML label = hostname. system_ip and the transport addresses were assigned by
+  # csdwan add (edge n: 10.0.0.n, 172.16.1.n, 172.16.2.n); site_id must fall in
+  # the region's range (regions.yaml). Baseline (02_cleanup.yml): hostname, site_id, mgmt_ip (VPN 512),
+  # config group branch_sdwan_baseline, cabling, the core side of each uplink.
+  # Day-1 (01_day1_service_vpns.yml): config_group, service VPN interfaces and routes.
+  edges:
+    - name: central01
+      role: branch
+      system_ip: 10.0.0.4
+      site_id: 201
+      mgmt_interface: GigabitEthernet4
+      mgmt_ip: 198.18.1.138
+      transport:
+        inet: {interface: GigabitEthernet1, ip: 172.16.1.4/24}
+        mpls: {interface: GigabitEthernet2, ip: 172.16.2.4/24}
+      config_group: branch_sdwan_central01
+      # Site LAN 10.210.65.0/24: one /27 per service VPN, gateway .1 of each.
+      lan_interfaces:
+        red: {interface: GigabitEthernet5, ip: 10.210.65.1/27}
+        green: {interface: GigabitEthernet6, ip: 10.210.65.33/27}
+        blue: {interface: GigabitEthernet7, ip: 10.210.65.65/27}
+      # Alpine test clients (CML startup config: address, default route via the edge).
+      clients:
+        - {name: central01-red, vrf: red, ip: 10.210.65.10/27, mac: "00:00:02:01:10:10"}
+
+    - name: central02
+      role: branch
+      system_ip: 10.0.0.5
+      site_id: 202
+      mgmt_interface: GigabitEthernet4
+      mgmt_ip: 198.18.1.139
+      transport:
+        inet: {interface: GigabitEthernet1, ip: 172.16.1.5/24}
+        mpls: {interface: GigabitEthernet2, ip: 172.16.2.5/24}
+      config_group: branch_sdwan_central02
+      # Site LAN 10.210.66.0/24: one /27 per service VPN, gateway .1 of each.
+      lan_interfaces:
+        red: {interface: GigabitEthernet5, ip: 10.210.66.1/27}
+        green: {interface: GigabitEthernet6, ip: 10.210.66.33/27}
+        blue: {interface: GigabitEthernet7, ip: 10.210.66.65/27}
+      # Alpine test clients (CML startup config: address, default route via the edge).
+      clients:
+        - {name: central02-red, vrf: red, ip: 10.210.66.10/27, mac: "00:00:02:02:10:10"}

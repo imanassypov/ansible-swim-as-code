@@ -44,8 +44,8 @@ Role Variables
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `branch_sdwan_cleanup_manager_credentials` | yes | | cisco.catalystwan `manager_credentials` (url, port, username, password) |
-| `branch_sdwan_cleanup_edges` | yes | | `network.yaml` `edges[]` entries to return to day-0 |
-| `branch_sdwan_cleanup_mgmt_prefix_length` | yes | | `network.yaml` `management.prefix_length` |
+| `branch_sdwan_cleanup_edges` | yes | | `edges[]` entries (`edges/*.yaml`) to return to day-0 |
+| `branch_sdwan_cleanup_mgmt_prefix_length` | yes | | `management.prefix_length` (`fabric.yaml`) |
 | `branch_sdwan_cleanup_edge_admin_password` | yes | | Edge local admin password (`aaa_password`) |
 | `branch_sdwan_cleanup_baseline_group` | no | `branch_sdwan_baseline` | Config group the edges return to |
 | `branch_sdwan_cleanup_service_profile_suffix` | no | `_lan` | Day-1 service profile name suffix |

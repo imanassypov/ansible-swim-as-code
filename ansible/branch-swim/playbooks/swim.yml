@@ -17,7 +17,7 @@
 #   ansible-playbook playbooks/swim.yml -e branch_swim_upgrade=hq-17.18
 #
 # Targets: each upgrade names regions and/or site ID ranges; the edges are the
-# data-models/branch-sdwan/network.yaml edges whose site_id falls in them.
+# data-models/branch-sdwan/ edges whose site_id falls in them.
 #
 # Credentials: the branch-sdwan vault (Manager login, remote server account).
 # =============================================================================
@@ -35,10 +35,12 @@
         name: _branch_swim_model
       tags: [always]
 
-    - name: Load the branch network data model (edges, site IDs, regions)
-      ansible.builtin.include_vars:
-        file: "{{ branch_swim_network_file }}"
-        name: _branch_swim_network
+    # Edges, site IDs and regions from data-models/branch-sdwan/ (branch-sdwan's loader role).
+    - name: Assemble the branch SD-WAN data model (edges, site IDs, regions)
+      ansible.builtin.include_role:
+        name: branch_sdwan_model
+        apply:
+          tags: [always]
       tags: [always]
 
     - name: Select the upgrade to run
@@ -66,11 +68,11 @@
       ansible.builtin.set_fact:
         _branch_swim_unknown_regions: "{{ _requested | difference(_known) }}"
         _branch_swim_ranges: >-
-          {{ _branch_swim_network.branch_sdwan.regions | selectattr('name', 'in', _regions)
+          {{ branch_sdwan_model.branch_sdwan.regions | selectattr('name', 'in', _regions)
              | map(attribute='site_ids') | list
              + (_branch_swim_target.targets | default({})).site_ranges | default([]) }}
       vars:
-        _known: "{{ _branch_swim_network.branch_sdwan.regions | map(attribute='name') | list }}"
+        _known: "{{ branch_sdwan_model.branch_sdwan.regions | map(attribute='name') | list }}"
         _upgrade_regions: "{{ (_branch_swim_target.targets | default({})).regions | default([]) }}"
         _filter: "{{ branch_swim_regions | default('') | split(',') | select | list }}"
         _requested: "{{ _upgrade_regions + _filter }}"
@@ -81,7 +83,7 @@
       ansible.builtin.set_fact:
         _branch_swim_edges: >-
           {%- set out = [] -%}
-          {%- for e in _branch_swim_network.branch_sdwan.edges -%}
+          {%- for e in branch_sdwan_model.branch_sdwan.edges -%}
             {%- for r in _branch_swim_ranges if (r['from'] | int) <= (e.site_id | int) <= (r['to'] | int) -%}
               {%- if loop.first -%}{%- set _ = out.append(e.name) -%}{%- endif -%}
             {%- endfor -%}

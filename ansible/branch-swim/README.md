@@ -31,7 +31,7 @@ Run it from `ansible/branch-swim/` on the script server.
 | Path | Purpose |
 |---|---|
 | `ansible.cfg` | Selects this inventory and `roles/` |
-| `inventories/lab/hosts.yml` | Host `manager` (runs locally, calls SD-WAN Manager `198.18.1.131`): data model paths (`swim.yaml`, `network.yaml`), `branch_swim_upgrade`, `branch_swim_regions` |
+| `inventories/lab/hosts.yml` | Host `manager` (runs locally, calls SD-WAN Manager `198.18.1.131`): data model paths (`swim.yaml`, `data-models/branch-sdwan/`), `branch_swim_upgrade`, `branch_swim_regions` |
 | `playbooks/swim.yml` | Loads the branch-sdwan vault, validates `swim.yaml`, picks the upgrade, resolves its targets to edges by site ID, maps it onto the role's variables, runs the role |
 | `roles/branch_swim_upgrade/` | The six phases ([role README](roles/branch_swim_upgrade/README.md)) |
 
@@ -47,10 +47,10 @@ Run it from `ansible/branch-swim/` on the script server.
 | `upgrades[].name` / `enabled` | One enabled upgrade per run (or `-e branch_swim_upgrade=<name>`) |
 | `upgrades[].image` | `catalog.images[].id` to install |
 | `upgrades[].activate` / `set_default` / `remove_unused` | Phases after the install |
-| `upgrades[].targets.regions` | Region names from [`network.yaml`](../../data-models/branch-sdwan/network.yaml) `regions` (site ID ranges): `hq` 1–99, `east` 100–199, `central` 200–299, `west` 300–399 |
+| `upgrades[].targets.regions` | Region names from [`regions.yaml`](../../data-models/branch-sdwan/regions.yaml) (site ID ranges): `hq` 1–99, `east` 100–199, `central` 200–299, `west` 300–399 |
 | `upgrades[].targets.site_ranges` | Extra `{from, to}` site ID ranges |
 
-The targets resolve to every `network.yaml` edge whose `site_id` falls in one of
+The targets resolve to every data model edge (`edges/*.yaml`) whose `site_id` falls in one of
 the ranges, so a new branch is picked up by its site number alone. The lab model
 upgrades East and West (`east-west-17.18`, enabled), defines `hq-17.18` (disabled)
 for the headend, and leaves Central on 17.15.06 to show a staged rollout.

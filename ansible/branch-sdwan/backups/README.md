@@ -39,7 +39,7 @@ with fresh one-time passwords.
 > them all and csdwan injects a one-time password into each), but Manager has no
 > names or sites for the five new edges. After a restore into v17, run
 > `02_cleanup.yml` (applies every hostname, site ID and management address from
-> `network.yaml`) and delete the stale `branch_sdwan_branch` config group and its
+> the data model) and delete the stale `branch_sdwan_branch` config group and its
 > `branch_sdwan_branch_lan` profile in Manager, or take a new backup with
 > `backup.sh` once the lab is at day-0.
 
