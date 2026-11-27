@@ -1,0 +1,8 @@
+id: alpine-campus-e1000-3-23-3
+node_definition_id: alpine-campus-e1000
+description: Alpine 3.23.3 image for campus e1000 nodes
+label: Alpine 3.23.3 Campus e1000
+read_only: false
+schema_version: 0.0.1
+disk_image: alpine-base-3-23-3.qcow2
+sha256: 47befcb915d4d15a924b043a4ff6e1c524d98dcf7a45aadb73f251177ebe2230
