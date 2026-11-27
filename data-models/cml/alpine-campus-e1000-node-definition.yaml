@@ -1,0 +1,64 @@
+id: alpine-campus-e1000
+configuration:
+  generator:
+    driver: alpine
+  provisioning:
+    volume_name: cfg
+    media_type: iso
+    files:
+      - name: node.cfg
+        content: '# Campus Alpine node configuration'
+        editable: true
+device:
+  interfaces:
+    has_loopback_zero: false
+    default_count: 1
+    physical:
+      - eth0
+      - eth1
+      - eth2
+      - eth3
+    serial_ports: 1
+inherited:
+  image:
+    ram: true
+    cpus: true
+    cpu_limit: true
+    data_volume: true
+    boot_disk_size: true
+  node:
+    ram: true
+    cpus: true
+    cpu_limit: true
+    data_volume: true
+    boot_disk_size: true
+general:
+  description: Alpine Linux for campus Cat9kv links (e1000)
+  nature: server
+  read_only: false
+schema_version: 0.0.1
+sim:
+  linux_native:
+    cpus: 1
+    disk_driver: virtio
+    driver: server
+    libvirt_domain_driver: kvm
+    nic_driver: e1000
+    ram: 512
+    boot_disk_size: 16
+    video:
+      memory: 16
+    cpu_limit: 100
+boot:
+  completed:
+    - Welcome to Alpine Linux
+  timeout: 60
+pyats:
+  os: linux
+ui:
+  description: Alpine Linux with e1000 NICs for campus Cat9kv links.
+  group: Others
+  icon: server
+  label: Alpine Campus e1000
+  label_prefix: campus-alpine-
+  visible: true
