@@ -5,6 +5,7 @@ AGENTS.md
 .DS_Store
 .vscode/
 .idea/
+/Claude outputs/
 
 # Python
 __pycache__/
@@ -19,6 +20,17 @@ venv/
 # Software images (IOS-XE and NX-OS .bin, SD-WAN .qcow2, GBs each); never tracked or synced
 *.bin
 *.qcow2
+
+# Cisco Workflows Automation Remote packages (Docker Compose archive, GBs); never tracked or synced
+workflows-images/
+
+# Cisco Workflows definitions filled in with one tenant's IDs (import-ready).
+# The tracked copies in data-models/workflows/ carry placeholders instead.
+/data-models/workflows/imanassypov-workflows/
+
+# Mac-side deploy helper. It stays tracked in git; listing it here keeps
+# sync-stage-server.sh from copying itself to the script server.
+/sync-stage-server.sh
 
 # SD-WAN serial file (Smart Account device allow-list), e.g. in data-models/sdwan-manager/
 serialFile.viptela

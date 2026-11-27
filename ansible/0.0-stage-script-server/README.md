@@ -11,8 +11,9 @@ This adapts the script-server bootstrap from the CiscoOne Experience Lab
 project:
 
 1. `stage-script-server.sh` installs the minimum Ubuntu packages, creates the
-   virtual environment, installs the pinned Python dependencies, and configures
-   the virtual environment to export
+   virtual environment, installs the pinned Python dependencies and Docker and
+   Docker Compose for the Cisco Workflows Automation Remote,
+   enables and starts Docker, and configures the virtual environment to export
    `ANSIBLE_VAULT_PASSWORD_FILE=~/.ansible/vault_pass` when activated. The
    bootstrap playbook also adds the venv to `PATH` and exports that variable
    (when the file exists) in `~/.bashrc` and `~/.profile`.
@@ -24,15 +25,21 @@ project:
    Ansible. The pinned collections include `cisco.catalystwan` 0.3.4, installed
    from GitHub for branch-sdwan/branch-swim.
 
-Staging does not prompt for or create any credentials. It uses `sudo` (and so
-asks for the account password) only when one of its Ubuntu packages — `git`,
-`python3`, `python3-pip`, `python3-venv`, `nginx` — is missing. After staging, create
+Staging does not prompt for or create lab credentials. It uses `sudo` (and so
+may ask for the account password) when an Ubuntu package — `git`, `python3`,
+`python3-pip`, `python3-venv`, `nginx`, Docker or Docker Compose — is missing,
+or when the Docker service needs to be enabled or started. Docker and Compose
+are installed from Ubuntu's `docker.io` and `docker-compose-v2` packages when
+not already available; an existing installation is left in place. Staging
+does not add the user to the `docker` group; use sudo unless Docker access was
+already granted. After staging, create
 the Vault password file and the encrypted vaults by following
 [Set up the vaults](../../README.md#set-up-the-vaults) in the repository
 README.
 
 The bootstrap does not configure lab-specific DNS, prompt for a pod number, or
-install wireless components.
+install wireless components. It does not install or register an Automation Remote;
+see [Cisco's deployment instructions](https://documentation.meraki.com/Platform_Management/Workflows/Targets/Automation_Remote/Remote_Setup_and_Deployment).
 
 ### IOS-XE image server
 
