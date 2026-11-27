@@ -21,6 +21,59 @@
   environment:
     DEBIAN_FRONTEND: noninteractive
 
+- name: Ensure Docker and Compose are available
+  tags: [docker]
+  block:
+    - name: Check for Docker
+      ansible.builtin.command:
+        argv: [docker, --version]
+      register: script_server_bootstrap_docker_check
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Check for Docker Compose
+      ansible.builtin.command:
+        argv: [docker, compose, version]
+      register: script_server_bootstrap_compose_check
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Install Docker when missing
+      ansible.builtin.apt:
+        name: docker.io
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      become: true
+      when: script_server_bootstrap_docker_check.rc != 0
+
+    - name: Install Docker Compose when missing
+      ansible.builtin.apt:
+        name: docker-compose-v2
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      become: true
+      when: script_server_bootstrap_compose_check.rc != 0
+
+    - name: Enable and start Docker
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: started
+      become: true
+
+    - name: Verify Docker and Compose
+      ansible.builtin.command:
+        argv: "{{ item }}"
+      loop:
+        - [docker, --version]
+        - [docker, compose, version]
+      changed_when: false
+      when: not ansible_check_mode
+
 - name: Ensure the virtual environment exists
   ansible.builtin.command:
     argv:

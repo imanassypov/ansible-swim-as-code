@@ -30,6 +30,12 @@ MISSING=()
 for pkg in "${PACKAGES[@]}"; do
   dpkg -s "${pkg}" >/dev/null 2>&1 || MISSING+=("${pkg}")
 done
+if ! command -v docker >/dev/null 2>&1; then
+  MISSING+=(docker.io)
+fi
+if ! docker compose version >/dev/null 2>&1; then
+  MISSING+=(docker-compose-v2)
+fi
 # sudo (and its password prompt) only when something actually needs installing.
 if ((${#MISSING[@]})); then
   printf 'Installing Ubuntu packages: %s\n' "${MISSING[*]}"
@@ -38,6 +44,13 @@ if ((${#MISSING[@]})); then
 else
   printf 'Ubuntu packages already installed: %s\n' "${PACKAGES[*]}"
 fi
+
+if ! systemctl is-active --quiet docker || ! systemctl is-enabled --quiet docker; then
+  sudo systemctl enable --now docker
+fi
+systemctl is-active --quiet docker || die "Docker service is not running."
+docker --version
+docker compose version
 
 "${PYTHON}" -m venv "${VENV}"
 "${VENV}/bin/python" -m pip install --upgrade pip
