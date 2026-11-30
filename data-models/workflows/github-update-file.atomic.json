@@ -17,7 +17,7 @@
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03097HU2CQ9I10gi7pPdpItfo0ivpVTbE5b",
         "object_type": "variable_workflow"
@@ -33,7 +33,7 @@
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03097I4TGJGAK0aHrIWrWB7ifiVk3VNmQq7",
         "object_type": "variable_workflow"
@@ -49,7 +49,7 @@
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03097IH836DHD5NqkCdA3nCy173T4dqAyEJ",
         "object_type": "variable_workflow"
@@ -65,7 +65,7 @@
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03097IRFO0D215fTstrCXil2kUaWI5D3VPz",
         "object_type": "variable_workflow"
@@ -81,7 +81,7 @@
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03097IV57DHEA4JzSccxp9ue1VnLdrNmbMw",
         "object_type": "variable_workflow"
@@ -97,7 +97,7 @@
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03097IZ2EKDTD2tsI4VRD1YgP6NxbqcbneT",
         "object_type": "variable_workflow"

@@ -268,6 +268,44 @@ not arbitrary configuration changes. Remote metadata in JSON does not
 enroll a running Remote. Import the generated files using the order below.
 Do not commit the filled-in copies.
 
+## Environment selection
+
+The Editor starts with a single-choice **Choose SWIM Environment** prompt:
+`campus`, `dc` (data center), or `branch`. These values come from the supplied
+SWIM Environment Selector table's `optionValue` column and are stored as a
+local options array using the same dropdown pattern as the target/image form.
+The path-resolution activity reads `prompt_response.Environment`, validates
+it against the three supported environments, and selects the corresponding
+data model before any GitHub read.
+
+There is no free-text Environment run input or editable selector-table input.
+This is an initial workflow prompt, not a native Enum on the launch dialog.
+Re-import the Editor by ID (without duplicating it) and complete the environment
+prompt before the existing target/image and review prompts. Live prompt
+behavior must be verified after import.
+
+## String input editing
+
+String inputs use Data Type **String** and String Type **Text**. The exported
+setting is `"variable_string_format": "text"` in the variable's `properties`;
+`"type": "datatype.string"` alone does not select the text editing experience.
+All string inputs in the six atomics and both parent workflows explicitly set
+this format. Output and local variables retain their existing formats.
+
+Re-import the updated definitions into an existing tenant, replacing by ID
+rather than importing duplicates. Then open a fresh run dialog and verify its
+string inputs default to Text without manually switching from JSON. The Editor
+and Dispatcher already carried this setting before it was added to the atomics;
+the run-dialog behavior still needs verification in the tenant after import.
+The user confirmed that manually setting String Type to Text fixes the launch
+dialog. Their resulting export's Repository and Base Branch input definitions
+exactly match both repository Editor copies, including
+`"variable_string_format": "text"`. No additional exported format property was
+found. If a replacement import still opens these inputs as JSON, explicitly set
+String Type to Text on the existing variables in the UI and save; this manual
+path is verified, while persistence of the format through replacement import
+is not. Do not infer a different JSON format from the launch dialog alone.
+
 ## Import
 
 1. Import the six atomics on the **Atomics** tab.
