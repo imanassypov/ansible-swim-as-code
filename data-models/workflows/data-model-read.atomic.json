@@ -17,7 +17,7 @@
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03096QJJEGVV01qbDpwlIDjLAvuO99wCMMD",
         "object_type": "variable_workflow"

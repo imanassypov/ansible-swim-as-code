@@ -17,7 +17,7 @@
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03096NX01SNJL5SFupKhcZaj0TWYT0QiUGO",
         "object_type": "variable_workflow"
@@ -33,7 +33,7 @@
           "is_required": false,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03096ONWGELTI0za38b0qEdStjlUvKSt3Ep",
         "object_type": "variable_workflow"
@@ -49,7 +49,7 @@
           "is_required": true,
           "display_on_wizard": false,
           "is_invisible": false,
-          "variable_string_format": ""
+          "variable_string_format": "text"
         },
         "unique_name": "variable_workflow_03096OH0JCJ6B1JfxxZxsAInCjff6qlJ29h",
         "object_type": "variable_workflow"
