@@ -295,16 +295,7 @@ this format. Output and local variables retain their existing formats.
 Re-import the updated definitions into an existing tenant, replacing by ID
 rather than importing duplicates. Then open a fresh run dialog and verify its
 string inputs default to Text without manually switching from JSON. The Editor
-and Dispatcher already carried this setting before it was added to the atomics;
-the run-dialog behavior still needs verification in the tenant after import.
-The user confirmed that manually setting String Type to Text fixes the launch
-dialog. Their resulting export's Repository and Base Branch input definitions
-exactly match both repository Editor copies, including
-`"variable_string_format": "text"`. No additional exported format property was
-found. If a replacement import still opens these inputs as JSON, explicitly set
-String Type to Text on the existing variables in the UI and save; this manual
-path is verified, while persistence of the format through replacement import
-is not. Do not infer a different JSON format from the launch dialog alone.
+and Dispatcher inputs use the same setting as the atomics.
 
 ## Import
 
