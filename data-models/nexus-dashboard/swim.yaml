@@ -34,7 +34,7 @@ nexus_dashboard:
       - fabric: TECOPS-DC1
         enabled: true
         # The lab runs NX-OS 10.6(2), so 10.4.8.M is a downgrade.
-        image: nxos-10.6.4.M
+        image: nxos-10.4.8.M
         upgrade_group:
           name: tecops-dc1-swim
           execution: parallel        # parallel | sequential
