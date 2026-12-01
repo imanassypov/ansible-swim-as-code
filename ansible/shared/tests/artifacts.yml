@@ -1,0 +1,277 @@
+---
+- name: Verify standalone snapshots and native HTML without contacting controllers
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    swim_evidence_environment: campus
+    swim_evidence_run_id: fixture-run
+    swim_evidence_phase: post
+    catc_host: fixture-controller
+    _fixture_target:
+      id: fixture-device
+      hostname: fixture-switch
+    _fixture_commands:
+      version:
+        command: show version
+        status: ok
+        output: "<script>alert('not executable')</script>"
+      interfaces: { command: show ip interface brief, status: ok, output: interfaces }
+      cdp: { command: show cdp neighbors, status: ok, output: neighbors }
+      routes: { command: show ip route vrf all, status: ok, output: routes }
+    _fixture_pre:
+      schema_version: 1
+      run_id: "{{ swim_evidence_run_id }}"
+      environment: campus
+      pipeline: campus-swim
+      controller: "{{ catc_host }}"
+      mode: stage
+      model_blob_sha: fixture-blob
+      pipeline_status: unknown
+      phase: pre
+      captured_at: "2026-01-01T00:00:00Z"
+      status: collected
+      collection_complete: true
+      errors: []
+      targets: ["{{ _fixture_target }}"]
+      devices:
+        - target: "{{ _fixture_target }}"
+          commands: "{{ _fixture_commands }}"
+    _fixture_added_target:
+      id: fixture-new-device
+      hostname: fixture-new-switch
+    _fixture_changed_pre: "{{ _fixture_pre | combine({'mode': 'full', 'run_id': 'fixture-changed-targets'}) }}"
+    _fixture_changed_post: >-
+      {{ _fixture_changed_pre | combine({'phase': 'post', 'model_blob_sha': 'changed-model-blob',
+      'targets': [_fixture_added_target],
+      'devices': [{'target': _fixture_added_target, 'commands': _fixture_commands}]}) }}
+  tasks:
+    - name: Require independent check entry points with no upgrade role
+      ansible.builtin.assert:
+        that:
+          - _plays | length == 1
+          - _plays[0].roles | map(attribute='role') | list == ['swim_evidence']
+          - _plays[0]['ansible.builtin.import_playbook'] is not defined
+      vars:
+        _plays: "{{ lookup('file', playbook_dir ~ '/../../' ~ item ~ '/playbooks/pre-post-swim-check.yaml') | from_yaml }}"
+      loop: [campus-swim, dc-swim, branch-swim]
+
+    - name: Verify the ND CLI payload contains actual command separators
+      ansible.builtin.assert:
+        that:
+          - _cli.splitlines() | length == 4
+      vars:
+        _tasks: "{{ lookup('file', playbook_dir ~ '/../roles/swim_evidence/tasks/dc_collect.yml') | from_yaml }}"
+        _execution: "{{ _tasks[0].block | selectattr('vars', 'defined') | selectattr('vars._swim_evidence_cli', 'defined') | first }}"
+        _cli: "{{ _execution.vars._swim_evidence_cli }}"
+
+    - name: Prepare the official file download wrapper fixture
+      ansible.builtin.set_fact:
+        _swim_evidence_records: []
+        _swim_evidence_file:
+          catalystcenter_response:
+            data: "{{ [{'deviceUuid': _fixture_target.id, 'commandResponses': {'SUCCESS': {'show version': 'fixture version'}}}] | to_json }}"
+
+    - name: Decode a partial Command Runner response without an API call
+      ansible.builtin.include_role:
+        name: swim_evidence
+        tasks_from: campus_result
+      vars:
+        swim_evidence_target: "{{ _fixture_target }}"
+
+    - name: Preserve available output and expose missing commands as errors
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_records[0].commands.version.status == 'ok'
+          - _swim_evidence_records[0].commands.version.output == 'fixture version'
+          - _swim_evidence_records[0].commands.routes.status == 'error'
+          - _swim_evidence_records[0].commands.routes.output is none
+
+    - name: Reject a Command Runner file belonging to a different device
+      block:
+        - name: Try to associate the response with another device
+          ansible.builtin.include_role:
+            name: swim_evidence
+            tasks_from: campus_result
+          vars:
+            swim_evidence_target: {id: different-device, hostname: different-switch}
+      rescue:
+        - name: Record the expected identity rejection
+          ansible.builtin.set_fact:
+            _fixture_wrong_identity_rejected: true
+
+    - name: Require strict device identity matching
+      ansible.builtin.assert:
+        that:
+          - _fixture_wrong_identity_rejected | default(false)
+          - _swim_evidence_records | length == 1
+
+    - name: Allocate isolated test artifacts
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: swim-evidence-test-
+      register: _fixture_directory
+
+    - name: Run isolated artifact assertions
+      block:
+        - name: Set the isolated evidence root
+          ansible.builtin.set_fact:
+            swim_evidence_root: "{{ _fixture_directory.path }}"
+            swim_evidence_model_file: "{{ _fixture_directory.path }}/current-swim.yaml"
+
+        - name: Save the current model separately from the baseline
+          ansible.builtin.copy:
+            content: |
+              catalyst_center:
+                swim: {}
+            dest: "{{ swim_evidence_model_file }}"
+            mode: "0600"
+
+        - name: Create the fixture run
+          ansible.builtin.file:
+            path: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}"
+            state: directory
+            mode: "0700"
+
+        - name: Save a synthetic pre baseline
+          ansible.builtin.copy:
+            content: "{{ _fixture_pre | to_nice_json }}"
+            dest: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/swim-pre.json"
+            mode: "0600"
+
+        - name: Fingerprint the immutable baseline
+          ansible.builtin.stat:
+            path: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/swim-pre.json"
+            checksum_algorithm: sha256
+          register: _fixture_original
+
+        - name: Run stage-only post with the current model and no controller session
+          ansible.builtin.include_role:
+            name: swim_evidence
+
+        - name: Read the generated post snapshot
+          ansible.builtin.slurp:
+            src: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/swim-post.json"
+          register: _fixture_post
+
+        - name: Read the escaped report
+          ansible.builtin.slurp:
+            src: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/report.html"
+          register: _fixture_report
+
+        - name: Recheck the baseline
+          ansible.builtin.stat:
+            path: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/swim-pre.json"
+            checksum_algorithm: sha256
+          register: _fixture_after
+
+        - name: Verify fresh provenance, explicit not-run status and HTML escaping
+          ansible.builtin.assert:
+            that:
+              - _fixture_after.stat.checksum == _fixture_original.stat.checksum
+              - _post.targets | length == 0
+              - _post.model_blob_sha != _fixture_pre.model_blob_sha
+              - _post.status == 'not_run'
+              - not _post.collection_complete
+              - _post.devices | length == 0
+              - "'&lt;script&gt;' in _html"
+              - "'<script>' not in _html"
+              - "'not comparable' in _html"
+              - "'not_run' in _html"
+          vars:
+            _post: "{{ _fixture_post.content | b64decode | from_json }}"
+            _html: "{{ _fixture_report.content | b64decode }}"
+
+        - name: Queue the same generation again
+          ansible.builtin.include_role:
+            name: swim_evidence
+            tasks_from: publish_bundle
+
+        - name: Find queued generations
+          ansible.builtin.find:
+            paths: "{{ swim_evidence_root }}/queue"
+            patterns: "*.ready.json"
+          register: _fixture_queue
+
+        - name: Require idempotent native publication queueing
+          ansible.builtin.assert:
+            that: _fixture_queue.matched == 1
+
+        - name: Fingerprint the sealed publication generation
+          ansible.builtin.stat:
+            path: "{{ _fixture_queue.files[0].path }}"
+            checksum_algorithm: sha256
+          register: _fixture_sealed
+
+        - name: Model an updated pipeline outcome
+          ansible.builtin.copy:
+            content: "{{ (_fixture_post.content | b64decode | from_json) | combine({'pipeline_status': 'failed'}) | to_nice_json }}"
+            dest: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/swim-post.json"
+            mode: "0600"
+
+        - name: Queue a new generation
+          ansible.builtin.include_role:
+            name: swim_evidence
+            tasks_from: publish_bundle
+
+        - name: Locate both immutable generations
+          ansible.builtin.find:
+            paths: "{{ swim_evidence_root }}/queue"
+            patterns: "*.ready.json"
+          register: _fixture_new_queue
+
+        - name: Recheck the sealed generation
+          ansible.builtin.stat:
+            path: "{{ _fixture_queue.files[0].path }}"
+            checksum_algorithm: sha256
+          register: _fixture_still_sealed
+
+        - name: Require a new queue entry without modifying queued older evidence
+          ansible.builtin.assert:
+            that:
+              - _fixture_new_queue.matched == 2
+              - _fixture_still_sealed.stat.checksum == _fixture_sealed.stat.checksum
+
+        - name: Create a run with different pre and post model selections
+          ansible.builtin.file:
+            path: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets"
+            state: directory
+            mode: "0700"
+
+        - name: Save differing model and device observations
+          ansible.builtin.copy:
+            content: "{{ item | to_nice_json }}"
+            dest: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets/swim-{{ item.phase }}.json"
+            mode: "0600"
+          loop: ["{{ _fixture_changed_pre }}", "{{ _fixture_changed_post }}"]
+          no_log: true
+
+        - name: Render differing selections without rejecting or pairing unrelated devices
+          ansible.builtin.include_role:
+            name: swim_evidence
+            tasks_from: publish_bundle
+          vars:
+            swim_evidence_run_id: fixture-changed-targets
+
+        - name: Read the changed-selection report
+          ansible.builtin.slurp:
+            src: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets/report.html"
+          register: _fixture_changed_report
+
+        - name: Require both model versions and explicit unmatched observations
+          ansible.builtin.assert:
+            that:
+              - "'fixture-blob' in _html"
+              - "'changed-model-blob' in _html"
+              - "'fixture-switch' in _html"
+              - "'fixture-new-switch' in _html"
+              - "'Pre-only observation' in _html"
+              - "'Post-only observation' in _html"
+              - "'not comparable' in _html"
+          vars:
+            _html: "{{ _fixture_changed_report.content | b64decode }}"
+      always:
+        - name: Remove only this test's allocated artifact directory
+          ansible.builtin.file:
+            path: "{{ _fixture_directory.path }}"
+            state: absent

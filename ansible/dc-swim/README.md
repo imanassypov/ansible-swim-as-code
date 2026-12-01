@@ -41,6 +41,49 @@ Run it from `ansible/dc-swim/`.
 | `playbooks/swim.yml` | Validates `swim.yaml`, resolves switch serials, maps everything onto the role's `nd_*` variables, runs the role |
 | `roles/nd_swim_upgrade/` | The six upgrade phases ([role README](roles/nd_swim_upgrade/README.md)) |
 
+## Standalone pre/post collection
+
+[`playbooks/pre-post-swim-check.yaml`](playbooks/pre-post-swim-check.yaml) is
+independent of `swim.yml`. Using `cisco.dcnm.dcnm_rest` and ND's `exec_freeform`,
+it collects `show version`, `show interface brief`, `show cdp neighbors` and
+`show ip route vrf all`. It resolves switch names and serials through current
+ND inventory, with no direct device SSH or serial-discovery playbook dependency.
+It cannot stage or start an upgrade.
+
+From this pipeline folder:
+
+```bash
+RUN_ID=$(date -u +%Y%m%dT%H%M%SZ)
+ansible-playbook playbooks/pre-post-swim-check.yaml \
+  -e "swim_evidence_phase=pre swim_evidence_run_id=$RUN_ID"
+# Run the desired SWIM command separately in its approved maintenance window.
+ansible-playbook playbooks/pre-post-swim-check.yaml \
+  -e "swim_evidence_phase=post swim_evidence_run_id=$RUN_ID"
+```
+
+Each phase reads the current model and applies `dc_swim_fabric` independently,
+resolving the selected switches through current ND inventory. Use the same
+selection for pre, SWIM and post when you want the same scope. Changed selections
+appear as unmatched observations, not a replay of saved targets. Post requires
+the original controller and run ID. Pre cannot overwrite a baseline; omitting
+its run ID allocates and prints one.
+
+The three artifacts (`swim-pre.json`, `swim-post.json`, side-by-side `report.html`)
+live under `~/.swim-evidence/dc-swim/<run-id>/`. Errors remain visible and do not
+certify device health. Set `swim_evidence_mode=stage` on pre for an explicit
+post `not_run`; otherwise post is `pending` until invoked.
+Optional controls: `swim_evidence_root`, `swim_evidence_post_delay` (30 seconds),
+and caller-supplied `swim_evidence_pipeline_status` (otherwise `unknown`).
+Sealed bundles are queued under the output root's `queue/` for a separate
+publisher; these playbooks do not push to GitHub or change Workflows.
+Artifacts contain operational topology and inventory, not authentication
+responses or credentials; review publication visibility.
+
+The [GitOps runner](../../gitops/swim-dc.sh) invokes these checks around
+SWIM automatically, including post after SWIM failure. Publication and the
+completion webhook with durable server-side retries are described in the
+[Workflows guide](../../data-models/workflows/README.md#completion-webhook-publication).
+
 ## Data read
 
 [`data-models/nexus-dashboard/swim.yaml`](../../data-models/nexus-dashboard/swim.yaml)

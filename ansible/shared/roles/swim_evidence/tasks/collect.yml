@@ -1,0 +1,21 @@
+---
+- name: Collect one device without masking other device failures
+  block:
+    - name: Execute the environment collector
+      ansible.builtin.include_tasks: "{{ swim_evidence_environment }}_collect.yml"
+  rescue:
+    - name: Build explicit per-command failure records
+      ansible.builtin.set_fact:
+        _swim_evidence_failed_commands: >-
+          {%- set out = {} -%}
+          {%- for key, command in _swim_evidence_commands[swim_evidence_environment].items() -%}
+            {%- set _ = out.update({key: {'command': command, 'status': 'error', 'output': none,
+                'message': 'Controller collection failed for this device.'}}) -%}
+          {%- endfor -%}
+          {{ out }}
+
+    - name: Preserve the failed device in evidence
+      ansible.builtin.set_fact:
+        _swim_evidence_records: >-
+          {{ _swim_evidence_records + [{'target': swim_evidence_target,
+          'commands': _swim_evidence_failed_commands}] }}

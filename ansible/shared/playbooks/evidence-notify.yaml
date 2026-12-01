@@ -1,0 +1,10 @@
+---
+- name: Deliver pending completion events without collecting or upgrading devices
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Notify Workflows until exact publication acknowledgement exists
+      ansible.builtin.include_role:
+        name: swim_evidence
+        tasks_from: notify

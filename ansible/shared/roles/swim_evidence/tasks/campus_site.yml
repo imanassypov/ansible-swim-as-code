@@ -1,0 +1,58 @@
+---
+- name: Resolve campus membership without widening the upgrade scope
+  module_defaults:
+    cisco.catalystcenter.sites_info: &auth
+      catalystcenter_host: "{{ catc_host }}"
+      catalystcenter_username: "{{ catc_username }}"
+      catalystcenter_password: "{{ catc_password }}"
+      catalystcenter_verify: "{{ catc_verify }}"
+      catalystcenter_port: "{{ catc_port }}"
+      catalystcenter_version: "{{ catc_version }}"
+      catalystcenter_debug: false
+    cisco.catalystcenter.site_membership_info: *auth
+  block:
+    - name: Resolve the exact floor or site path
+      cisco.catalystcenter.sites_info:
+        nameHierarchy: "{{ swim_evidence_job.site_name }}"
+      register: _swim_evidence_site
+      no_log: true
+
+    - name: Require exactly one matching site
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_site.catalystcenter_response.response | length == 1
+          - _swim_evidence_site.catalystcenter_response.response[0].nameHierarchy == swim_evidence_job.site_name
+
+    - name: Read site membership through Catalyst Center
+      cisco.catalystcenter.site_membership_info:
+        siteId: "{{ _swim_evidence_site.catalystcenter_response.response[0].id }}"
+        offset: 1
+        limit: 500
+      register: _swim_evidence_members
+      no_log: true
+
+    - name: Refuse potentially truncated site membership
+      ansible.builtin.assert:
+        that: _members | length < 500
+        fail_msg: Evidence site membership reached the page limit; collection is incomplete.
+      vars:
+        _members: "{{ _swim_evidence_members.catalystcenter_response.device | map(attribute='response') | flatten }}"
+
+    - name: Match the same site, role and image platform as SWIM
+      ansible.builtin.set_fact:
+        _swim_evidence_targets: >-
+          {%- set ns = namespace(out=_swim_evidence_targets) -%}
+          {%- for d in _swim_evidence_members.catalystcenter_response.device | map(attribute='response') | flatten -%}
+          {%- if (swim_evidence_job.device_role == 'ALL' or d.role == swim_evidence_job.device_role)
+              and d.family == swim_evidence_job.device_family_name
+              and d.series == swim_evidence_job.device_series_name
+              and d.type == swim_evidence_job.device_image_family_name -%}
+            {%- set ns.out = ns.out + [{'id': d.instanceUuid, 'hostname': d.hostname,
+                'management_ip': d.managementIpAddress, 'site': swim_evidence_job.site_name, 'role': d.role}] -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {{ ns.out }}
+  rescue:
+    - name: Record a site selection failure without skipping other jobs
+      ansible.builtin.set_fact:
+        _swim_evidence_errors: "{{ _swim_evidence_errors + ['Could not resolve exact campus membership for ' ~ swim_evidence_job.site_name] }}"

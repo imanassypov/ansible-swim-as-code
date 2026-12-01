@@ -1,0 +1,10 @@
+---
+- name: Finalize GitOps evidence without contacting controllers or devices
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Record the pipeline outcome and queue the final report
+      ansible.builtin.include_role:
+        name: swim_evidence
+        tasks_from: finalize

@@ -1,0 +1,10 @@
+---
+- name: Collect standalone DC pre or post SWIM observations
+  hosts: nexus_dashboard
+  gather_facts: false
+  vars_files:
+    - ../../dc-evpn/inventory/group_vars/all/vault.yml
+  vars:
+    swim_evidence_environment: dc
+  roles:
+    - role: swim_evidence

@@ -1,0 +1,14 @@
+---
+swim_evidence_phase: pre
+swim_evidence_mode: full
+swim_evidence_root: "{{ lookup('ansible.builtin.env', 'HOME') }}/.swim-evidence"
+swim_evidence_run_id: ""
+swim_evidence_post_delay: 30
+swim_evidence_pipeline_status: unknown
+swim_evidence_require_completion: false
+swim_evidence_completion_config: >-
+  {{ lookup('ansible.builtin.env', 'SWIM_COMPLETION_CONFIG')
+  | default(lookup('ansible.builtin.env', 'HOME') ~ '/.swim-gitops/completion-webhook.yml', true) }}
+swim_evidence_model_file: >-
+  {{ catalyst_center_model_dir ~ '/swim.yaml' if swim_evidence_environment == 'campus'
+  else dc_swim_model_file if swim_evidence_environment == 'dc' else branch_swim_model_file }}

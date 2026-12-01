@@ -1,0 +1,69 @@
+---
+- name: Collect and validate one Manager monitoring category
+  block:
+    - name: Retrieve device monitoring data through Manager
+      ansible.builtin.uri:
+        url: "https://{{ sdwan_manager_host }}/dataservice/device/{{ _endpoint }}?deviceId={{ swim_evidence_target.system_ip | urlencode }}"
+        headers:
+          Cookie: "{{ _swim_evidence_login.cookies_string }}"
+          X-XSRF-TOKEN: "{{ _swim_evidence_token.content }}"
+        validate_certs: "{{ sdwan_manager_validate_certs | default(false) }}"
+        return_content: true
+        timeout: 60
+      vars:
+        _endpoint: "{{ {'version': 'system/status', 'interfaces': 'interface', 'routes': 'ip/ipRoutes'}.get(swim_evidence_command.key, '') }}"
+      register: _swim_evidence_monitor
+      when: swim_evidence_command.key != 'cdp'
+      no_log: true
+
+    - name: Validate the device-specific operational response
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_monitor.json.data is sequence
+          - _swim_evidence_monitor.json.data is not mapping
+          - _swim_evidence_monitor.json.data is not string
+          - _swim_evidence_monitor.json.data | length > 0
+          - _swim_evidence_monitor.json.data | rejectattr('vdevice-name', 'equalto', swim_evidence_target.system_ip) | list | length == 0
+      when: swim_evidence_command.key != 'cdp'
+      no_log: true
+
+    - name: Validate the CDP device identity separately
+      ansible.builtin.assert:
+        that:
+          - not _swim_evidence_cdp_error
+          - _matches | length == 1
+          - _matches[0].cdp.neighbors is sequence
+          - _matches[0].cdp.neighbors is not string
+          - _matches[0].cdp.neighbors is not mapping
+      vars:
+        _matches: "{{ _swim_evidence_cdp_rows | selectattr('local-system-ip', 'equalto', swim_evidence_target.system_ip) | list }}"
+      when: swim_evidence_command.key == 'cdp'
+      no_log: true
+
+    - name: Preserve only operational data, excluding auth responses and headers
+      ansible.builtin.set_fact:
+        _swim_evidence_device_commands: >-
+          {{ _swim_evidence_device_commands | combine({swim_evidence_command.key: _observation}) }}
+      vars:
+        _data: >-
+          {{ (_swim_evidence_cdp_rows | selectattr('local-system-ip', 'equalto', swim_evidence_target.system_ip)
+          | first).cdp.neighbors if swim_evidence_command.key == 'cdp' else _swim_evidence_monitor.json.data }}
+        _observation:
+          command: "{{ swim_evidence_command.value }}"
+          output: "{{ _data }}"
+          status: "{{ 'warning' if swim_evidence_command.key == 'cdp' and _data | length == 0 else 'ok' }}"
+          message: >-
+            {{ 'Empty Manager CDP data is not a verified empty CLI table; device neighbors may be omitted.'
+            if swim_evidence_command.key == 'cdp' and _data | length == 0 else '' }}
+      no_log: true
+  rescue:
+    - name: Preserve this command failure and continue the other commands
+      ansible.builtin.set_fact:
+        _swim_evidence_device_commands: >-
+          {{ _swim_evidence_device_commands | combine({swim_evidence_command.key: _observation}) }}
+      vars:
+        _observation:
+          command: "{{ swim_evidence_command.value }}"
+          status: error
+          output: null
+          message: Manager monitoring request failed or returned invalid device data; response body omitted.

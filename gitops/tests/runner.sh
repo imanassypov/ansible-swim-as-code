@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Linux integration tests. All upgrade/check invocations use a fake executable.
+set -euo pipefail
+source_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+temporary="$(mktemp -d)"
+trap 'rm -rf -- "$temporary"' EXIT
+repository="${temporary}/repository"
+mkdir -p "$repository/gitops" "${temporary}/venv/bin"
+cp "$source_root"/gitops/{_common.sh,_run.sh,swim-campus.sh,swim-dc.sh,swim-branch.sh} "$repository/gitops/"
+ln -s "$(command -v python3)" "${temporary}/venv/bin/python"
+cat >"${temporary}/venv/bin/activate" <<'ACTIVATE'
+export PATH="${venv}/bin:${PATH}"
+ACTIVATE
+cat >"${temporary}/venv/bin/ansible-playbook" <<'STUB'
+#!/usr/bin/env bash
+set -eu
+phase=swim
+for arg in "$@"; do
+  case "$arg" in
+    swim_evidence_phase=pre) phase=pre ;;
+    swim_evidence_phase=post) phase=post ;;
+    ../shared/playbooks/evidence-finalize.yaml) phase=finalize ;;
+    ../shared/playbooks/evidence-notify.yaml) phase=notify ;;
+  esac
+done
+printf '%s|%s\n' "$phase" "$*" >>"$FIXTURE_CALLS"
+sleep "${FIXTURE_DELAY:-0}"
+case "$phase" in
+  pre) exit "${FIXTURE_PRE_RC:-0}" ;;
+  swim) exit "${FIXTURE_SWIM_RC:-0}" ;;
+  post) exit "${FIXTURE_POST_RC:-0}" ;;
+  finalize) exit "${FIXTURE_FINALIZE_RC:-0}" ;;
+  notify) exit "${FIXTURE_NOTIFY_RC:-0}" ;;
+esac
+STUB
+chmod +x "${temporary}/venv/bin/ansible-playbook"
+export SWIM_GITOPS_VENV="${temporary}/venv" SWIM_GITOPS_STATE="${temporary}/state"
+export SWIM_EVIDENCE_ROOT="${temporary}/evidence with spaces"
+export FIXTURE_CALLS="${temporary}/calls"
+export HOME="${temporary}/home"
+mkdir -p "$HOME"
+
+wait_for_run() {
+  local result="$1" attempt
+  for ((attempt=0; attempt<200; attempt++)); do
+    if [[ -f "$result" ]]; then
+      flock -w 5 "${result%/runs/*}/lock" true
+      return
+    fi
+    sleep 0.1
+  done
+  echo "Timed out waiting for fixture run: $result" >&2
+  return 1
+}
+
+run_case() {
+  local environment="$1" mode="$2" root="$3" model="$4"
+  local content sha run result answer
+  mkdir -p "$repository/ansible/${environment}-swim" "$repository/$(dirname "$model")"
+  printf '%s:\n  swim: {fixture: previous}\n' "$root" >"$repository/$model"
+  content="$(printf '%s:\n  swim: {fixture: "%s-%s"}\n' "$root" "$environment" "$mode" | base64 -w0)"
+  sha="$(printf '%s' "$content" | base64 -d | git hash-object --stdin)"
+  : >"$FIXTURE_CALLS"
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" apply "$sha" "$content" "$mode")"
+  grep -Fq '"action": "started"' <<<"$answer"
+  run="$(<"${SWIM_GITOPS_STATE}/${environment}/current")"
+  result="${SWIM_GITOPS_STATE}/${environment}/runs/${run}"
+  if [[ "${FIXTURE_CHECK_BUSY:-false}" == true ]]; then
+    answer="$(bash "$repository/gitops/swim-${environment}.sh" status)"
+    grep -Fq '"action": "running"' <<<"$answer"
+    local competing_content competing_sha
+    competing_content="$(printf '%s:\n  swim: {fixture: competing}\n' "$root" | base64 -w0)"
+    competing_sha="$(printf '%s' "$competing_content" | base64 -d | git hash-object --stdin)"
+    answer="$(bash "$repository/gitops/swim-${environment}.sh" apply "$competing_sha" "$competing_content" "$mode")"
+    grep -Fq '"action": "busy"' <<<"$answer"
+  fi
+  wait_for_run "${result}.rc"
+  [[ "$(<"${result}.rc")" == "${FIXTURE_SWIM_RC:-0}" ]]
+  [[ "$(<"${result}.pre.rc")" == "${FIXTURE_PRE_RC:-0}" ]]
+  [[ "$(<"${result}.post.rc")" == "${FIXTURE_POST_RC:-0}" ]]
+  [[ "$(<"${result}.finalize.rc")" == "${FIXTURE_FINALIZE_RC:-0}" ]]
+  local expected_calls=4 expected_scopes=3 expected_notify=98 expected_phases=pre,swim,post,finalize
+  if [[ "${FIXTURE_FINALIZE_RC:-0}" == 0 ]]; then
+    expected_calls=5; expected_scopes=4; expected_notify="${FIXTURE_NOTIFY_RC:-0}"
+    expected_phases+=,notify
+  fi
+  [[ "$(<"${result}.notify.rc")" == "$expected_notify" ]]
+  [[ "$(cut -d'|' -f1 "$FIXTURE_CALLS" | paste -sd,)" == "$expected_phases" ]]
+  [[ "$(grep -c "\"swim_evidence_run_id\": \"$run\"" "$FIXTURE_CALLS")" == "$expected_scopes" ]]
+  grep -Fq "\"swim_evidence_root\": \"$SWIM_EVIDENCE_ROOT\"" "$FIXTURE_CALLS"
+  if [[ "$mode" == stage ]]; then
+    if [[ "$environment" == campus ]]; then
+      grep '^swim|' "$FIXTURE_CALLS" | grep -Fq -- '-e swim_activate=false'
+    else
+      grep '^swim|' "$FIXTURE_CALLS" | grep -Fq -- '--tags setup'
+    fi
+  else
+    [[ "$(grep '^swim|' "$FIXTURE_CALLS")" == 'swim|playbooks/swim.yml' ]]
+  fi
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" status)"
+  grep -Fq "\"rc\": \"${FIXTURE_SWIM_RC:-0}\"" <<<"$answer"
+  grep -Fq "\"pre_rc\": \"${FIXTURE_PRE_RC:-0}\"" <<<"$answer"
+  grep -Fq "\"finalize_rc\": \"${FIXTURE_FINALIZE_RC:-0}\"" <<<"$answer"
+  grep -Fq "\"notify_rc\": \"$expected_notify\"" <<<"$answer"
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" apply "$sha" "$content" "$mode")"
+  grep -Fq '"action": "none"' <<<"$answer"
+  [[ "$(wc -l <"$FIXTURE_CALLS")" -eq "$expected_calls" ]]
+}
+
+run_case campus stage catalyst_center data-models/catalyst-center/swim.yaml
+export FIXTURE_SWIM_RC=7
+run_case dc full nexus_dashboard data-models/nexus-dashboard/swim.yaml
+export FIXTURE_SWIM_RC=0 FIXTURE_PRE_RC=3 FIXTURE_POST_RC=4 FIXTURE_FINALIZE_RC=5
+run_case branch full sdwan_manager data-models/sdwan-manager/swim.yaml
+export FIXTURE_PRE_RC=0 FIXTURE_POST_RC=0 FIXTURE_FINALIZE_RC=0 FIXTURE_NOTIFY_RC=9
+run_case branch stage sdwan_manager data-models/sdwan-manager/swim.yaml
+export FIXTURE_DELAY=0.5 FIXTURE_CHECK_BUSY=true FIXTURE_NOTIFY_RC=0
+run_case campus full catalyst_center data-models/catalyst-center/swim.yaml
+echo "PASS: three environments, stage/full, failure ordering, original SWIM exit code, separate evidence results, idempotency and environment locking."

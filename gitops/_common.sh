@@ -25,6 +25,7 @@
 #   SWIM_GITOPS_MODE   stage (default: no reload) or full (RELOADS the devices)
 #   SWIM_GITOPS_VENV   virtual environment with ansible, default ~/tecops-venv
 #   SWIM_GITOPS_STATE  state and logs, default ~/.swim-gitops (outside the repo)
+#   SWIM_EVIDENCE_ROOT snapshots and publication queue, default ~/.swim-evidence
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd -- "${HERE}/.." && pwd)"
@@ -34,6 +35,8 @@ if [[ -f "$CONFIG" ]]; then set -a; source "$CONFIG"; set +a; fi
 VENV="${SWIM_GITOPS_VENV:-${HOME}/tecops-venv}"
 STATE_ROOT="${SWIM_GITOPS_STATE:-${HOME}/.swim-gitops}"
 DEFAULT_MODE="${SWIM_GITOPS_MODE:-stage}"
+EVIDENCE_ROOT="${SWIM_EVIDENCE_ROOT:-${HOME}/.swim-evidence}"
+umask 077
 
 # json KEY VALUE [KEY VALUE ...]: prints one JSON object on one line.
 json() { python3 -c 'import json,sys; a=sys.argv[1:]; print(json.dumps(dict(zip(a[0::2], a[1::2]))))' "$@"; }
@@ -46,7 +49,7 @@ reply() {
 }
 
 # Git blob SHA of a file, the same value GitHub reports for it.
-blob_sha() { { printf 'blob %d\0' "$(stat -c %s "$1")"; cat "$1"; } | sha1sum | cut -d' ' -f1; }
+blob_sha() { git hash-object -- "$1"; }
 
 apply() {
   local sha="${1:-}" content="${2:-}" mode="${3:-$DEFAULT_MODE}"
@@ -104,24 +107,21 @@ PY
   [[ "$mode" == full ]] && args=("${FULL_ARGS[@]}")
   local run_id; run_id="$(date -u +%Y%m%dT%H%M%SZ)-${sha:0:8}"
   local log="${state}/runs/${run_id}.log"
+  local evidence_vars
+  evidence_vars="$(json swim_evidence_run_id "$run_id" swim_evidence_mode "$mode" \
+    swim_evidence_root "$EVIDENCE_ROOT" swim_evidence_environment "$ENVIRONMENT" \
+    swim_evidence_initial_blob_sha "$sha")"
 
   # Start the pipeline detached from this SSH session. It inherits the lock on
   # descriptor 9 and writes its exit code next to the log when it ends.
-  setsid nohup bash -c '
-    venv="$1"; workdir="$2"; rcfile="$3"; shift 3
-    source "${venv}/bin/activate"
-    cd "$workdir" || { echo 97 >"$rcfile"; exit 97; }
-    echo "+ ansible-playbook playbooks/swim.yml $*"
-    ansible-playbook playbooks/swim.yml "$@"
-    rc=$?
-    echo "$rc" >"$rcfile"
-    exit "$rc"
-  ' swim-gitops "$VENV" "${REPO}/${PIPELINE}" "${state}/runs/${run_id}.rc" "${args[@]}" \
+  setsid nohup bash "${HERE}/_run.sh" "$VENV" "${REPO}/${PIPELINE}" \
+    "${state}/runs/${run_id}" "$evidence_vars" "${args[@]}" \
     >"$log" 2>&1 </dev/null &
 
   printf '%s\n' "$sha" >"${state}/last_sha"
   printf '%s\n' "$run_id" >"${state}/current"
-  reply started "${ENVIRONMENT} pipeline started in ${mode} mode" sha "$sha" mode "$mode" run "$run_id" log "$log"
+  reply started "${ENVIRONMENT} pipeline started in ${mode} mode" sha "$sha" mode "$mode" run "$run_id" log "$log" \
+    evidence "${EVIDENCE_ROOT}/${ENVIRONMENT}-swim/${run_id}"
 }
 
 status() {
@@ -130,14 +130,23 @@ status() {
   local run_id; run_id="$(<"${state}/current")"
   local log="${state}/runs/${run_id}.log" rcfile="${state}/runs/${run_id}.rc"
   local tail_text; tail_text="$(tail -n 8 "$log" 2>/dev/null || true)"
+  local step value
+  local -a evidence_status=()
+  for step in pre post finalize notify; do
+    value=pending
+    [[ ! -f "${state}/runs/${run_id}.${step}.rc" ]] || value="$(<"${state}/runs/${run_id}.${step}.rc")"
+    evidence_status+=("${step}_rc" "$value")
+  done
+  evidence_status+=(evidence "${EVIDENCE_ROOT}/${ENVIRONMENT}-swim/${run_id}")
   if [[ -f "$rcfile" ]]; then
     local rc; rc="$(<"$rcfile")"
-    if [[ "$rc" == 0 ]]; then reply succeeded "run ${run_id} finished" run "$run_id" rc "$rc" log "$log" tail "$tail_text"; fi
-    reply failed "run ${run_id} ended with exit code ${rc}" run "$run_id" rc "$rc" log "$log" tail "$tail_text"
+    if [[ "$rc" == 0 ]]; then reply succeeded "SWIM run ${run_id} finished; check evidence step results separately" \
+      run "$run_id" rc "$rc" log "$log" tail "$tail_text" "${evidence_status[@]}"; fi
+    reply failed "SWIM run ${run_id} ended with exit code ${rc}" run "$run_id" rc "$rc" log "$log" tail "$tail_text" "${evidence_status[@]}"
   fi
   exec 9>"${state}/lock"
-  if flock -n 9; then reply failed "run ${run_id} ended without an exit code" run "$run_id" log "$log" tail "$tail_text"; fi
-  reply running "run ${run_id} is in progress" run "$run_id" log "$log" tail "$tail_text"
+  if flock -n 9; then reply failed "run ${run_id} ended without an exit code" run "$run_id" log "$log" tail "$tail_text" "${evidence_status[@]}"; fi
+  reply running "run ${run_id} is in progress" run "$run_id" log "$log" tail "$tail_text" "${evidence_status[@]}"
 }
 
 swim_gitops_main() {

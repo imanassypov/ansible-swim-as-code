@@ -1,0 +1,56 @@
+---
+- name: Log in to SD-WAN Manager for read-only monitoring
+  ansible.builtin.uri:
+    url: "https://{{ sdwan_manager_host }}/j_security_check"
+    method: POST
+    body_format: form-urlencoded
+    body:
+      j_username: "{{ sdwan_manager_username }}"
+      j_password: "{{ sdwan_manager_password }}"
+    validate_certs: "{{ sdwan_manager_validate_certs | default(false) }}"
+    return_content: true
+  register: _swim_evidence_login
+  no_log: true
+
+- name: Require an authenticated Manager session
+  ansible.builtin.assert:
+    that: _swim_evidence_login.cookies_string | default('') | length > 0
+  no_log: true
+
+- name: Read the Manager session token
+  ansible.builtin.uri:
+    url: "https://{{ sdwan_manager_host }}/dataservice/client/token"
+    headers:
+      Cookie: "{{ _swim_evidence_login.cookies_string }}"
+    validate_certs: "{{ sdwan_manager_validate_certs | default(false) }}"
+    return_content: true
+  register: _swim_evidence_token
+  no_log: true
+
+- name: Require a non-HTML session token
+  ansible.builtin.assert:
+    that:
+      - _swim_evidence_token.content | trim | length > 0
+      - "'<' not in _swim_evidence_token.content"
+  no_log: true
+
+- name: Reset paginated CDP data for this phase
+  ansible.builtin.set_fact:
+    _swim_evidence_cdp_rows: []
+    _swim_evidence_cdp_offset: 0
+    _swim_evidence_cdp_error: false
+
+- name: Read the aggregate CDP monitoring data without blocking other categories
+  block:
+    - name: Read all documented CDP pages
+      ansible.builtin.include_tasks: branch_cdp_page.yml
+  rescue:
+    - name: Preserve a CDP API failure
+      ansible.builtin.set_fact:
+        _swim_evidence_cdp_error: true
+
+- name: Discard no-longer-needed login response content
+  ansible.builtin.set_fact:
+    _swim_evidence_login:
+      cookies_string: "{{ _swim_evidence_login.cookies_string }}"
+  no_log: true

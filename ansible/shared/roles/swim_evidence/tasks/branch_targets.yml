@@ -1,0 +1,31 @@
+---
+- name: Resolve modeled branches without invoking any upgrade phase
+  ansible.builtin.include_tasks: "{{ role_path }}/../../../branch-swim/playbooks/tasks/select_targets.yml"
+
+- name: Require known regions and at least one selected branch
+  ansible.builtin.assert:
+    that:
+      - _branch_swim_unknown_regions | length == 0
+      - _branch_swim_edges | length > 0
+    fail_msg: No modeled branches matched the requested upgrade and region filters.
+
+- name: Read SD-WAN Manager inventory through its official collection
+  cisco.catalystwan.devices_info:
+    manager_credentials: "{{ sdwan_manager_credentials }}"
+    device_category: vedges
+  register: _swim_evidence_branch_devices
+  no_log: true
+
+- name: Resolve selected branch identities from current inventory
+  ansible.builtin.set_fact:
+    _swim_evidence_targets: >-
+      {%- set out = [] -%}
+      {%- for d in _swim_evidence_branch_devices.devices if d.host_name in _branch_swim_edges -%}
+        {%- set _ = out.append({'id': d.uuid, 'hostname': d.host_name, 'system_ip': d.system_ip}) -%}
+      {%- endfor -%}
+      {{ out }}
+
+- name: Require all requested edges in Manager inventory
+  ansible.builtin.assert:
+    that: _swim_evidence_targets | length == _branch_swim_edges | length
+    fail_msg: Manager inventory did not identify every selected SWIM edge.

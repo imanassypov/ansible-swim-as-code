@@ -1,0 +1,10 @@
+---
+- name: Collect standalone branch pre or post SWIM observations
+  hosts: sdwan_manager
+  gather_facts: false
+  vars_files:
+    - ../../branch-sdwan/inventories/lab/group_vars/all/vault.yml
+  vars:
+    swim_evidence_environment: branch
+  roles:
+    - role: swim_evidence

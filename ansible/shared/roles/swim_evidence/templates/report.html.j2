@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SWIM pre/post evidence</title>
+<style>
+body {font:15px system-ui;margin:2rem;color:#172b4d}
+table {width:100%;table-layout:fixed;border-collapse:collapse}
+th,td {border:1px solid #bbb;padding:.7rem;vertical-align:top}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:34rem;overflow:auto}
+.warning {background:#fff3cd;padding:1rem}
+h2 {margin-top:2rem}
+</style>
+</head>
+<body>
+<h1>{{ _swim_evidence_pre.pipeline | e }}: {{ _swim_evidence_pre.run_id | e }}</h1>
+<p>Controller: {{ _swim_evidence_pre.controller | e }} |
+Mode: {{ _swim_evidence_pre.mode | e }} |
+Pipeline: {{ _swim_evidence_post.pipeline_status | e }}</p>
+<p>Source model blobs: pre {{ _swim_evidence_pre.model_blob_sha | e }} |
+post {{ _swim_evidence_post.model_blob_sha | e }}</p>
+{% if _swim_evidence_post.pipeline_rc is defined %}
+<p>Exit codes: SWIM {{ _swim_evidence_post.pipeline_rc | e }},
+pre collection {{ _swim_evidence_post.pre_check_rc | e }},
+post collection {{ _swim_evidence_post.post_check_rc | e }}.
+Collection completeness is reported separately below.</p>
+{% endif %}
+<p class="warning">Observational comparison, not a health certification.
+Software versions, counters and uptime are expected to change.
+Missing or failed observations do not prove health. SD-WAN observations are
+structured Manager API equivalents, not raw CLI. Empty Manager CDP lists may omit learned device neighbors.</p>
+<p>Pre: {{ _swim_evidence_pre.status | e }} ({{ _swim_evidence_pre.captured_at | e }}) |
+Post: {{ _swim_evidence_post.status | e }} ({{ _swim_evidence_post.captured_at | e }})</p>
+{% for snapshot in [_swim_evidence_pre, _swim_evidence_post] %}
+{% for error in snapshot.errors %}
+<p class="warning">{{ snapshot.phase | e }}: {{ error | e }}</p>
+{% endfor %}
+{% endfor %}
+{% set before = {} %}
+{% set after = {} %}
+{% set targets = {} %}
+{% for target in _swim_evidence_pre.targets + _swim_evidence_post.targets %}
+{% set _ = targets.update({target.id: target}) %}
+{% endfor %}
+{% for record in _swim_evidence_pre.devices %}
+{% set _ = before.update({record.target.id: record.commands}) %}
+{% set _ = targets.update({record.target.id: record.target}) %}
+{% endfor %}
+{% for record in _swim_evidence_post.devices %}
+{% set _ = after.update({record.target.id: record.commands}) %}
+{% set _ = targets.update({record.target.id: record.target}) %}
+{% endfor %}
+{% for id, target in targets | dictsort %}
+<h2>{{ target.hostname | e }}</h2>
+<p>{{ id | e }}</p>
+{% if _swim_evidence_post.status not in ['pending', 'not_run'] %}
+{% if id in before and id not in after %}
+<p class="warning">Pre-only observation: no matching post observation.</p>
+{% elif id in after and id not in before %}
+<p class="warning">Post-only observation: no matching pre observation.</p>
+{% endif %}
+{% endif %}
+<table>
+<thead><tr><th>Observation / comparison</th><th>Pre</th><th>Post</th></tr></thead>
+<tbody>
+{% for key in _swim_evidence_commands[swim_evidence_environment] %}
+{% set left = before.get(id, {}).get(key) %}
+{% set right = after.get(id, {}).get(key) %}
+{% set comparable = left and right and left.status == 'ok' and right.status == 'ok' %}
+<tr>
+<th>{{ key | e }}<br>{{ ('unchanged' if left.output == right.output else 'changed') if comparable else 'not comparable' }}</th>
+{% for value in [left, right] %}
+{% if value %}
+<td><strong>{{ value.status | e }}</strong>
+<p>{{ value.command | e }}</p><p>{{ value.message | default('') | e }}</p>
+<pre>{{ (value.output if value.output is string else value.output | to_nice_json) | e }}</pre></td>
+{% else %}
+<td>Observation not available</td>
+{% endif %}
+{% endfor %}
+</tr>
+{% endfor %}
+</tbody></table>
+{% endfor %}
+</body></html>

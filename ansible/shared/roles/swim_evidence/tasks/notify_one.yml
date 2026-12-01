@@ -1,0 +1,112 @@
+---
+- name: Deliver this final completion without acknowledging publication
+  block:
+    - name: Read the durable completion identity
+      ansible.builtin.slurp:
+        src: "{{ swim_evidence_completion_file.path }}"
+      register: _swim_evidence_completion_bytes
+      no_log: true
+
+    - name: Decode the completion identity
+      ansible.builtin.set_fact:
+        _swim_evidence_completion: "{{ _swim_evidence_completion_bytes.content | b64decode | from_json }}"
+      no_log: true
+
+    - name: Validate the completion before using its identifiers
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_completion.event == 'swim.completed'
+          - _swim_evidence_completion.pipeline in ['campus-swim', 'dc-swim', 'branch-swim']
+          - _swim_evidence_completion.run_id is match('^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$')
+          - "'..' not in _swim_evidence_completion.run_id"
+          - _swim_evidence_completion.generation is match('^[0-9a-f]{64}$')
+          - swim_evidence_completion_file.path | basename == _swim_evidence_completion.pipeline ~ '--' ~ _swim_evidence_completion.run_id ~ '.json'
+      no_log: true
+
+    - name: Check exact-generation publication acknowledgement
+      ansible.builtin.stat:
+        path: >-
+          {{ swim_evidence_root }}/queue/{{ _swim_evidence_completion.pipeline
+          }}--{{ _swim_evidence_completion.run_id }}--{{ _swim_evidence_completion.generation }}.published.json
+      register: _swim_evidence_completion_ack
+
+    - name: Reject malformed acknowledgement markers
+      ansible.builtin.assert:
+        that:
+          - not _swim_evidence_completion_ack.stat.exists or _swim_evidence_completion_ack.stat.isreg | default(false)
+          - not _swim_evidence_completion_ack.stat.issym | default(false)
+
+    - name: Send the event only while publication remains unacknowledged
+      when: not _swim_evidence_completion_ack.stat.exists
+      block:
+        - name: Locate private webhook configuration outside the checkout
+          ansible.builtin.stat:
+            path: "{{ swim_evidence_completion_config }}"
+            follow: false
+          register: _swim_evidence_webhook_config
+
+        - name: Require a private regular webhook configuration file
+          ansible.builtin.assert:
+            that:
+              - _swim_evidence_webhook_config.stat.exists
+              - _swim_evidence_webhook_config.stat.isreg | default(false)
+              - _swim_evidence_webhook_config.stat.mode | default('') in ['0400', '0600']
+              - not (swim_evidence_completion_config | realpath).startswith(((role_path ~ '/../../../..') | realpath) ~ '/')
+            fail_msg: Create the private completion webhook configuration with mode 0600.
+
+        - name: Read the webhook URL without exposing authentication
+          ansible.builtin.include_vars:
+            file: "{{ swim_evidence_completion_config }}"
+            name: _swim_evidence_webhook_settings
+          no_log: true
+
+        - name: Restrict notification to authenticated Cisco Workflows HTTPS webhooks
+          ansible.builtin.assert:
+            that:
+              - _url is string
+              - _url | urlsplit('scheme') == 'https'
+              - _url | urlsplit('hostname') is match('^[a-z0-9-]+[.]workflows[.]meraki[.]com$')
+              - _url | urlsplit('port') in [none, 443]
+              - _url | urlsplit('username') is none
+              - _url | urlsplit('password') is none
+              - _url | urlsplit('path') is match('^/webhooks/v2/[A-Za-z0-9_-]+/?$')
+              - _url | urlsplit('query') is search('(^|&)api_key=[^&]+')
+          vars:
+            _url: "{{ _swim_evidence_webhook_settings.swim_evidence_completion_url }}"
+          no_log: true
+
+        - name: Notify Workflows of one completed run and exact immutable generation
+          ansible.builtin.uri:
+            url: "{{ _swim_evidence_webhook_settings.swim_evidence_completion_url }}"
+            method: POST
+            body_format: json
+            body:
+              event: swim.completed
+              pipeline: "{{ _swim_evidence_completion.pipeline }}"
+              run_id: "{{ _swim_evidence_completion.run_id }}"
+              generation: "{{ _swim_evidence_completion.generation }}"
+            status_code: [200, 202, 204]
+            follow_redirects: none
+            validate_certs: true
+            use_netrc: false
+            return_content: false
+            timeout: 30
+          no_log: true
+
+        - name: Explain that webhook acceptance does not acknowledge GitHub publication
+          ansible.builtin.debug:
+            msg: >-
+              Completion accepted for {{ _swim_evidence_completion.pipeline }}/{{ _swim_evidence_completion.run_id }};
+              retry remains eligible until exact publication acknowledgement.
+  rescue:
+    - name: Retain this completion and expose a credential-free delivery error
+      ansible.builtin.set_fact:
+        _swim_evidence_notification_failures: "{{ _swim_evidence_notification_failures + [swim_evidence_completion_file.path | basename] }}"
+
+    - name: Warn without printing webhook URLs or authentication responses
+      ansible.builtin.debug:
+        msg: >-
+          WARNING: completion delivery failed at {{ ansible_failed_task.name }}
+          for {{ swim_evidence_completion_file.path | basename }};
+          HTTP status {{ ansible_failed_result.status | default('unavailable') }};
+          durable results retained for retry.

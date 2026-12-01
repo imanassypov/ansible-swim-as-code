@@ -1,0 +1,54 @@
+---
+- name: Load the SWIM data model
+  ansible.builtin.include_vars:
+    file: "{{ branch_swim_model_file }}"
+    name: _branch_swim_model
+
+- name: Assemble the branch SD-WAN data model
+  ansible.builtin.include_role:
+    name: branch_sdwan_model
+    apply:
+      tags: [always]
+
+- name: Select the upgrade to run
+  ansible.builtin.set_fact:
+    _branch_swim_target: "{{ _selected | first | default({}) }}"
+    _branch_swim_selected_count: "{{ _selected | length }}"
+  vars:
+    _enabled: "{{ _branch_swim_model.sdwan_manager.swim.upgrades | default([]) | selectattr('enabled', 'defined') | selectattr('enabled') | list }}"
+    _selected: >-
+      {{ _enabled | selectattr('name', 'equalto', branch_swim_upgrade) | list
+         if branch_swim_upgrade | length > 0 else _enabled }}
+
+- name: Require exactly one upgrade
+  ansible.builtin.assert:
+    that: _branch_swim_selected_count | int == 1
+    fail_msg: >-
+      {{ 'No enabled upgrade matches -e branch_swim_upgrade=' ~ branch_swim_upgrade
+         if branch_swim_upgrade | length > 0 else
+         (_branch_swim_selected_count ~ ' upgrades are enabled in swim.yaml; pick one with -e branch_swim_upgrade=<name>') }}
+
+- name: Resolve the target site ranges
+  ansible.builtin.set_fact:
+    _branch_swim_unknown_regions: "{{ _requested | difference(_known) }}"
+    _branch_swim_ranges: >-
+      {{ branch_sdwan_model.branch_sdwan.regions | selectattr('name', 'in', _regions)
+         | map(attribute='site_ids') | list
+         + (_branch_swim_target.targets | default({})).site_ranges | default([]) }}
+  vars:
+    _known: "{{ branch_sdwan_model.branch_sdwan.regions | map(attribute='name') | list }}"
+    _upgrade_regions: "{{ (_branch_swim_target.targets | default({})).regions | default([]) }}"
+    _filter: "{{ branch_swim_regions | default('') | split(',') | select | list }}"
+    _requested: "{{ _upgrade_regions + _filter }}"
+    _regions: "{{ _upgrade_regions | intersect(_filter) if _filter | length > 0 else _upgrade_regions }}"
+
+- name: Select the edges in those site ranges
+  ansible.builtin.set_fact:
+    _branch_swim_edges: >-
+      {%- set out = [] -%}
+      {%- for e in branch_sdwan_model.branch_sdwan.edges -%}
+        {%- for r in _branch_swim_ranges if (r['from'] | int) <= (e.site_id | int) <= (r['to'] | int) -%}
+          {%- if loop.first -%}{%- set _ = out.append(e.name) -%}{%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      {{ out }}

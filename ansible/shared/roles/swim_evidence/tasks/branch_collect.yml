@@ -1,0 +1,26 @@
+---
+- name: Validate the selected edge's UUID, system IP and hostname before monitoring
+  ansible.builtin.assert:
+    that:
+      - _matches | length == 1
+      - _matches[0].uuid == swim_evidence_target.id
+      - _matches[0].host_name == swim_evidence_target.hostname
+  vars:
+    _matches: "{{ _swim_evidence_branch_devices.devices | selectattr('system_ip', 'equalto', swim_evidence_target.system_ip) | list }}"
+  no_log: true
+
+- name: Initialize the branch device command map
+  ansible.builtin.set_fact:
+    _swim_evidence_device_commands: {}
+
+- name: Collect each monitoring equivalent independently
+  ansible.builtin.include_tasks: branch_command.yml
+  loop: "{{ _swim_evidence_commands.branch | dict2items }}"
+  loop_control:
+    loop_var: swim_evidence_command
+    label: "{{ swim_evidence_command.key }}"
+
+- name: Preserve branch observations and explicit CDP limitations
+  ansible.builtin.set_fact:
+    _swim_evidence_records: "{{ _swim_evidence_records + [{'target': swim_evidence_target, 'commands': _swim_evidence_device_commands}] }}"
+  no_log: true

@@ -1,0 +1,78 @@
+---
+- name: Collect through Nexus Dashboard using the official DCNM REST module
+  vars:
+    ansible_connection: ansible.netcommon.httpapi
+    ansible_network_os: cisco.dcnm.dcnm
+    ansible_host: "{{ nd_host }}"
+    ansible_user: "{{ dc_nd_username }}"
+    ansible_password: "{{ dc_nd_password }}"
+    ansible_httpapi_use_ssl: true
+    ansible_httpapi_validate_certs: "{{ nd_validate_certs }}"
+    ansible_httpapi_login_domain: local
+    ansible_command_timeout: 180
+  block:
+    - name: Resolve the requested switch in current fabric inventory
+      cisco.dcnm.dcnm_rest:
+        method: GET
+        path: "/api/v1/manage/inventory/switches?fabricName={{ swim_evidence_target.fabric | urlencode }}&max=10000"
+      register: _swim_evidence_inventory
+      no_log: true
+
+    - name: Require the expected switch identity in this fabric
+      ansible.builtin.assert:
+        that:
+          - _switches | length == 1
+          - _switches[0].switchId == swim_evidence_target.id
+          - _switches[0].fabricName == swim_evidence_target.fabric
+      vars:
+        _switches: "{{ _swim_evidence_inventory.response.DATA.switches | selectattr('hostname', 'equalto', swim_evidence_target.hostname) | list }}"
+
+    - name: Execute the four NX-OS show commands through ND
+      cisco.dcnm.dcnm_rest:
+        method: POST
+        path: "/api/v1/manage/fabrics/{{ swim_evidence_target.fabric | urlencode }}/actions/execCommands"
+        data: >-
+          {{ {'switchIds': [swim_evidence_target.id], 'templateName': 'exec_freeform',
+          'templateInputs': {'CLI': _swim_evidence_cli}} | to_json }}
+      vars:
+        _swim_evidence_cli: |
+          show version
+          show interface brief
+          show cdp neighbors
+          show ip route vrf all
+      register: _swim_evidence_execution
+      no_log: true
+
+    - name: Validate the ND result identity and status
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_execution.response.RETURN_CODE in [200, 207]
+          - _swim_evidence_execution.response.DATA.commandResults | length == 1
+          - _swim_evidence_execution.response.DATA.commandResults[0].switchId == swim_evidence_target.id
+          - _swim_evidence_execution.response.DATA.commandResults[0].status is defined
+      no_log: true
+
+    - name: Record a controller-reported execution failure without discarding partial output
+      ansible.builtin.set_fact:
+        _swim_evidence_errors: "{{ _swim_evidence_errors + ['ND reported an unsuccessful execution for ' ~ swim_evidence_target.hostname] }}"
+      when: _swim_evidence_execution.response.DATA.commandResults[0].status != 'success'
+
+    - name: Normalize per-command ND results
+      ansible.builtin.set_fact:
+        _swim_evidence_device_commands: >-
+          {%- set out = {} -%}
+          {%- set responses = _swim_evidence_execution.response.DATA.commandResults[0].commandResponses -%}
+          {%- for key, command in _swim_evidence_commands.dc.items() -%}
+            {%- set matches = responses | selectattr('command', 'equalto', command) | list -%}
+            {%- set valid = matches | length == 1 and matches[0].status == 'success'
+                and matches[0].response is string and matches[0].response | trim | length > 0 -%}
+            {%- set _ = out.update({key: {'command': command, 'status': 'ok' if valid else 'error',
+                'output': matches[0].response if valid else none, 'message': '' if valid else 'ND returned no successful command output.'}}) -%}
+          {%- endfor -%}
+          {{ out }}
+      no_log: true
+
+    - name: Preserve DC observations
+      ansible.builtin.set_fact:
+        _swim_evidence_records: "{{ _swim_evidence_records + [{'target': swim_evidence_target, 'commands': _swim_evidence_device_commands}] }}"
+      no_log: true
