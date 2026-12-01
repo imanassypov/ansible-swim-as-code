@@ -1,5 +1,8 @@
 import copy
 import json
+import re
+import subprocess
+import sys
 import tempfile
 import unittest
 import urllib.error
@@ -46,7 +49,7 @@ class PrepareImportTests(unittest.TestCase):
         self.assertEqual(self.discover(), self.references)
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "imports"
-            self.assertEqual(setup.render(self.references, output), 8)
+            self.assertEqual(setup.render(self.references, output), 9)
             for template in setup.TEMPLATES.glob("*.json"):
                 expected = template.read_text()
                 for key, value in self.references.items():
@@ -110,6 +113,52 @@ class PrepareImportTests(unittest.TestCase):
         self.assertEqual(request.method, "GET")
         with self.assertRaisesRegex(setup.SetupError, "redirected"):
             setup.NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.com")
+
+    def test_retry_command_checks_reviewed_sha_and_choices(self):
+        definition = json.loads((setup.TEMPLATES / "swim-retry.workflow.json").read_text())
+        workflow = definition["workflow"]
+        variables = {v["properties"]["name"]: v for v in workflow["variables"]}
+        self.assertEqual(variables["Mode Options"]["properties"]["value"], ["full", "stage"])
+        actions = {a["title"]: a for a in workflow["actions"]}
+        self.assertLess(list(actions).index("Review Retry"), list(actions).index("Submit Retry"))
+        cancelled = actions["Stop When Cancelled"]["blocks"][0]["properties"]["condition"]
+        self.assertEqual((cancelled["operator"], cancelled["right_operand"]), ("ne", "start retry"))
+        self.assertEqual(len(definition["atomic_workflows"]), 2)
+        source = actions["Build Retry Command"]["properties"]["script"]
+        environment = variables["Resolved Environment"]["unique_name"]
+        mode = variables["Resolved Mode"]["unique_name"]
+        before = actions["Read Data Model from GitHub"]["unique_name"]
+        after = actions["Recheck Data Model After Approval"]["unique_name"]
+        references = re.findall(r"\$[^$]+\$", source)
+        self.assertEqual(len(references), 4)
+
+        def run(env, selected_mode, first, second):
+            values = {
+                environment: env, mode: selected_mode, before: first, after: second,
+            }
+            script = source
+            for reference in references:
+                matches = [value for key, value in values.items() if key in reference]
+                self.assertEqual(len(matches), 1)
+                script = script.replace(reference, matches[0])
+            script += "\nprint(command)\n"
+            return subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
+
+        sha = "a" * 40
+        for env, mode_value in (("dc", "full"), ("branch", "stage")):
+            result = run(env, mode_value, sha, sha)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertRegex(
+                result.stdout,
+                rf"swim-{env}\.sh retry {sha} {mode_value} [0-9a-f]{{32}}",
+            )
+        for env, mode_value, first, second in (
+            ("dc", "full", sha, "b" * 40),
+            ("dc", "full", "invalid", "invalid"),
+            ("invalid", "full", sha, sha),
+            ("dc", "invalid", sha, sha),
+        ):
+            self.assertNotEqual(run(env, mode_value, first, second).returncode, 0)
 
 if __name__ == "__main__":
     unittest.main()

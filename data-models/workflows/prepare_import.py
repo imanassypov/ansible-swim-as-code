@@ -164,8 +164,8 @@ def render(references: dict[str, str], output: Path) -> int:
                 if field in account["properties"] and account["properties"][field] != "*****":
                     raise SetupError(f"Unmasked credential in {template.name}.")
         rendered[template.name] = text
-    if len(rendered) != 8:
-        raise SetupError("Expected the six atomic and two workflow JSON templates.")
+    if len(rendered) != 9:
+        raise SetupError("Expected the six atomic and three workflow JSON templates.")
     output.mkdir(mode=0o700, parents=True)
     for name, text in rendered.items():
         with (output / name).open("x", encoding="utf-8") as destination:

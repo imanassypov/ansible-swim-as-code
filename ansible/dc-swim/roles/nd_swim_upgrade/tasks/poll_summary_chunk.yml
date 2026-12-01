@@ -17,7 +17,7 @@
         status_code: [200]
         timeout: "{{ nd_swim_upgrade_nd_api_timeout }}"
       register: nd_swim_upgrade_poll_response
-      until: nd_swim_upgrade_poll_reached | bool
+      until: (nd_swim_upgrade_poll_reached | bool) or (nd_swim_upgrade_poll_stage_failed | bool)
       # retries counts repeats after the first attempt, so a chunk makes up to chunk_size attempts.
       retries: >-
         {{ [nd_swim_upgrade_poll_chunk_size | int,
@@ -27,6 +27,14 @@
       # The chunk loop decides when to give up.
       failed_when: false
       changed_when: false
+
+    - name: Fail on terminal staging or validation failure
+      ansible.builtin.assert:
+        that: not (nd_swim_upgrade_poll_stage_failed | bool)
+        fail_msg: >-
+          Staging failed with upgrade group status
+          {{ nd_swim_upgrade_poll_groups[0].updateGroupStatus | default('unknown') }}.
+        quiet: true
 
     # Copied right away: a later skipped chunk would overwrite the registered variable.
     - name: Keep the poll result

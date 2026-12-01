@@ -1,0 +1,968 @@
+{
+  "workflow": {
+    "unique_name": "definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm",
+    "name": "SWIM Retry",
+    "title": "SWIM Retry",
+    "type": "generic.workflow",
+    "base_type": "workflow",
+    "variables": [
+      {
+        "schema_id": "variable_type_array_01JhSTW61I3ZU2IfL7dwQox83eFDzE1qUiA",
+        "properties": {
+          "value": [
+            "campus",
+            "dc",
+            "branch"
+          ],
+          "scope": "local",
+          "name": "Environment Options",
+          "type": "datatype.array",
+          "description": "Single-choice environment options from the SWIM Environment Selector table.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_00000MX49991V5eOZOoWhA2ayd1qNlbQvkO",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "imanassypov/ansible-swim-as-code",
+          "scope": "input",
+          "name": "Repository",
+          "type": "datatype.string",
+          "description": "GitHub repository as owner/name.",
+          "is_required": true,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_00000MX49991V17xgCdrEcmk8A4Jjwz3uen",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "main",
+          "scope": "input",
+          "name": "Base Branch",
+          "type": "datatype.string",
+          "description": "Branch the data model is read from.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": "text"
+        },
+        "unique_name": "variable_workflow_00000MX49991V2htaCpzfe9a6hAd8mlKHQ3",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "variable_type_array_01JhSTW61I3ZU2IfL7dwQox83eFDzE1qUiA",
+        "properties": {
+          "value": [
+            "cancel",
+            "start retry"
+          ],
+          "scope": "local",
+          "name": "Decision Options",
+          "type": "datatype.array",
+          "description": "Dropdown options for the review step.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_00000MX49991V0ZQEhFWoT8nW9LzpXWH7CH",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Result",
+          "type": "datatype.string",
+          "description": "Retry handoff result; pipeline completion is reported separately.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_00000MX49991V7lbSnmyYy0gPCh9mwZGGd0",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "variable_type_array_01JhSTW61I3ZU2IfL7dwQox83eFDzE1qUiA",
+        "properties": {
+          "value": [
+            "full",
+            "stage"
+          ],
+          "scope": "local",
+          "name": "Mode Options",
+          "type": "datatype.array",
+          "description": "Single-choice environment options from the SWIM Environment Selector table.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_00000MX49991V6lN3SoxvFMRiiwJvwjzuyq",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "local",
+          "name": "Resolved Environment",
+          "type": "datatype.string",
+          "description": "Retry handoff result; pipeline completion is reported separately.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_00000MX49991V7Rezv2IbmodEaX9OOb5MI2",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "local",
+          "name": "Resolved Mode",
+          "type": "datatype.string",
+          "description": "Retry handoff result; pipeline completion is reported separately.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_00000MX49991V14YvGeoHneThU1YyOCNQJw",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "local",
+          "name": "Resolved Path",
+          "type": "datatype.string",
+          "description": "Retry handoff result; pipeline completion is reported separately.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_00000MX49991V6wAtCHGysOnU8M3WQMNmbJ",
+        "object_type": "variable_workflow"
+      }
+    ],
+    "properties": {
+      "atomic": {
+        "is_atomic": false
+      },
+      "delete_workflow_instance": false,
+      "description": "Retry an unchanged SWIM model after explicit review; full upgrades can reload devices.",
+      "display_name": "SWIM Retry",
+      "runtime_user": {
+        "target_default": true
+      },
+      "target": {
+        "target_type": "web-service.endpoint",
+        "target_id": "REPLACE_WITH_GITHUB_TARGET_ID",
+        "execute_on_workflow_target": true
+      }
+    },
+    "object_type": "definition_workflow",
+    "actions": [
+      {
+        "unique_name": "definition_activity_00000MX49991V3Gu3gS8Bzq6sgIlDEFFgvD",
+        "name": "Create Prompt",
+        "title": "Choose Retry Environment and Mode",
+        "type": "task.prompt_request",
+        "base_type": "activity",
+        "properties": {
+          "assignee_roles": [
+            "admin"
+          ],
+          "assignees": [
+            "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.output.started_by$"
+          ],
+          "continue_on_failure": false,
+          "description": "Choose exactly one environment before reading its data model.",
+          "display_name": "Choose Retry Environment and Mode",
+          "expiration_date": {
+            "is_relative_time": true,
+            "relative_time": {
+              "duration": 72,
+              "time_units": "hours"
+            }
+          },
+          "form_elements": [
+            {
+              "allow_multiselect": false,
+              "form_element": "select",
+              "form_label": "Environment",
+              "form_option_label_key": "",
+              "form_source_array": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V5eOZOoWhA2ayd1qNlbQvkO$"
+            },
+            {
+              "allow_multiselect": false,
+              "form_element": "select",
+              "form_label": "Mode",
+              "form_option_label_key": "",
+              "form_source_array": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V6lN3SoxvFMRiiwJvwjzuyq$"
+            }
+          ],
+          "prompt_body": "Choose the environment and mode. **Full** is the default and may reload devices; choose **stage** to stage only. You must review and confirm before the retry starts.",
+          "prompt_title": "SWIM Retry: choose environment and mode",
+          "skip_execution": false,
+          "task_owner": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.output.started_by$",
+          "task_requestor": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.output.started_by$",
+          "wait_for_prompt_response": true
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V19ar5381yjVOdDqwLaD1Yu",
+        "name": "Condition Block",
+        "title": "Resolve Validated Choices",
+        "type": "logic.if_else",
+        "base_type": "activity",
+        "properties": {
+          "conditions": [],
+          "continue_on_failure": false,
+          "description": "Maps the selected environment to a fixed model path.",
+          "display_name": "Resolve Validated Choices",
+          "skip_execution": false
+        },
+        "object_type": "definition_activity",
+        "blocks": [
+          {
+            "unique_name": "definition_activity_00000MX49991V1ZjUxZbksCP1t9UGmiDZwe",
+            "name": "Condition Branch",
+            "title": "campus",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_00000MX49991V3Gu3gS8Bzq6sgIlDEFFgvD.output.prompt_response.Environment$",
+                "operator": "eq",
+                "right_operand": "campus"
+              },
+              "continue_on_failure": false,
+              "display_name": "campus",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_00000MX49991V0urm30g3i5C8KrSLhFw7Us",
+                "name": "Set Variables",
+                "title": "Set campus",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "description": "Records that nothing was written.",
+                  "display_name": "Set campus",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V7Rezv2IbmodEaX9OOb5MI2$",
+                      "variable_value_new": "campus"
+                    },
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V6wAtCHGysOnU8M3WQMNmbJ$",
+                      "variable_value_new": "data-models/catalyst-center/swim.yaml"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_00000MX49991V5FbhohWcVmb3q08xftqQ9Z",
+            "name": "Condition Branch",
+            "title": "dc",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_00000MX49991V3Gu3gS8Bzq6sgIlDEFFgvD.output.prompt_response.Environment$",
+                "operator": "eq",
+                "right_operand": "dc"
+              },
+              "continue_on_failure": false,
+              "display_name": "dc",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_00000MX49991V1CQliE3lQu99yIuxNqgMfS",
+                "name": "Set Variables",
+                "title": "Set dc",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "description": "Records that nothing was written.",
+                  "display_name": "Set dc",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V7Rezv2IbmodEaX9OOb5MI2$",
+                      "variable_value_new": "dc"
+                    },
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V6wAtCHGysOnU8M3WQMNmbJ$",
+                      "variable_value_new": "data-models/nexus-dashboard/swim.yaml"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_00000MX49991V5gTFKIlzc0obIhqysthxr1",
+            "name": "Condition Branch",
+            "title": "branch",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_00000MX49991V3Gu3gS8Bzq6sgIlDEFFgvD.output.prompt_response.Environment$",
+                "operator": "eq",
+                "right_operand": "branch"
+              },
+              "continue_on_failure": false,
+              "display_name": "branch",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_00000MX49991V6Ov9vYnCQNVL438R5JK31F",
+                "name": "Set Variables",
+                "title": "Set branch",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "description": "Records that nothing was written.",
+                  "display_name": "Set branch",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V7Rezv2IbmodEaX9OOb5MI2$",
+                      "variable_value_new": "branch"
+                    },
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V6wAtCHGysOnU8M3WQMNmbJ$",
+                      "variable_value_new": "data-models/sdwan-manager/swim.yaml"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V3YFVLo2Rad7DUUy6n2a4P6",
+        "name": "Condition Block",
+        "title": "Resolve Validated Mode",
+        "type": "logic.if_else",
+        "base_type": "activity",
+        "properties": {
+          "conditions": [],
+          "continue_on_failure": false,
+          "description": "Maps full, stage or an empty selection to a fixed mode.",
+          "display_name": "Resolve Validated Mode",
+          "skip_execution": false
+        },
+        "object_type": "definition_activity",
+        "blocks": [
+          {
+            "unique_name": "definition_activity_00000MX49991V0cN97aD5lnOc2XybOfQhIA",
+            "name": "Condition Branch",
+            "title": "mode default",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_00000MX49991V3Gu3gS8Bzq6sgIlDEFFgvD.output.prompt_response.Mode$",
+                "operator": "eq",
+                "right_operand": ""
+              },
+              "continue_on_failure": false,
+              "display_name": "mode default",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_00000MX49991V2morzuaQDw9JmTZvZ4LEx8",
+                "name": "Set Variables",
+                "title": "Set mode default",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "description": "Records that nothing was written.",
+                  "display_name": "Set mode default",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V14YvGeoHneThU1YyOCNQJw$",
+                      "variable_value_new": "full"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_00000MX49991V5qLfgHIDs3TNHodxtkhzTu",
+            "name": "Condition Branch",
+            "title": "mode full",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_00000MX49991V3Gu3gS8Bzq6sgIlDEFFgvD.output.prompt_response.Mode$",
+                "operator": "eq",
+                "right_operand": "full"
+              },
+              "continue_on_failure": false,
+              "display_name": "mode full",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_00000MX49991V3slY8bbw1pqqIiMxOnKscG",
+                "name": "Set Variables",
+                "title": "Set mode full",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "description": "Records that nothing was written.",
+                  "display_name": "Set mode full",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V14YvGeoHneThU1YyOCNQJw$",
+                      "variable_value_new": "full"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_00000MX49991V4k1PDYJ6FevKQ86IFVHNHp",
+            "name": "Condition Branch",
+            "title": "mode stage",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_00000MX49991V3Gu3gS8Bzq6sgIlDEFFgvD.output.prompt_response.Mode$",
+                "operator": "eq",
+                "right_operand": "stage"
+              },
+              "continue_on_failure": false,
+              "display_name": "mode stage",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_00000MX49991V50fh9eTY8lkkoYxn0RD8f8",
+                "name": "Set Variables",
+                "title": "Set mode stage",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "description": "Records that nothing was written.",
+                  "display_name": "Set mode stage",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V14YvGeoHneThU1YyOCNQJw$",
+                      "variable_value_new": "stage"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V0JxY5yS46kqxxrFMJJ3R2i",
+        "name": "GitHub - Get File",
+        "title": "Read Data Model from GitHub",
+        "type": "workflow.atomic_workflow",
+        "base_type": "subworkflow",
+        "properties": {
+          "continue_on_failure": false,
+          "description": "Reads the data model file and its blob SHA from the base branch.",
+          "display_name": "Read Data Model from GitHub",
+          "input": {
+            "variable_workflow_03096NX01SNJL5SFupKhcZaj0TWYT0QiUGO": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.input.variable_workflow_00000MX49991V17xgCdrEcmk8A4Jjwz3uen$",
+            "variable_workflow_03096OH0JCJ6B1JfxxZxsAInCjff6qlJ29h": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V6wAtCHGysOnU8M3WQMNmbJ$",
+            "variable_workflow_03096ONWGELTI0za38b0qEdStjlUvKSt3Ep": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.input.variable_workflow_00000MX49991V2htaCpzfe9a6hAd8mlKHQ3$"
+          },
+          "runtime_user": {
+            "target_default": true
+          },
+          "skip_execution": false,
+          "target": {
+            "target_type": "web-service.endpoint",
+            "use_workflow_target": true
+          },
+          "workflow_id": "definition_workflow_030965VXKAQA17aXf0Yl7hV0zpUX0IgHt2G",
+          "workflow_name": "GitHub - Get File"
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V4WV6xGxsnPjUoEq5neEUMY",
+        "name": "Data Model - Read",
+        "title": "Parse Data Model",
+        "type": "workflow.atomic_workflow",
+        "base_type": "subworkflow",
+        "properties": {
+          "continue_on_failure": false,
+          "description": "Decodes the file and lists its targets, catalog image ids and current state.",
+          "display_name": "Parse Data Model",
+          "input": {
+            "variable_workflow_03096QJJEGVV01qbDpwlIDjLAvuO99wCMMD": "$activity.definition_activity_00000MX49991V0JxY5yS46kqxxrFMJJ3R2i.output.variable_workflow_03096TJCQ0DAO1WbEG8qlOcnJXPbXL1AtUL$"
+          },
+          "runtime_user": {
+            "target_default": true
+          },
+          "skip_execution": false,
+          "target": {
+            "no_target": true
+          },
+          "workflow_id": "definition_workflow_03096QFGBGU624DMqmO73PrIgYIWLeyDQRN",
+          "workflow_name": "Data Model - Read"
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V438YTnVdzv5skBK04judkl",
+        "name": "Create Prompt",
+        "title": "Review Retry",
+        "type": "task.prompt_request",
+        "base_type": "activity",
+        "properties": {
+          "assignee_roles": [
+            "admin"
+          ],
+          "assignees": [
+            "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.output.started_by$"
+          ],
+          "continue_on_failure": false,
+          "description": "Reviews the resolved model and mode before an explicit retry confirmation.",
+          "display_name": "Review Retry",
+          "expiration_date": {
+            "is_relative_time": true,
+            "relative_time": {
+              "duration": 72,
+              "time_units": "hours"
+            }
+          },
+          "form_elements": [
+            {
+              "allow_multiselect": false,
+              "form_element": "select",
+              "form_label": "Decision",
+              "form_option_label_key": "",
+              "form_source_array": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V0ZQEhFWoT8nW9LzpXWH7CH$"
+            }
+          ],
+          "prompt_body": "**Environment:** $workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V7Rezv2IbmodEaX9OOb5MI2$\n\n**Mode:** $workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V14YvGeoHneThU1YyOCNQJw$\n\n**Model:** $workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V6wAtCHGysOnU8M3WQMNmbJ$\n\n**Blob SHA:** $activity.definition_activity_00000MX49991V0JxY5yS46kqxxrFMJJ3R2i.output.variable_workflow_03096TUXG0MM70os2fkz0YaUYNB2nJ3QMnc$\n\n**Current model:**\n\n$activity.definition_activity_00000MX49991V4WV6xGxsnPjUoEq5neEUMY.output.variable_workflow_03096RQ8P7UTF3TeHGBtX3HL08Oz3QbNWdB$\n\n**Full upgrades can reload devices.** Stage only does not activate. Choose **start retry** to proceed, or **cancel**. No pull request will be created.",
+          "prompt_title": "SWIM Retry: review and confirm",
+          "skip_execution": false,
+          "task_owner": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.output.started_by$",
+          "task_requestor": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.output.started_by$",
+          "wait_for_prompt_response": true
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V5pUGAXzZBh9YqolOVOK4qD",
+        "name": "Condition Block",
+        "title": "Stop When Cancelled",
+        "type": "logic.if_else",
+        "base_type": "activity",
+        "properties": {
+          "conditions": [],
+          "continue_on_failure": false,
+          "description": "Ends unless the operator explicitly selects start retry.",
+          "display_name": "Stop When Cancelled",
+          "skip_execution": false
+        },
+        "object_type": "definition_activity",
+        "blocks": [
+          {
+            "unique_name": "definition_activity_00000MX49991V6vOzwp2gPCqPcrnrrgzpNx",
+            "name": "Condition Branch",
+            "title": "Operator Cancelled",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_00000MX49991V438YTnVdzv5skBK04judkl.output.prompt_response.Decision$",
+                "operator": "ne",
+                "right_operand": "start retry"
+              },
+              "continue_on_failure": false,
+              "display_name": "Operator Cancelled",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_00000MX49991V1CpblRXP4giZfWFPCQF0sV",
+                "name": "Set Variables",
+                "title": "Set Result: Cancelled",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "description": "Ends without starting a pipeline.",
+                  "display_name": "Set Result: Cancelled",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.output.variable_workflow_00000MX49991V7lbSnmyYy0gPCh9mwZGGd0$",
+                      "variable_value_new": "Retry cancelled. No pipeline was started."
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              },
+              {
+                "unique_name": "definition_activity_00000MX49991V2aKL94xyCoHc4ImQXwKRrX",
+                "name": "Completed",
+                "title": "Completed: Cancelled",
+                "type": "logic.completed",
+                "base_type": "activity",
+                "properties": {
+                  "completion_type": "succeeded",
+                  "continue_on_failure": false,
+                  "description": "Ends without starting a pipeline.",
+                  "display_name": "Completed: Cancelled",
+                  "result_message": "Retry cancelled. No pipeline was started.",
+                  "skip_execution": false
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V4xzwBpZC0jvQtS3XteSKwm",
+        "name": "GitHub - Get File",
+        "title": "Recheck Data Model After Approval",
+        "type": "workflow.atomic_workflow",
+        "base_type": "subworkflow",
+        "properties": {
+          "continue_on_failure": false,
+          "description": "Reads the data model file and its blob SHA from the base branch.",
+          "display_name": "Recheck Data Model After Approval",
+          "input": {
+            "variable_workflow_03096NX01SNJL5SFupKhcZaj0TWYT0QiUGO": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.input.variable_workflow_00000MX49991V17xgCdrEcmk8A4Jjwz3uen$",
+            "variable_workflow_03096OH0JCJ6B1JfxxZxsAInCjff6qlJ29h": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V6wAtCHGysOnU8M3WQMNmbJ$",
+            "variable_workflow_03096ONWGELTI0za38b0qEdStjlUvKSt3Ep": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.input.variable_workflow_00000MX49991V2htaCpzfe9a6hAd8mlKHQ3$"
+          },
+          "runtime_user": {
+            "target_default": true
+          },
+          "skip_execution": false,
+          "target": {
+            "target_type": "web-service.endpoint",
+            "use_workflow_target": true
+          },
+          "workflow_id": "definition_workflow_030965VXKAQA17aXf0Yl7hV0zpUX0IgHt2G",
+          "workflow_name": "GitHub - Get File"
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V7UuMnfwtKWHf8QbZYKzwIp",
+        "name": "Execute Python Script",
+        "title": "Build Retry Command",
+        "type": "python3.script",
+        "base_type": "activity",
+        "properties": {
+          "action_timeout": 180,
+          "continue_on_failure": false,
+          "description": "Checks both GitHub SHAs and builds one guarded retry request.",
+          "display_name": "Build Retry Command",
+          "script": "import re\nimport uuid\n\nenvironment = r\"\"\"$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V7Rezv2IbmodEaX9OOb5MI2$\"\"\"\nmode = r\"\"\"$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.local.variable_workflow_00000MX49991V14YvGeoHneThU1YyOCNQJw$\"\"\"\nbefore = r\"\"\"$activity.definition_activity_00000MX49991V0JxY5yS46kqxxrFMJJ3R2i.output.variable_workflow_03096TUXG0MM70os2fkz0YaUYNB2nJ3QMnc$\"\"\".strip()\nafter = r\"\"\"$activity.definition_activity_00000MX49991V4xzwBpZC0jvQtS3XteSKwm.output.variable_workflow_03096TUXG0MM70os2fkz0YaUYNB2nJ3QMnc$\"\"\".strip()\nif environment not in (\"campus\", \"dc\", \"branch\") or mode not in (\"full\", \"stage\"):\n    raise ValueError(\"Invalid environment or mode selection\")\nif not re.fullmatch(r\"[0-9a-f]{40}\", before) or before != after:\n    raise ValueError(\"GitHub model changed or its SHA is invalid; restart review\")\nrequest_id = uuid.uuid4().hex\ncommand = \"~/ansible-swim-as-code/gitops/swim-{}.sh retry {} {} {}\".format(environment, before, mode, request_id)\nprint(\"Retry request \" + request_id)\n",
+          "script_queries": [
+            {
+              "script_query": "command",
+              "script_query_name": "command",
+              "script_query_type": "string"
+            }
+          ],
+          "skip_execution": false
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V5mDmtOsQ75O4pJWvogNBFu",
+        "name": "Execute Linux/Unix SSH Command",
+        "title": "Submit Retry",
+        "type": "terminal.ssh_command",
+        "base_type": "activity",
+        "properties": {
+          "action_timeout": 180,
+          "command": "$activity.definition_activity_00000MX49991V7UuMnfwtKWHf8QbZYKzwIp.output.script_queries.command$",
+          "command_timeout": 60,
+          "continue_on_failure": false,
+          "description": "Submits one guarded retry request through the script server.",
+          "display_name": "Submit Retry",
+          "runtime_user": {
+            "target_default": true
+          },
+          "skip_execution": false,
+          "target": {
+            "override_workflow_target": true,
+            "target_id": "REPLACE_WITH_SCRIPT_SERVER_TARGET_ID"
+          }
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V34vffcrjbdQeDhLRkdjHCD",
+        "name": "JSONPath Query",
+        "title": "Read Retry Result",
+        "type": "corejava.jsonpathquery",
+        "base_type": "activity",
+        "properties": {
+          "action_timeout": 180,
+          "continue_on_failure": false,
+          "description": "Reads the runner's action from its JSON response.",
+          "display_name": "Read Retry Result",
+          "input_json": "$activity.definition_activity_00000MX49991V5mDmtOsQ75O4pJWvogNBFu.output.response_body$",
+          "jsonpath_queries": [
+            {
+              "jsonpath_query": "$.action",
+              "jsonpath_query_name": "action",
+              "jsonpath_query_type": "string"
+            }
+          ],
+          "skip_execution": false
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V1FQDbSGsoFavpwz45PvtPG",
+        "name": "Set Variables",
+        "title": "Set Retry Result",
+        "type": "core.set_multiple_variables",
+        "base_type": "activity",
+        "properties": {
+          "continue_on_failure": false,
+          "description": "Records the runner's response.",
+          "display_name": "Set Retry Result",
+          "skip_execution": false,
+          "variables_to_update": [
+            {
+              "variable_to_update": "$workflow.definition_workflow_00000MX49991V4ZGzytPyKn4tbxibNK4psm.output.variable_workflow_00000MX49991V7lbSnmyYy0gPCh9mwZGGd0$",
+              "variable_value_new": "$activity.definition_activity_00000MX49991V5mDmtOsQ75O4pJWvogNBFu.output.response_body$"
+            }
+          ]
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_00000MX49991V7jNCrA3Y6njZLwonS1pHbo",
+        "name": "Condition Block",
+        "title": "Fail Unless Started",
+        "type": "logic.if_else",
+        "base_type": "activity",
+        "properties": {
+          "conditions": [],
+          "continue_on_failure": false,
+          "description": "Fails the workflow when the runner did not confirm worker startup.",
+          "display_name": "Fail Unless Started",
+          "skip_execution": false
+        },
+        "object_type": "definition_activity",
+        "blocks": [
+          {
+            "unique_name": "definition_activity_00000MX49991V29qHJ0p3pWZ8vdnKHf2c72",
+            "name": "Condition Branch",
+            "title": "Operator Cancelled",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_00000MX49991V34vffcrjbdQeDhLRkdjHCD.output.jsonpath_queries.action$",
+                "operator": "ne",
+                "right_operand": "started"
+              },
+              "continue_on_failure": false,
+              "display_name": "Operator Cancelled",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_00000MX49991V74TQT2SGzouUIf66Of26qW",
+                "name": "Completed",
+                "title": "Completed: Cancelled",
+                "type": "logic.completed",
+                "base_type": "activity",
+                "properties": {
+                  "completion_type": "failed-completed",
+                  "continue_on_failure": false,
+                  "description": "Ends without starting a pipeline.",
+                  "display_name": "Completed: Cancelled",
+                  "result_message": "Retry not started: $activity.definition_activity_00000MX49991V5mDmtOsQ75O4pJWvogNBFu.output.response_body$",
+                  "skip_execution": false
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "categories": [
+      "category_02Q3JWJZSKWMQ7NII1RMc7xi2WDcAAW9SHo"
+    ]
+  },
+  "categories": {
+    "category_02Q3JWJZSKWMQ7NII1RMc7xi2WDcAAW9SHo": {
+      "unique_name": "category_02Q3JWJZSKWMQ7NII1RMc7xi2WDcAAW9SHo",
+      "name": "GITHUB UTILITIES",
+      "title": "GITHUB UTILITIES",
+      "type": "basic.category",
+      "base_type": "category",
+      "description": "GitHub Adapter",
+      "category_type": "system",
+      "object_type": "category"
+    }
+  },
+  "targets": {
+    "REPLACE_WITH_GITHUB_TARGET_ID": {
+      "unique_name": "REPLACE_WITH_GITHUB_TARGET_ID",
+      "name": "GitHub API",
+      "title": "GitHub API",
+      "type": "web-service.endpoint",
+      "base_type": "target",
+      "object_type": "definition_target",
+      "properties": {
+        "default_runtime_user_id": "REPLACE_WITH_GITHUB_ACCOUNT_KEY_ID",
+        "disable_certificate_validation": false,
+        "display_name": "GitHub API",
+        "host": "api.github.com",
+        "ignore_proxy": false,
+        "is_https_proxy": false,
+        "no_runtime_user": false,
+        "port": 443,
+        "protocol": "https"
+      }
+    },
+    "REPLACE_WITH_SCRIPT_SERVER_TARGET_ID": {
+      "unique_name": "REPLACE_WITH_SCRIPT_SERVER_TARGET_ID",
+      "name": "SWIM Script Server",
+      "title": "SWIM Script Server",
+      "type": "terminal.unix_linux_endpoint",
+      "base_type": "target",
+      "object_type": "definition_target",
+      "properties": {
+        "ao_remote_id": "REPLACE_WITH_REMOTE_ID",
+        "bash_shell": "/bin/bash",
+        "default_runtime_user_id": "REPLACE_WITH_SCRIPT_SERVER_ACCOUNT_KEY_ID",
+        "display_name": "SWIM Script Server",
+        "host": "198.18.128.50",
+        "port": 22
+      }
+    }
+  },
+  "runtime_users": {
+    "REPLACE_WITH_GITHUB_ACCOUNT_KEY_ID": {
+      "unique_name": "REPLACE_WITH_GITHUB_ACCOUNT_KEY_ID",
+      "name": "github-swim-as-code",
+      "title": "github-swim-as-code",
+      "type": "runtime_user.web-service_bearer_credentials",
+      "base_type": "runtime_user",
+      "object_type": "definition_runtime_user",
+      "properties": {
+        "bearer_token": "*****",
+        "description": "github for ansible-swim-as-code demo",
+        "display_name": "github-swim-as-code"
+      }
+    },
+    "REPLACE_WITH_SCRIPT_SERVER_ACCOUNT_KEY_ID": {
+      "unique_name": "REPLACE_WITH_SCRIPT_SERVER_ACCOUNT_KEY_ID",
+      "name": "script-server-dcloud",
+      "title": "script-server-dcloud",
+      "type": "runtime_user.terminal_key_credentials",
+      "base_type": "runtime_user",
+      "object_type": "definition_runtime_user",
+      "properties": {
+        "display_name": "script-server-dcloud",
+        "key": "*****",
+        "user": "dcloud"
+      }
+    }
+  },
+  "atomic_workflows": [
+    "definition_workflow_030965VXKAQA17aXf0Yl7hV0zpUX0IgHt2G",
+    "definition_workflow_03096QFGBGU624DMqmO73PrIgYIWLeyDQRN"
+  ],
+  "dependent_workflows": [
+    "definition_workflow_030965VXKAQA17aXf0Yl7hV0zpUX0IgHt2G",
+    "definition_workflow_03096QFGBGU624DMqmO73PrIgYIWLeyDQRN"
+  ],
+  "remotemetas": {
+    "REPLACE_WITH_REMOTE_META_ID": {
+      "base_type": "remote_meta",
+      "type": "generic.remote_meta",
+      "name": "ansible-swim-as-code",
+      "title": "ansible-swim-as-code",
+      "version": "1.0.0",
+      "properties": {
+        "advanced": {
+          "require_advanced": false
+        },
+        "cloud_type": "vmware",
+        "display_name": "ansible-swim-as-code",
+        "network": {
+          "is_dhcp": true
+        },
+        "proxy": {
+          "require_proxy": false
+        }
+      },
+      "unique_name": "REPLACE_WITH_REMOTE_META_ID",
+      "object_type": "remote_meta"
+    }
+  }
+}

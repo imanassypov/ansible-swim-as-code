@@ -36,11 +36,10 @@ sdwan_manager:
     # enabled upgrade (pick another with -e branch_swim_upgrade=<name>) and can narrow
     # it to some of its regions with -e branch_swim_regions=east.
     #
-    # Lab rollout: East and West move to 17.18.05; Central stays on the original
-    # 17.15.06 (no upgrade targets it); HQ (the he01 headend) has its own upgrade,
-    # disabled until the branches are done.
+    # Lab rollout: East and West are enabled; HQ and Central have separate
+    # disabled upgrades targeting 17.18.05.
     upgrades:
-      - name: hq-17.18
+      - name: hq
         enabled: false
         image: iosxe-17.18.05
         targets:
@@ -49,7 +48,7 @@ sdwan_manager:
         set_default: true
         remove_unused: false
 
-      - name: east-west-17.18
+      - name: east-west
         enabled: true
         image: iosxe-17.15.06
         targets:
@@ -59,4 +58,13 @@ sdwan_manager:
         # Make it the default so a later reboot keeps it.
         set_default: true
         # Remove versions other than the running and default ones afterwards.
+        remove_unused: false
+
+      - name: central
+        enabled: false
+        image: iosxe-17.18.05
+        targets:
+          regions: [central]
+        activate: true
+        set_default: true
         remove_unused: false

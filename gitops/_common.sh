@@ -5,6 +5,7 @@
 # the main branch on GitHub:
 #
 #   swim-<env>.sh apply <blob_sha> <content_base64> [stage|full]
+#   swim-<env>.sh retry <blob_sha> <stage|full> <request_id>
 #   swim-<env>.sh status | publish <run_id>
 #
 # apply   Writes the data model it was handed into this repository copy and
@@ -13,6 +14,8 @@
 #         applied does nothing, which lets the caller invoke all three scripts
 #         on every change and leave the decision here. The first call for an
 #         environment only records a baseline when the file is already in place.
+# retry   Starts the already-applied model again without changing it. The SHA
+#         must match both the recorded baseline and the file on the server.
 # status  Reports the last run: running, succeeded or failed, with the log tail.
 # publish Retries publication of a previously finalized run.
 #
@@ -53,6 +56,35 @@ reply() {
 
 # Git blob SHA of a file, the same value GitHub reports for it.
 blob_sha() { git hash-object -- "$1"; }
+
+start_run() {
+  local sha="$1" mode="$2" run_id="$3" state="$4" require_worker="${5:-false}"
+  local -a args=("${STAGE_ARGS[@]}")
+  [[ "$mode" == full ]] && args=("${FULL_ARGS[@]}")
+  local log="${state}/runs/${run_id}.log" evidence_vars
+  evidence_vars="$(json swim_evidence_run_id "$run_id" swim_evidence_mode "$mode" \
+    swim_evidence_root "$EVIDENCE_ROOT" swim_evidence_environment "$ENVIRONMENT" \
+    swim_evidence_initial_blob_sha "$sha")"
+
+  setsid nohup bash "${HERE}/_run.sh" "$VENV" "${REPO}/${PIPELINE}" \
+    "${state}/runs/${run_id}" "$evidence_vars" "$ENVIRONMENT" "$run_id" \
+    "$EVIDENCE_ROOT" "$STATE_ROOT" "$GITHUB_TOKEN_FILE" "${args[@]}" \
+    >"$log" 2>&1 </dev/null &
+
+  printf '%s\n' "$sha" >"${state}/last_sha"
+  printf '%s\n' "$run_id" >"${state}/current"
+  if [[ "$require_worker" == true ]]; then
+    local attempt
+    for ((attempt=0; attempt<50; attempt++)); do
+      [[ -f "${state}/runs/${run_id}.worker" ]] && break
+      sleep 0.1
+    done
+    [[ -f "${state}/runs/${run_id}.worker" ]] ||
+      reply error "worker startup is unconfirmed; inspect the run before retrying" run "$run_id" log "$log"
+  fi
+  reply started "${ENVIRONMENT} pipeline started in ${mode} mode" sha "$sha" mode "$mode" run "$run_id" log "$log" \
+    evidence "${EVIDENCE_ROOT}/${ENVIRONMENT}-swim/${run_id}"
+}
 
 apply() {
   local sha="${1:-}" content="${2:-}" mode="${3:-$DEFAULT_MODE}"
@@ -106,26 +138,44 @@ PY
   cat "$incoming" >"${REPO}/${MODEL}"
   rm -f "$incoming"
 
-  local -a args=("${STAGE_ARGS[@]}")
-  [[ "$mode" == full ]] && args=("${FULL_ARGS[@]}")
   local run_id; run_id="$(date -u +%Y%m%dT%H%M%SZ)-${sha:0:8}"
-  local log="${state}/runs/${run_id}.log"
-  local evidence_vars
-  evidence_vars="$(json swim_evidence_run_id "$run_id" swim_evidence_mode "$mode" \
-    swim_evidence_root "$EVIDENCE_ROOT" swim_evidence_environment "$ENVIRONMENT" \
-    swim_evidence_initial_blob_sha "$sha")"
+  start_run "$sha" "$mode" "$run_id" "$state"
+}
 
-  # Start the pipeline detached from this SSH session. It inherits the lock on
-  # descriptor 9 and writes its exit code next to the log when it ends.
-  setsid nohup bash "${HERE}/_run.sh" "$VENV" "${REPO}/${PIPELINE}" \
-    "${state}/runs/${run_id}" "$evidence_vars" "$ENVIRONMENT" "$run_id" \
-    "$EVIDENCE_ROOT" "$STATE_ROOT" "$GITHUB_TOKEN_FILE" "${args[@]}" \
-    >"$log" 2>&1 </dev/null &
+retry() {
+  local sha="${1:-}" mode="${2:-}" request_id="${3:-}"
+  [[ $# == 3 && "$sha" =~ ^[0-9a-f]{40}$ ]] || reply error "retry requires a 40-character blob SHA, mode and request ID"
+  [[ "$mode" == stage || "$mode" == full ]] || reply error "mode must be stage or full"
+  [[ "$request_id" =~ ^[0-9a-f]{32}$ ]] || reply error "request ID must be 32 lowercase hexadecimal characters"
+  [[ -x "${VENV}/bin/ansible-playbook" ]] || reply error "ansible-playbook not found in ${VENV}"
+  [[ -d "${REPO}/${PIPELINE}" ]] || reply error "pipeline folder ${PIPELINE} not found in ${REPO}"
 
-  printf '%s\n' "$sha" >"${state}/last_sha"
-  printf '%s\n' "$run_id" >"${state}/current"
-  reply started "${ENVIRONMENT} pipeline started in ${mode} mode" sha "$sha" mode "$mode" run "$run_id" log "$log" \
-    evidence "${EVIDENCE_ROOT}/${ENVIRONMENT}-swim/${run_id}"
+  local state="${STATE_ROOT}/${ENVIRONMENT}" request="${STATE_ROOT}/${ENVIRONMENT}/retries/${request_id}"
+  mkdir -p "${state}/runs" "${state}/retries"
+  exec 9>"${state}/lock"
+  flock -n 9 || reply busy "a ${ENVIRONMENT} run is still in progress" sha "$sha"
+
+  if [[ -d "$request" ]]; then
+    [[ -f "$request/sha" && -f "$request/mode" && -f "$request/run" ]] ||
+      reply error "retry request is incomplete; inspect its state before attempting another"
+    [[ "$(<"$request/sha")" == "$sha" && "$(<"$request/mode")" == "$mode" ]] ||
+      reply error "retry request ID was already used with different parameters"
+    [[ -f "${state}/runs/$(<"$request/run").worker" ]] ||
+      reply error "retry worker startup is unconfirmed; inspect the run before attempting another" run "$(<"$request/run")"
+    reply duplicate "retry request was already submitted; inspect the run status" run "$(<"$request/run")" sha "$sha" mode "$mode"
+  fi
+
+  [[ -f "${state}/last_sha" && "$(<"${state}/last_sha")" == "$sha" ]] ||
+    reply error "requested model does not match the recorded applied model" sha "$sha"
+  [[ -f "${REPO}/${MODEL}" && "$(blob_sha "${REPO}/${MODEL}")" == "$sha" ]] ||
+    reply error "requested model does not match the server model" sha "$sha"
+
+  local run_id; run_id="$(date -u +%Y%m%dT%H%M%SZ)-${sha:0:8}-${request_id}"
+  mkdir "$request"
+  printf '%s\n' "$sha" >"$request/sha"
+  printf '%s\n' "$mode" >"$request/mode"
+  printf '%s\n' "$run_id" >"$request/run"
+  start_run "$sha" "$mode" "$run_id" "$state" true
 }
 
 status() {
@@ -174,8 +224,9 @@ publish() {
 swim_gitops_main() {
   case "${1:-}" in
     apply)  shift; apply "$@" ;;
+    retry)  shift; retry "$@" ;;
     status) status ;;
     publish) shift; publish "$@" ;;
-    *)      reply error "usage: $(basename "$0") apply <blob_sha> <content_base64> [stage|full] | status | publish <run_id>" ;;
+    *)      reply error "usage: $(basename "$0") apply <blob_sha> <content_base64> [stage|full] | retry <blob_sha> <stage|full> <request_id> | status | publish <run_id>" ;;
   esac
 }
