@@ -3,7 +3,8 @@ nd_swim_upgrade
 
 Automates the Cisco Nexus Dashboard (ND) Software Image Management (SWIM) upgrade workflow using the ND REST API. The role orchestrates the full upgrade lifecycle: configuring remote storage, uploading a NOS image, creating or updating an upgrade group, staging the upgrade with optional pre-upgrade reporting, executing the upgrade, and optionally generating a post-upgrade comparison report.
 
-The role is idempotent — each step checks current state before making changes.
+The role checks current state before most changes. Bootflash discovery is
+requested on each staging or activation run.
 
 Upgrade Workflow
 ----------------
@@ -12,10 +13,15 @@ Upgrade Workflow
 01_configure_remote_storage  →  Ensure the SCP/SFTP remote storage entry exists on ND
 02_upload_image              →  Upload the NOS image from remote storage to ND (skipped if already present)
 03_create_upgrade_group      →  Create or update the upgrade group with target switches
+refresh_bootflash            →  Validate group membership and request bootflash discovery
 04_stage_upgrade             →  Stage the upgrade; optionally retrieve and display a pre-upgrade report
 05_start_upgrade             →  Execute the upgrade and poll until completion
 06_post_upgrade_analysis     →  Generate and display a post-upgrade report (only when reporting is enabled)
 ```
+
+The refresh requires valid responses for all selected serials. It does not
+prove the returned information is fresh: ND exposes no completion token or
+freshness timestamp for the discovery request.
 
 Requirements
 ------------

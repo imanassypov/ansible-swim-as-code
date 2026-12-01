@@ -4,6 +4,7 @@
 # Base URLs for Nexus Dashboard API endpoints
 nd_swim_upgrade_infra_base_url: https://{{ nd_host }}/api/v1/infra
 nd_swim_upgrade_manage_base_url: https://{{ nd_host }}/api/v1/manage
+nd_swim_upgrade_image_management_base_url: https://{{ nd_host }}/appcenter/cisco/ndfc/api/v1/imagemanagement/rest
 
 # Request headers: API key, or the bearer token (and cookie) from tasks/login.yml.
 nd_swim_upgrade_use_api_key: "{{ (nd_api_key | default('')) | length > 0 }}"

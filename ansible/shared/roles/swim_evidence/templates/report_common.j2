@@ -45,3 +45,33 @@
 Observation not available
 {%- endif -%}
 {%- endmacro %}
+
+{% macro markdown_line(line) -%}
+{%- for chunk in (line | string).expandtabs(8) | batch(24) -%}
+{{- chunk | join | e | replace('\r', '&#13;') -}}
+{%- if not loop.last -%}&#10;{%- endif -%}
+{%- endfor -%}
+{%- endmacro %}
+
+{% macro markdown_text(value) -%}
+{%- for line in (value | string).split('\n') -%}
+{{- markdown_line(line) -}}
+{%- if not loop.last -%}&#10;{%- endif -%}
+{%- endfor -%}
+{%- endmacro %}
+
+{% macro markdown_observation(value, other, comparable) -%}
+{%- if value -%}
+{%- set output = value.output if value.output is string else value.output | to_nice_json -%}
+{%- set other_output = other.output if comparable and other.output is string else (other.output | to_nice_json if comparable else '') -%}
+{%- set other_lines = other_output.split('\n') -%}
+<code>Status: {{ markdown_text(value.status) }}&#10;Command: {{ markdown_text(value.command) }}&#10;Message: {{ markdown_text(value.message | default('')) }}&#10;Output:&#10;
+{%- for line in output.split('\n') -%}
+{%- if comparable and line not in other_lines -%}<mark>{{ markdown_line(line) }}</mark>{%- else -%}{{ markdown_line(line) }}{%- endif -%}
+{%- if not loop.last -%}&#10;{%- endif -%}
+{%- endfor -%}
+</code>
+{%- else -%}
+Observation not available
+{%- endif -%}
+{%- endmacro %}

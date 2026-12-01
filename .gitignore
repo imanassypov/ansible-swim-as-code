@@ -6,6 +6,7 @@ AGENTS.md
 .vscode/
 .idea/
 /Claude outputs/
+/webinar-slides/
 
 # Python
 __pycache__/

@@ -1503,6 +1503,7 @@ nodes:
           ip link set dev eth0 address 00:00:00:01:01:01
           ip addr add 198.18.101.10/24 dev eth0
           ip route add default via 198.18.101.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -1902,6 +1903,7 @@ nodes:
           feature bgp
           feature pim
           feature lldp
+          feature dhcp
 
           no password strength-check
           username admin password 5 $5$KHODLK$EykfFL5opVyI/8EhK3WzsYL9djgBCuHwP2oGtG6dYR4  role network-admin
@@ -1954,16 +1956,19 @@ nodes:
             ip route 0.0.0.0/0 198.18.1.1
           vrf context red
             ip route 10.210.0.0/16 198.19.6.1
+            ip route 0.0.0.0/0 198.19.7.1
             address-family ipv4 unicast
               import vrf default map ENTERPRISE-RP-TO-VRF
               export vrf default map TENANT-EXPORT-TO-GLOBAL
           vrf context green
             ip route 10.210.0.0/16 198.19.6.5
+            ip route 0.0.0.0/0 198.19.7.9
             address-family ipv4 unicast
               import vrf default map ENTERPRISE-RP-TO-VRF
               export vrf default map TENANT-EXPORT-TO-GLOBAL
           vrf context blue
             ip route 10.210.0.0/16 198.19.6.9
+            ip route 0.0.0.0/0 198.19.7.17
             address-family ipv4 unicast
               import vrf default map ENTERPRISE-RP-TO-VRF
               export vrf default map TENANT-EXPORT-TO-GLOBAL
@@ -2050,11 +2055,27 @@ nodes:
             no shutdown
 
           interface Ethernet1/4
-            description External Network
+            description CML NAT and tenant egress
             no switchport
-            ip address 198.18.1.111/24
-            ip ospf priority 255
-            ip router ospf 1 area 0.0.0.0
+            ip address dhcp
+            no shutdown
+
+          interface Ethernet1/4.3101
+            encapsulation dot1q 3101
+            vrf member red
+            ip address 198.19.7.2/29
+            no shutdown
+
+          interface Ethernet1/4.3102
+            encapsulation dot1q 3102
+            vrf member green
+            ip address 198.19.7.10/29
+            no shutdown
+
+          interface Ethernet1/4.3103
+            encapsulation dot1q 3103
+            vrf member blue
+            ip address 198.19.7.18/29
             no shutdown
 
           interface Ethernet1/5
@@ -2280,6 +2301,7 @@ nodes:
           line vty
             exec-timeout 0
           boot nxos bootflash:/nxos64-
+          ip route 0.0.0.0/0 192.168.255.1
           router ospf 1
             router-id 198.19.1.8
             redistribute bgp 65002 route-map BGP-TO-OSPF
@@ -2311,6 +2333,7 @@ nodes:
             vrf red
               address-family ipv4 unicast
                 maximum-paths 2
+                network 0.0.0.0/0
                 network 10.210.0.0/16
                 network 198.19.2.76/30
               neighbor 198.19.2.50
@@ -2332,6 +2355,7 @@ nodes:
             vrf green
               address-family ipv4 unicast
                 maximum-paths 2
+                network 0.0.0.0/0
                 network 10.210.0.0/16
                 network 198.18.143.0/24
               neighbor 198.19.5.2
@@ -2353,6 +2377,7 @@ nodes:
             vrf blue
               address-family ipv4 unicast
                 maximum-paths 2
+                network 0.0.0.0/0
                 network 10.210.0.0/16
                 network 198.18.144.0/24
               neighbor 198.19.5.18
@@ -2464,6 +2489,7 @@ nodes:
           feature bgp
           feature pim
           feature lldp
+          feature dhcp
 
           no password strength-check
           username admin password 5 $5$KALFHA$lBBpWQ1gfsEB7bpJu8gsmasDDi599STYqKr0AKY94Q2  role network-admin
@@ -2515,16 +2541,19 @@ nodes:
             ip route 0.0.0.0/0 198.18.1.1
           vrf context red
             ip route 10.210.0.0/16 198.19.6.13
+            ip route 0.0.0.0/0 198.19.7.1
             address-family ipv4 unicast
               import vrf default map ENTERPRISE-RP-TO-VRF
               export vrf default map TENANT-EXPORT-TO-GLOBAL
           vrf context green
             ip route 10.210.0.0/16 198.19.6.17
+            ip route 0.0.0.0/0 198.19.7.9
             address-family ipv4 unicast
               import vrf default map ENTERPRISE-RP-TO-VRF
               export vrf default map TENANT-EXPORT-TO-GLOBAL
           vrf context blue
             ip route 10.210.0.0/16 198.19.6.21
+            ip route 0.0.0.0/0 198.19.7.17
             address-family ipv4 unicast
               import vrf default map ENTERPRISE-RP-TO-VRF
               export vrf default map TENANT-EXPORT-TO-GLOBAL
@@ -2611,11 +2640,27 @@ nodes:
             no shutdown
 
           interface Ethernet1/4
-            description External Network
+            description CML NAT and tenant egress
             no switchport
-            ip address 198.18.1.112/24
-            ip ospf priority 200
-            ip router ospf 1 area 0.0.0.0
+            ip address dhcp
+            no shutdown
+
+          interface Ethernet1/4.3101
+            encapsulation dot1q 3101
+            vrf member red
+            ip address 198.19.7.3/29
+            no shutdown
+
+          interface Ethernet1/4.3102
+            encapsulation dot1q 3102
+            vrf member green
+            ip address 198.19.7.11/29
+            no shutdown
+
+          interface Ethernet1/4.3103
+            encapsulation dot1q 3103
+            vrf member blue
+            ip address 198.19.7.19/29
             no shutdown
 
           interface Ethernet1/5
@@ -2841,6 +2886,7 @@ nodes:
           line vty
             exec-timeout 0
           boot nxos bootflash:/nxos64-
+          ip route 0.0.0.0/0 192.168.255.1
           router ospf 1
             router-id 198.19.1.9
             redistribute bgp 65002 route-map BGP-TO-OSPF
@@ -2872,6 +2918,7 @@ nodes:
             vrf red
               address-family ipv4 unicast
                 maximum-paths 2
+                network 0.0.0.0/0
                 network 10.210.0.0/16
                 network 198.19.5.32/30
               neighbor 198.19.2.54
@@ -2893,6 +2940,7 @@ nodes:
             vrf green
               address-family ipv4 unicast
                 maximum-paths 2
+                network 0.0.0.0/0
                 network 10.210.0.0/16
                 network 198.18.145.0/24
               neighbor 198.19.5.6
@@ -2914,6 +2962,7 @@ nodes:
             vrf blue
               address-family ipv4 unicast
                 maximum-paths 2
+                network 0.0.0.0/0
                 network 10.210.0.0/16
                 network 198.18.146.0/24
               neighbor 198.19.5.22
@@ -3018,6 +3067,7 @@ nodes:
           ip link set dev eth0 address 00:00:00:02:01:01
           ip addr add 198.18.201.10/24 dev eth0
           ip route add default via 198.18.201.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -3059,6 +3109,7 @@ nodes:
           ip link set dev eth0 address 00:00:00:02:21:01
           ip addr add 198.18.221.10/24 dev eth0
           ip route add default via 198.18.221.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -4187,6 +4238,7 @@ nodes:
           ip link set dev bond0 up
           ip addr add 10.200.10.10/24 dev bond0
           ip route add default via 10.200.10.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -4248,6 +4300,7 @@ nodes:
           ip link set dev bond0 up
           ip addr add 10.200.20.10/24 dev bond0
           ip route add default via 10.200.20.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -4309,6 +4362,7 @@ nodes:
           ip link set dev bond0 up
           ip addr add 10.200.30.10/24 dev bond0
           ip route add default via 10.200.30.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -5263,6 +5317,24 @@ nodes:
           boot-end-marker
           !
           !
+          vrf definition egress-red
+           rd 65000:101
+           address-family ipv4
+            import ipv4 unicast map RM_DEFAULT
+           exit-address-family
+          !
+          vrf definition egress-green
+           rd 65000:102
+           address-family ipv4
+            import ipv4 unicast map RM_DEFAULT
+           exit-address-family
+          !
+          vrf definition egress-blue
+           rd 65000:103
+           address-family ipv4
+            import ipv4 unicast map RM_DEFAULT
+           exit-address-family
+          !
           vrf definition inet
            rd 1:20
            route-target export 1:20
@@ -5376,6 +5448,52 @@ nodes:
           !
           !
           !
+          ip access-list extended EGRESS-RED
+           1 permit icmp host 198.19.7.2 host 198.19.7.1 echo-reply
+           2 permit icmp host 198.19.7.3 host 198.19.7.1 echo-reply
+           10 deny ip any 0.0.0.0 0.255.255.255
+           20 deny ip any 10.0.0.0 0.255.255.255
+           30 deny ip any 100.64.0.0 0.63.255.255
+           40 deny ip any 127.0.0.0 0.255.255.255
+           50 deny ip any 169.254.0.0 0.0.255.255
+           60 deny ip any 172.16.0.0 0.15.255.255
+           70 deny ip any 192.168.0.0 0.0.255.255
+           80 deny ip any 198.18.0.0 0.1.255.255
+           90 deny ip any 224.0.0.0 31.255.255.255
+           100 permit ip 10.200.10.0 0.0.0.255 any
+           110 permit ip 10.210.0.0 0.0.255.255 any
+           120 permit ip 198.18.100.0 0.0.3.255 any
+          ip access-list extended EGRESS-GREEN
+           1 permit icmp host 198.19.7.10 host 198.19.7.9 echo-reply
+           2 permit icmp host 198.19.7.11 host 198.19.7.9 echo-reply
+           10 deny ip any 0.0.0.0 0.255.255.255
+           20 deny ip any 10.0.0.0 0.255.255.255
+           30 deny ip any 100.64.0.0 0.63.255.255
+           40 deny ip any 127.0.0.0 0.255.255.255
+           50 deny ip any 169.254.0.0 0.0.255.255
+           60 deny ip any 172.16.0.0 0.15.255.255
+           70 deny ip any 192.168.0.0 0.0.255.255
+           80 deny ip any 198.18.0.0 0.1.255.255
+           90 deny ip any 224.0.0.0 31.255.255.255
+           100 permit ip 10.200.20.0 0.0.0.255 any
+           110 permit ip 10.210.0.0 0.0.255.255 any
+           120 permit ip 198.18.220.0 0.0.1.255 any
+          ip access-list extended EGRESS-BLUE
+           1 permit icmp host 198.19.7.18 host 198.19.7.17 echo-reply
+           2 permit icmp host 198.19.7.19 host 198.19.7.17 echo-reply
+           10 deny ip any 0.0.0.0 0.255.255.255
+           20 deny ip any 10.0.0.0 0.255.255.255
+           30 deny ip any 100.64.0.0 0.63.255.255
+           40 deny ip any 127.0.0.0 0.255.255.255
+           50 deny ip any 169.254.0.0 0.0.255.255
+           60 deny ip any 172.16.0.0 0.15.255.255
+           70 deny ip any 192.168.0.0 0.0.255.255
+           80 deny ip any 198.18.0.0 0.1.255.255
+           90 deny ip any 224.0.0.0 31.255.255.255
+           100 permit ip 10.200.30.0 0.0.0.255 any
+           110 permit ip 10.210.0.0 0.0.255.255 any
+           120 permit ip 198.18.200.0 0.0.1.255 any
+          !
           interface Ethernet0/0
            vrf forwarding vpn0
            ip address 172.16.0.254 255.255.255.0
@@ -5392,7 +5510,28 @@ nodes:
           !
           interface Ethernet0/3
            no ip address
-           shutdown
+           no shutdown
+          !
+          interface Ethernet0/3.3101
+           encapsulation dot1Q 3101
+           vrf forwarding egress-red
+           ip address 198.19.7.1 255.255.255.248
+           ip nat inside
+           ip access-group EGRESS-RED in
+          !
+          interface Ethernet0/3.3102
+           encapsulation dot1Q 3102
+           vrf forwarding egress-green
+           ip address 198.19.7.9 255.255.255.248
+           ip nat inside
+           ip access-group EGRESS-GREEN in
+          !
+          interface Ethernet0/3.3103
+           encapsulation dot1Q 3103
+           vrf forwarding egress-blue
+           ip address 198.19.7.17 255.255.255.248
+           ip nat inside
+           ip access-group EGRESS-BLUE in
           !
           interface Ethernet1/0
            no ip address
@@ -5514,6 +5653,15 @@ nodes:
             network 0.0.0.0
            exit-address-family
            !
+           address-family ipv4 vrf egress-red
+           exit-address-family
+           !
+           address-family ipv4 vrf egress-green
+           exit-address-family
+           !
+           address-family ipv4 vrf egress-blue
+           exit-address-family
+           !
            address-family ipv4 vrf inet
             network 172.16.1.0 mask 255.255.255.0
            exit-address-family
@@ -5540,6 +5688,75 @@ nodes:
           ip dns server
           ip nat inside source list 1 interface Ethernet7/3 vrf inet overload
           ip nat inside source list 1 interface Ethernet7/3 vrf vpn0 overload
+          ip nat inside source list EGRESS-RED interface Ethernet7/3 vrf egress-red overload
+          ip nat inside source list EGRESS-GREEN interface Ethernet7/3 vrf egress-green overload
+          ip nat inside source list EGRESS-BLUE interface Ethernet7/3 vrf egress-blue overload
+          ip sla 101
+           icmp-echo 198.19.7.2 source-interface Ethernet0/3.3101
+            vrf egress-red
+            threshold 1000
+            timeout 1000
+            frequency 5
+          ip sla schedule 101 life forever start-time now
+          ip sla 102
+           icmp-echo 198.19.7.3 source-interface Ethernet0/3.3101
+            vrf egress-red
+            threshold 1000
+            timeout 1000
+            frequency 5
+          ip sla schedule 102 life forever start-time now
+          ip sla 103
+           icmp-echo 198.19.7.10 source-interface Ethernet0/3.3102
+            vrf egress-green
+            threshold 1000
+            timeout 1000
+            frequency 5
+          ip sla schedule 103 life forever start-time now
+          ip sla 104
+           icmp-echo 198.19.7.11 source-interface Ethernet0/3.3102
+            vrf egress-green
+            threshold 1000
+            timeout 1000
+            frequency 5
+          ip sla schedule 104 life forever start-time now
+          ip sla 105
+           icmp-echo 198.19.7.18 source-interface Ethernet0/3.3103
+            vrf egress-blue
+            threshold 1000
+            timeout 1000
+            frequency 5
+          ip sla schedule 105 life forever start-time now
+          ip sla 106
+           icmp-echo 198.19.7.19 source-interface Ethernet0/3.3103
+            vrf egress-blue
+            threshold 1000
+            timeout 1000
+            frequency 5
+          ip sla schedule 106 life forever start-time now
+          track 101 ip sla 101 reachability
+          track 102 ip sla 102 reachability
+          track 103 ip sla 103 reachability
+          track 104 ip sla 104 reachability
+          track 105 ip sla 105 reachability
+          track 106 ip sla 106 reachability
+          ip route vrf egress-red 10.200.10.0 255.255.255.0 198.19.7.2 track 101
+          ip route vrf egress-red 10.210.0.0 255.255.0.0 198.19.7.2 track 101
+          ip route vrf egress-red 198.18.100.0 255.255.252.0 198.19.7.2 track 101
+          ip route vrf egress-red 10.200.10.0 255.255.255.0 198.19.7.3 track 102
+          ip route vrf egress-red 10.210.0.0 255.255.0.0 198.19.7.3 track 102
+          ip route vrf egress-red 198.18.100.0 255.255.252.0 198.19.7.3 track 102
+          ip route vrf egress-green 10.200.20.0 255.255.255.0 198.19.7.10 track 103
+          ip route vrf egress-green 10.210.0.0 255.255.0.0 198.19.7.10 track 103
+          ip route vrf egress-green 198.18.220.0 255.255.254.0 198.19.7.10 track 103
+          ip route vrf egress-green 10.200.20.0 255.255.255.0 198.19.7.11 track 104
+          ip route vrf egress-green 10.210.0.0 255.255.0.0 198.19.7.11 track 104
+          ip route vrf egress-green 198.18.220.0 255.255.254.0 198.19.7.11 track 104
+          ip route vrf egress-blue 10.200.30.0 255.255.255.0 198.19.7.18 track 105
+          ip route vrf egress-blue 10.210.0.0 255.255.0.0 198.19.7.18 track 105
+          ip route vrf egress-blue 198.18.200.0 255.255.254.0 198.19.7.18 track 105
+          ip route vrf egress-blue 10.200.30.0 255.255.255.0 198.19.7.19 track 106
+          ip route vrf egress-blue 10.210.0.0 255.255.0.0 198.19.7.19 track 106
+          ip route vrf egress-blue 198.18.200.0 255.255.254.0 198.19.7.19 track 106
           ip ssh bulk-mode 131072
           !
           ip prefix-list PL_DEFAULT seq 5 permit 0.0.0.0/0
@@ -7456,6 +7673,7 @@ nodes:
           ip link set dev eth0 address 00:00:01:01:10:10
           ip addr add 10.210.1.10/27 dev eth0
           ip route add default via 10.210.1.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -7498,6 +7716,7 @@ nodes:
           ip link set dev eth0 address 00:00:01:01:20:10
           ip addr add 10.210.1.42/27 dev eth0
           ip route add default via 10.210.1.33
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -7540,6 +7759,7 @@ nodes:
           ip link set dev eth0 address 00:00:01:01:30:10
           ip addr add 10.210.1.74/27 dev eth0
           ip route add default via 10.210.1.65
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -9707,6 +9927,7 @@ nodes:
           ip link set dev eth0 address 00:00:01:02:10:10
           ip addr add 10.210.2.10/27 dev eth0
           ip route add default via 10.210.2.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -9748,6 +9969,7 @@ nodes:
           ip link set dev eth0 address 00:00:02:01:10:10
           ip addr add 10.210.65.10/27 dev eth0
           ip route add default via 10.210.65.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -9789,6 +10011,7 @@ nodes:
           ip link set dev eth0 address 00:00:02:02:10:10
           ip addr add 10.210.66.10/27 dev eth0
           ip route add default via 10.210.66.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -9830,6 +10053,7 @@ nodes:
           ip link set dev eth0 address 00:00:03:01:10:10
           ip addr add 10.210.129.10/27 dev eth0
           ip route add default via 10.210.129.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -9871,6 +10095,7 @@ nodes:
           ip link set dev eth0 address 00:00:03:02:10:10
           ip addr add 10.210.130.10/27 dev eth0
           ip route add default via 10.210.130.1
+          printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
     cpu_limit: null
     cpus: null
     data_volume: null
@@ -9894,6 +10119,107 @@ nodes:
     interfaces:
       - id: i0
         label: eth0
+        mac_address: null
+        type: physical
+        slot: 0
+  - boot_disk_size: null
+    configuration:
+      - name: ios_config.txt
+        content: |-
+          hostname nat-egress-sw
+          no ip domain lookup
+          vtp mode transparent
+          vlan 3101-3103
+          !
+          interface Ethernet0/0
+           switchport mode access
+           switchport access vlan 1
+           no shutdown
+          !
+          interface range Ethernet0/1 - 2
+           switchport trunk encapsulation dot1q
+           switchport mode trunk
+           switchport trunk allowed vlan 1,3101-3103
+           no shutdown
+          !
+          interface Ethernet0/3
+           switchport trunk encapsulation dot1q
+           switchport mode trunk
+           switchport trunk allowed vlan 3101-3103
+           no shutdown
+          !
+          line vty 0 15
+           transport input none
+          !
+          end
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n46
+    image_definition: null
+    label: nat-egress-sw
+    node_definition: ioll2-xe
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags: []
+    x: 960
+    y: -880
+    interfaces:
+      - id: i0
+        label: Loopback0
+        mac_address: null
+        type: loopback
+      - id: i1
+        label: Ethernet0/0
+        mac_address: null
+        type: physical
+        slot: 0
+      - id: i2
+        label: Ethernet0/1
+        mac_address: null
+        type: physical
+        slot: 1
+      - id: i3
+        label: Ethernet0/2
+        mac_address: null
+        type: physical
+        slot: 2
+      - id: i4
+        label: Ethernet0/3
+        mac_address: null
+        type: physical
+        slot: 3
+  - boot_disk_size: null
+    configuration:
+      - name: default
+        content: NAT
+    cpu_limit: null
+    cpus: null
+    data_volume: null
+    hide_links: false
+    id: n47
+    image_definition: null
+    label: nat-egress
+    node_definition: external_connector
+    parameters: {}
+    priority: null
+    pyats:
+      username: null
+      password: null
+      enable_password: null
+    ram: null
+    tags: []
+    x: 1120
+    y: -880
+    interfaces:
+      - id: i0
+        label: port
         mac_address: null
         type: physical
         slot: 0
@@ -10173,18 +10499,18 @@ links:
     label: core2-Ethernet1/6<->dc-border2-Ethernet1/4
   - id: l39
     n1: n6
-    n2: n17
+    n2: n46
     i1: i5
-    i2: i0
+    i2: i2
     conditioning: {}
-    label: core1-Ethernet1/4<->dc-mgmt-sw-port0
+    label: core1-Ethernet1/4<->nat-egress-sw-Ethernet0/1
   - id: l40
     n1: n7
-    n2: n17
+    n2: n46
     i1: i5
-    i2: i7
+    i2: i3
     conditioning: {}
-    label: core2-Ethernet1/4<->dc-mgmt-sw-port7
+    label: core2-Ethernet1/4<->nat-egress-sw-Ethernet0/2
   - id: l41
     n1: n6
     n2: n17
@@ -10542,6 +10868,20 @@ links:
     i2: i5
     conditioning: {}
     label: west02-red-eth0<->west02-GigabitEthernet5
+  - id: l92
+    n1: n46
+    n2: n47
+    i1: i1
+    i2: i0
+    conditioning: {}
+    label: nat-egress-sw-Ethernet0/0<->nat-egress-port
+  - id: l93
+    n1: n46
+    n2: n25
+    i1: i4
+    i2: i4
+    conditioning: {}
+    label: nat-egress-sw-Ethernet0/3<->Gateway-Ethernet0/3
 lab:
   description: To be used for BGP EVPN Fabric Builds with GitOps via Ansible and or
     Cisco Workflows Branch SD-WAN (Catalyst SD-WAN 20.18) for SD-WAN SWIM.

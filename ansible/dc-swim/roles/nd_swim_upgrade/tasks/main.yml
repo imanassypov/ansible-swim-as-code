@@ -28,6 +28,13 @@
       tags: [upgrade_group, setup]
   tags: [upgrade_group, setup]
 
+- name: Refresh selected switches' bootflash information
+  ansible.builtin.include_tasks:
+    file: refresh_bootflash.yml
+    apply:
+      tags: [stage_upgrade, setup, start_upgrade]
+  tags: [stage_upgrade, setup, start_upgrade]
+
 - name: Stage Upgrade and Run Pre-Upgrade Report if Configured
   ansible.builtin.include_tasks:
     file: 04_stage_upgrade.yml

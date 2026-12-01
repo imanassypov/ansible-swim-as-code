@@ -15,7 +15,7 @@
       version:
         command: show version
         status: ok
-        output: "<script>alert('not executable')</script>\n</pre>\n```\n# injected heading"
+        output: "<script>alert('not executable')</script>\n</pre>\n```\n# injected heading\n{{ 'x' * 80 }}\t  end"
       interfaces: { command: show ip interface brief, status: ok, output: interfaces }
       cdp: { command: show cdp neighbors, status: ok, output: {neighbor: old-peer} }
       routes: { command: show ip route vrf all, status: ok, output: routes }
@@ -331,6 +331,9 @@
               - "'<mark>&lt;script&gt;' in _markdown"
               - "'<mark>new version</mark>' in _html"
               - "'<th>Before</th><th>After</th>' in _markdown"
+              - "'xxxxxxxxxxxxxxxxxxxxxxxx&#10;xxxxxxxxxxxxxxxxxxxxxxxx' in _markdown"
+              - "'xxxxxxxx          end</mark>' in _markdown"
+              - "'<td><pre>' not in _markdown"
               - "'collected: 0 ok, 1 warning, 0 error' in _markdown"
               - "'collected: 0 ok, 0 warning, 1 error' in _markdown"
               - "'No neighbors reported' in _markdown"
@@ -364,8 +367,8 @@
           ansible.builtin.assert:
             that:
               - "'### cdp - changed' in _markdown"
-              - _markdown is search('<mark>[^<]*old-peer[^<]*</mark>')
-              - _markdown is search('<mark>[^<]*new-peer[^<]*</mark>')
+              - _markdown | replace('&#10;', '') is search('<mark>[^<]*old-peer[^<]*</mark>')
+              - _markdown | replace('&#10;', '') is search('<mark>[^<]*new-peer[^<]*</mark>')
           vars:
             _markdown: "{{ _fixture_structured_markdown.content | b64decode }}"
       always:

@@ -29,6 +29,10 @@ fork, under the Cisco Sample Code License 1.1; the license is kept with the role
 - Long polls (staging, pre-report, upgrade) go through `tasks/poll_summary.yml` /
   `poll_summary_chunk.yml`, which poll in chunks and refresh the login between
   them so a multi-hour upgrade outlives the token.
+- Before staging or an isolated `start_upgrade`, the role validates current
+  fabric and upgrade-group membership and requests bootflash discovery for
+  each selected switch. This uses the same discovery endpoint as Cisco's
+  `cisco.dcnm.dcnm_bootflash` query, with explicit response checks.
 
 ## Pipeline layout
 
@@ -118,6 +122,7 @@ One fabric is upgraded per run. With several fabrics enabled, pick one with
 | 1 Configure remote storage | `remote_storage`, `setup` | Creates the SCP remote storage entry in ND if missing |
 | 2 Upload image | `image_upload`, `setup` | ND copies the NX-OS image from remote storage, unless already present |
 | 3 Upgrade group | `upgrade_group`, `setup` | Creates or updates the upgrade group with the switch serials |
+| Bootflash refresh | `stage_upgrade`, `setup`, `start_upgrade` | Checks target identity and requests bootflash discovery before stage or start |
 | 4 Stage | `stage_upgrade`, `setup` | Stages and validates the upgrade; pre-upgrade report when `report_selection` is not `noReport` |
 | 5 Start upgrade | `start_upgrade` | Runs the upgrade and polls until `success`/`failed` — **reloads the switches** |
 | 6 Post-upgrade analysis | `post_upgrade_analysis` | Post-upgrade report and pre/post comparison (only with reporting enabled) |
@@ -164,6 +169,14 @@ ansible-playbook playbooks/swim.yml -e dc_swim_fabric=TECOPS-DC1
 Every run first prints the plan (fabric, image, upgrade group, switch=serial
 pairs). The role's knobs (`nd_swim_upgrade_debug`, API timeouts, polling) are
 described in the [role README](roles/nd_swim_upgrade/README.md).
+
+Bootflash discovery is a Nexus Dashboard state refresh, not a switch reload.
+The role requires a successful discovery response and bootflash information
+for every selected serial; a failure stops before staging or activation. The
+API does not expose a freshness timestamp or completion token, so a successful
+response does not prove that cached space was the cause of an earlier failure
+or that the next staging attempt will pass. The refresh also does not replace
+ND's own space validation.
 
 ## Troubleshooting
 
