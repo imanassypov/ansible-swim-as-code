@@ -50,7 +50,7 @@ sdwan_manager:
 
       - name: east-west
         enabled: true
-        image: iosxe-17.15.06
+        image: iosxe-17.18.05
         targets:
           regions: [east, west]
         # Activate the new version after the install (RELOADS the edges).
