@@ -1,0 +1,50 @@
+---
+- name: Validate an optional immediate completion scope
+  ansible.builtin.assert:
+    that:
+      - swim_evidence_run_id | length == 0 or swim_evidence_run_id is match('^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$')
+      - "'..' not in swim_evidence_run_id"
+      - swim_evidence_run_id | length == 0 or swim_evidence_environment in ['campus', 'dc', 'branch']
+
+- name: Locate the durable completion directory
+  ansible.builtin.stat:
+    path: "{{ swim_evidence_root }}/completions"
+  register: _swim_evidence_completion_directory
+
+- name: Reset notification failures for this attempt
+  ansible.builtin.set_fact:
+    _swim_evidence_notification_failures: []
+
+- name: Refuse an invalid completion outbox path
+  ansible.builtin.assert:
+    that:
+      - not _swim_evidence_completion_directory.stat.exists or _swim_evidence_completion_directory.stat.isdir | default(false)
+      - swim_evidence_run_id | length == 0 or _swim_evidence_completion_directory.stat.exists
+
+- name: Retry durable completion notifications
+  when: _swim_evidence_completion_directory.stat.exists
+  block:
+    - name: Find final completions only, never intermediate ready bundles
+      ansible.builtin.find:
+        paths: "{{ swim_evidence_root }}/completions"
+        patterns: "{{ swim_evidence_environment ~ '-swim--' ~ swim_evidence_run_id ~ '.json' if swim_evidence_run_id | length > 0 else '*.json' }}"
+        file_type: file
+      register: _swim_evidence_completions
+
+    - name: Require readable completion records rather than silently skipping them
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_completions.skipped_paths | default({}) | length == 0
+          - swim_evidence_run_id | length == 0 or _swim_evidence_completions.files | length == 1
+
+    - name: Deliver each pending completion independently
+      ansible.builtin.include_tasks: notify_one.yml
+      loop: "{{ _swim_evidence_completions.files | sort(attribute='path') }}"
+      loop_control:
+        loop_var: swim_evidence_completion_file
+        label: "{{ swim_evidence_completion_file.path | basename }}"
+
+- name: Surface any notification failures without deleting durable completions
+  ansible.builtin.assert:
+    that: _swim_evidence_notification_failures | length == 0
+    fail_msg: "Completion delivery remains pending: {{ _swim_evidence_notification_failures | join(', ') }}. Check the private webhook configuration and retry."

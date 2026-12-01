@@ -1,0 +1,23 @@
+---
+- name: Load the SWIM data model
+  ansible.builtin.include_vars:
+    file: "{{ dc_swim_model_file }}"
+    name: _dc_swim_model
+
+- name: Select the fabric to upgrade
+  ansible.builtin.set_fact:
+    _dc_swim_target: "{{ _selected | first | default({}) }}"
+    _dc_swim_selected_count: "{{ _selected | length }}"
+  vars:
+    _enabled: "{{ _dc_swim_model.nexus_dashboard.swim.fabrics | default([]) | selectattr('enabled', 'defined') | selectattr('enabled') | list }}"
+    _selected: >-
+      {{ _enabled | selectattr('fabric', 'equalto', dc_swim_fabric) | list
+         if dc_swim_fabric | length > 0 else _enabled }}
+
+- name: Require exactly one fabric
+  ansible.builtin.assert:
+    that: _dc_swim_selected_count | int == 1
+    fail_msg: >-
+      {{ 'No enabled fabric matches -e dc_swim_fabric=' ~ dc_swim_fabric
+         if dc_swim_fabric | length > 0 else
+         (_dc_swim_selected_count ~ ' fabrics are enabled in swim.yaml; pick one with -e dc_swim_fabric=<name>') }}

@@ -21,6 +21,49 @@ Catalyst Center API credentials come from the shared vault
 `../campus-evpn/group_vars/all/vault.yml`; see
 [Set up the vaults](../../README.md#set-up-the-vaults).
 
+## Standalone pre/post collection
+
+[`playbooks/pre-post-swim-check.yaml`](playbooks/pre-post-swim-check.yaml) runs
+independently of `swim.yml`. It loads its own model and vault, then uses official
+`cisco.catalystcenter` Command Runner modules to collect `show version`,
+`show ip interface brief`, `show cdp neighbors` and `show ip route vrf *`.
+It never imports, distributes or activates an image, and never SSHes to a switch.
+
+From this pipeline folder:
+
+```bash
+RUN_ID=$(date -u +%Y%m%dT%H%M%SZ)
+ansible-playbook playbooks/pre-post-swim-check.yaml \
+  -e "swim_evidence_phase=pre swim_evidence_run_id=$RUN_ID"
+# Run the desired SWIM command separately in its approved maintenance window.
+ansible-playbook playbooks/pre-post-swim-check.yaml \
+  -e "swim_evidence_phase=post swim_evidence_run_id=$RUN_ID"
+```
+
+Each phase reads the current model and applies its `swim_images` /
+`swim_device_role` filters independently. Use the same filters for pre, SWIM
+and post when you want the same scope. There is no saved-target replay: changed
+selections appear as unmatched observations in the report. Post requires the
+original run ID and controller; pre refuses to overwrite an existing baseline.
+Omitting the pre run ID allocates and prints one.
+
+Artifacts are `swim-pre.json`, `swim-post.json` and escaped, side-by-side
+`report.html` under `~/.swim-evidence/campus-swim/<run-id>/`.
+Collection failures are retained and warned about, not treated as healthy.
+For staging only, set `swim_evidence_mode=stage` on pre: post is explicitly
+`not_run`. Otherwise post remains `pending` until invoked. Checks do not
+determine upgrade success; a caller may supply `swim_evidence_pipeline_status`.
+`swim_evidence_root` overrides the output root; `swim_evidence_post_delay`
+defaults to 30 seconds. Sealed bundles are queued under that root's `queue/`
+for a separate publisher; these playbooks do not push to GitHub or change
+Workflows. Outputs include topology, addresses and serials; review publication
+visibility. Authentication responses and controller credentials are excluded.
+
+The [GitOps runner](../../gitops/swim-campus.sh) invokes these checks around
+SWIM automatically, including post after SWIM failure. Publication and the
+completion webhook with durable server-side retries are described in the
+[Workflows guide](../../data-models/workflows/README.md#completion-webhook-publication).
+
 ## What it accomplishes
 
 Lifts the campus fabric onto a declared IOS-XE image through Catalyst Center.

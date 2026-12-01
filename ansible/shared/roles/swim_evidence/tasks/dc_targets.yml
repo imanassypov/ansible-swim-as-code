@@ -1,0 +1,40 @@
+---
+- name: Resolve the selected fabric independently of the SWIM playbook
+  ansible.builtin.include_tasks: "{{ role_path }}/../../../dc-swim/playbooks/tasks/select_targets.yml"
+
+- name: Resolve DC identities through Nexus Dashboard without device SSH
+  vars:
+    ansible_connection: ansible.netcommon.httpapi
+    ansible_network_os: cisco.dcnm.dcnm
+    ansible_host: "{{ nd_host }}"
+    ansible_user: "{{ dc_nd_username }}"
+    ansible_password: "{{ dc_nd_password }}"
+    ansible_httpapi_use_ssl: true
+    ansible_httpapi_validate_certs: "{{ nd_validate_certs }}"
+    ansible_httpapi_login_domain: local
+    ansible_command_timeout: 180
+  block:
+    - name: Read current inventory for this fabric
+      cisco.dcnm.dcnm_rest:
+        method: GET
+        path: "/api/v1/manage/inventory/switches?fabricName={{ _dc_swim_target.fabric | urlencode }}&max=10000"
+      register: _swim_evidence_inventory
+      no_log: true
+
+    - name: Resolve selected switch names and controller-reported serials
+      ansible.builtin.set_fact:
+        _swim_evidence_targets: >-
+          {%- set out = [] -%}
+          {%- for d in _swim_evidence_inventory.response.DATA.switches
+              if d.hostname in _dc_swim_target.switches and d.fabricName == _dc_swim_target.fabric -%}
+            {%- set _ = out.append({'id': d.switchId, 'hostname': d.hostname, 'fabric': d.fabricName}) -%}
+          {%- endfor -%}
+          {{ out }}
+      no_log: true
+
+    - name: Require exactly the selected switches in this fabric
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_targets | length == _dc_swim_target.switches | length
+          - _swim_evidence_targets | map(attribute='hostname') | unique | length == _dc_swim_target.switches | length
+        fail_msg: Nexus Dashboard did not identify every selected SWIM switch uniquely.

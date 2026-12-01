@@ -35,6 +35,50 @@ Run it from `ansible/branch-swim/` on the script server.
 | `playbooks/swim.yml` | Loads the branch-sdwan vault, validates `swim.yaml`, picks the upgrade, resolves its targets to edges by site ID, maps it onto the role's variables, runs the role |
 | `roles/branch_swim_upgrade/` | The six phases ([role README](roles/branch_swim_upgrade/README.md)) |
 
+## Standalone pre/post collection
+
+[`playbooks/pre-post-swim-check.yaml`](playbooks/pre-post-swim-check.yaml) runs
+independently of `swim.yml`, loading its own model and vault. Inventory uses
+`cisco.catalystwan.devices_info`; monitoring uses native `ansible.builtin.uri`
+against Manager for the collection's API gaps. Observations are structured API
+equivalents of version, interface brief, CDP neighbors and routes across VPNs,
+not raw CLI. No device SSH, image registration, installation or activation runs.
+An empty Manager CDP list is a warning, not proof of an empty device table.
+
+From this pipeline folder:
+
+```bash
+RUN_ID=$(date -u +%Y%m%dT%H%M%SZ)
+ansible-playbook playbooks/pre-post-swim-check.yaml \
+  -e "swim_evidence_phase=pre swim_evidence_run_id=$RUN_ID"
+# Run the desired SWIM command separately in its approved maintenance window.
+ansible-playbook playbooks/pre-post-swim-check.yaml \
+  -e "swim_evidence_phase=post swim_evidence_run_id=$RUN_ID"
+```
+
+Each phase reads the current model and applies `branch_swim_upgrade` /
+`branch_swim_regions` independently, resolving edges through current Manager
+inventory. Use the same filters for pre, SWIM and post when you want the same
+scope. Changed selections appear as unmatched observations; post does not
+replay saved targets. Pre refuses an existing baseline; post requires its run
+ID and controller. Omitting the pre run ID allocates and prints one.
+
+Artifacts (`swim-pre.json`, `swim-post.json`, side-by-side `report.html`) are
+under `~/.swim-evidence/branch-swim/<run-id>/`. Failures remain explicit and
+warn without asserting health. Set `swim_evidence_mode=stage` on pre for post
+`not_run`; otherwise post remains `pending` until invoked.
+Optional controls: `swim_evidence_root`, `swim_evidence_post_delay` (30 seconds),
+and caller-supplied `swim_evidence_pipeline_status` (otherwise `unknown`).
+Sealed bundles queue under the output root's `queue/` for a separate publisher;
+these playbooks do not push to GitHub or change Workflows. Operational data
+includes topology, addresses and serials; review publication visibility.
+Cookies, tokens, login responses and credentials are excluded from artifacts.
+
+The [GitOps runner](../../gitops/swim-branch.sh) invokes these checks around
+SWIM automatically, including post after SWIM failure. Publication and the
+completion webhook with durable server-side retries are described in the
+[Workflows guide](../../data-models/workflows/README.md#completion-webhook-publication).
+
 ## Data read
 
 [`data-models/sdwan-manager/swim.yaml`](../../data-models/sdwan-manager/swim.yaml)

@@ -1,0 +1,176 @@
+---
+- name: Validate standalone collection parameters
+  ansible.builtin.assert:
+    that:
+      - swim_evidence_environment in ['campus', 'dc', 'branch']
+      - swim_evidence_phase in ['pre', 'post']
+      - swim_evidence_mode in ['full', 'stage']
+      - swim_evidence_pipeline_status in ['unknown', 'not_started', 'running', 'succeeded', 'failed']
+      - swim_evidence_phase == 'pre' or swim_evidence_run_id | length > 0
+    fail_msg: Specify pre or post; post requires the original swim_evidence_run_id.
+
+- name: Reset evidence collection results
+  ansible.builtin.set_fact:
+    _swim_evidence_records: []
+    _swim_evidence_errors: []
+    _swim_evidence_targets: []
+
+- name: Initialize a new baseline run
+  when: swim_evidence_phase == 'pre'
+  block:
+    - name: Create the pipeline evidence directory outside the checkout
+      ansible.builtin.file:
+        path: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim"
+        state: directory
+        mode: "0700"
+
+    - name: Allocate a unique direct-run directory
+      ansible.builtin.tempfile:
+        state: directory
+        path: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim"
+        prefix: "{{ now(utc=true, fmt='%Y%m%dT%H%M%SZ') }}-"
+      register: _swim_evidence_direct
+      when: swim_evidence_run_id | length == 0
+
+    - name: Remember the allocated direct-run identifier
+      ansible.builtin.set_fact:
+        swim_evidence_run_id: "{{ _swim_evidence_direct.path | basename }}"
+      when: swim_evidence_run_id | length == 0
+
+- name: Validate the evidence run identifier before accessing snapshots
+  ansible.builtin.assert:
+    that:
+      - swim_evidence_run_id is match('^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$')
+      - "'..' not in swim_evidence_run_id"
+    fail_msg: Invalid evidence run identifier.
+
+- name: Locate the immutable pre-upgrade snapshot
+  ansible.builtin.stat:
+    path: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-pre.json"
+  register: _swim_evidence_previous
+
+- name: Require a fresh baseline or an existing baseline for post collection
+  ansible.builtin.assert:
+    that: _swim_evidence_previous.stat.exists == (swim_evidence_phase == 'post')
+    fail_msg: Pre cannot overwrite a baseline; post requires an existing baseline under this run ID.
+
+- name: Identify the current source model for this phase
+  ansible.builtin.command:
+    argv: [git, hash-object, "{{ swim_evidence_model_file }}"]
+  changed_when: false
+  register: _swim_evidence_blob
+
+- name: Validate the paired run and its collection mode
+  when: swim_evidence_phase == 'post'
+  block:
+    - name: Read the immutable baseline
+      ansible.builtin.slurp:
+        src: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-pre.json"
+      register: _swim_evidence_baseline
+      no_log: true
+
+    - name: Decode the baseline
+      ansible.builtin.set_fact:
+        _swim_evidence_pre: "{{ _swim_evidence_baseline.content | b64decode | from_json }}"
+      no_log: true
+
+    - name: Refuse a different controller or baseline identity
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_pre.schema_version == 1
+          - _swim_evidence_pre.phase == 'pre'
+          - _swim_evidence_pre.run_id == swim_evidence_run_id
+          - _swim_evidence_pre.environment == swim_evidence_environment
+          - _swim_evidence_pre.controller == _swim_evidence_metadata.controller
+        fail_msg: The baseline does not belong to this controller, environment or run.
+
+    - name: Retain the run's stage-only or full collection mode
+      ansible.builtin.set_fact:
+        swim_evidence_mode: "{{ _swim_evidence_pre.mode }}"
+
+- name: Collect controller-mediated observations without invoking SWIM
+  when: swim_evidence_phase == 'pre' or swim_evidence_mode == 'full'
+  block:
+    - name: Wait for post-upgrade convergence
+      ansible.builtin.pause:
+        seconds: "{{ swim_evidence_post_delay }}"
+      when: swim_evidence_phase == 'post'
+
+    - name: Resolve this phase's targets from the current model
+      ansible.builtin.include_tasks: "{{ swim_evidence_environment }}_targets.yml"
+
+    - name: Require at least one resolved evidence target
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_targets | length > 0
+          - _swim_evidence_targets | unique(attribute='id') | length == _swim_evidence_targets | length
+        fail_msg: No unique SWIM evidence targets were resolved.
+
+    - name: Establish a fresh Manager monitoring session for this phase
+      ansible.builtin.include_tasks: branch_session.yml
+      when: swim_evidence_environment == 'branch'
+
+    - name: Collect each currently selected target through its controller
+      ansible.builtin.include_tasks: collect.yml
+      loop: "{{ _swim_evidence_targets }}"
+      loop_control:
+        loop_var: swim_evidence_target
+        label: "{{ swim_evidence_target.hostname }}"
+  rescue:
+    - name: Preserve target discovery or collection failure
+      ansible.builtin.set_fact:
+        _swim_evidence_errors: "{{ _swim_evidence_errors + ['Controller target discovery or collection failed; no health assertion is possible.'] }}"
+
+- name: Assess completeness without declaring device health
+  ansible.builtin.set_fact:
+    _swim_evidence_complete: >-
+      {{ _swim_evidence_records | length > 0 and _swim_evidence_errors | length == 0
+      and _swim_evidence_records | length == _swim_evidence_targets | length
+      and _swim_evidence_records | map(attribute='commands') | map('dict2items') | flatten
+      | map(attribute='value.status') | reject('equalto', 'ok') | list | length == 0 }}
+
+- name: Assemble this phase without claiming missing evidence is healthy
+  ansible.builtin.set_fact:
+    _swim_evidence_snapshot: >-
+      {{ _swim_evidence_metadata | combine({'phase': swim_evidence_phase,
+      'captured_at': now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ'),
+      'targets': _swim_evidence_targets, 'devices': _swim_evidence_records,
+      'errors': _swim_evidence_errors + (['Stage-only run; post collection was not run.']
+      if swim_evidence_phase == 'post' and swim_evidence_mode != 'full' else []),
+      'status': 'not_run' if swim_evidence_phase == 'post' and swim_evidence_mode != 'full'
+      else 'collected' if _swim_evidence_complete else 'partial',
+      'collection_complete': _swim_evidence_complete}) }}
+
+- name: Create this run's private evidence directory
+  ansible.builtin.file:
+    path: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}"
+    state: directory
+    mode: "0700"
+
+- name: Save the pre-upgrade or post-upgrade snapshot
+  ansible.builtin.copy:
+    content: "{{ _swim_evidence_snapshot | to_nice_json }}\n"
+    dest: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-{{ swim_evidence_phase }}.json"
+    mode: "0600"
+  no_log: true
+
+- name: Save an explicit pending post state with pre evidence
+  ansible.builtin.copy:
+    content: >-
+      {{ _swim_evidence_snapshot | combine({'phase': 'post', 'devices': [], 'collection_complete': false,
+      'status': 'not_run' if swim_evidence_mode == 'stage' else 'pending',
+      'errors': ['Stage-only run; post collection was not run.' if swim_evidence_mode == 'stage'
+      else 'Post collection has not run.']}) | to_nice_json }}
+    dest: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-post.json"
+    mode: "0600"
+  when: swim_evidence_phase == 'pre'
+
+- name: Render and queue an immutable publication generation
+  ansible.builtin.include_tasks: publish_bundle.yml
+
+- name: Show the run identifier and evidence location
+  ansible.builtin.debug:
+    msg:
+      - "Run ID: {{ swim_evidence_run_id }}"
+      - "Evidence: {{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/report.html"
+      - "{{ 'Collection complete (not a health assertion).' if _swim_evidence_complete else 'WARNING: collection is incomplete or not run.' }}"

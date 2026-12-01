@@ -1,0 +1,34 @@
+---
+- name: Decode JSON held in the official file download wrapper
+  ansible.builtin.set_fact:
+    _swim_evidence_command_rows: "{{ _swim_evidence_file.catalystcenter_response.data | from_json }}"
+  no_log: true
+
+- name: Validate the Command Runner device identity
+  ansible.builtin.assert:
+    that:
+      - _swim_evidence_command_rows is sequence
+      - _swim_evidence_command_rows is not string
+      - _swim_evidence_command_rows is not mapping
+      - _swim_evidence_command_rows | length == 1
+      - _swim_evidence_command_rows[0].deviceUuid == swim_evidence_target.id
+  no_log: true
+
+- name: Normalize campus command results
+  ansible.builtin.set_fact:
+    _swim_evidence_device_commands: >-
+      {%- set out = {} -%}
+      {%- set success = _swim_evidence_command_rows[0].commandResponses.SUCCESS | default({}) -%}
+      {%- for key, command in _swim_evidence_commands.campus.items() -%}
+        {%- set output = success.get(command) -%}
+        {%- set valid = output is string and output | trim | length > 0 -%}
+        {%- set _ = out.update({key: {'command': command, 'status': 'ok' if valid else 'error',
+            'output': output if valid else none, 'message': '' if valid else 'Command Runner returned no successful output.'}}) -%}
+      {%- endfor -%}
+      {{ out }}
+  no_log: true
+
+- name: Preserve campus observations
+  ansible.builtin.set_fact:
+    _swim_evidence_records: "{{ _swim_evidence_records + [{'target': swim_evidence_target, 'commands': _swim_evidence_device_commands}] }}"
+  no_log: true

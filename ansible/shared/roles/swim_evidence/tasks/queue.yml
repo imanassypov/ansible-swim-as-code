@@ -1,0 +1,97 @@
+---
+- name: Validate queue identifiers before reading any file
+  ansible.builtin.assert:
+    that:
+      - swim_evidence_queue_pipeline in ['campus-swim', 'dc-swim', 'branch-swim']
+      - swim_evidence_run_id is match('^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$')
+      - "'..' not in swim_evidence_run_id"
+      - swim_evidence_queue_generation is match('^[0-9a-f]{64}$')
+
+- name: Reset exact-retrieval eligibility
+  ansible.builtin.set_fact:
+    _swim_evidence_queue_action: ready
+
+- name: Require the current finalized generation for webhook retrieval
+  when: swim_evidence_require_completion | bool
+  block:
+    - name: Read the final completion identity rather than selecting any queued run
+      ansible.builtin.slurp:
+        src: "{{ swim_evidence_root }}/completions/{{ swim_evidence_queue_pipeline }}--{{ swim_evidence_run_id }}.json"
+      register: _swim_evidence_completed_bytes
+
+    - name: Decode the finalized identity
+      ansible.builtin.set_fact:
+        _swim_evidence_completed: "{{ _swim_evidence_completed_bytes.content | b64decode | from_json }}"
+
+    - name: Validate the finalized run before comparing generations
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_completed.event == 'swim.completed'
+          - _swim_evidence_completed.pipeline == swim_evidence_queue_pipeline
+          - _swim_evidence_completed.run_id == swim_evidence_run_id
+          - _swim_evidence_completed.generation is match('^[0-9a-f]{64}$')
+
+    - name: Ignore late completion events superseded by a newer finalization
+      ansible.builtin.set_fact:
+        _swim_evidence_queue_action: superseded
+      when: _swim_evidence_completed.generation != swim_evidence_queue_generation
+
+- name: Return a harmless superseded response without artifact contents
+  ansible.builtin.copy:
+    content: "{{ {'action': 'superseded', 'message': 'A newer finalized generation exists for this run.'} | to_json }}\n"
+    dest: "{{ swim_evidence_queue_result }}"
+    mode: "0600"
+  when: _swim_evidence_queue_action == 'superseded'
+
+- name: Validate and return exactly the requested eligible generation
+  when: _swim_evidence_queue_action == 'ready'
+  block:
+    - name: Read the immutable queued generation
+      ansible.builtin.slurp:
+        src: "{{ swim_evidence_root }}/queue/{{ swim_evidence_queue_pipeline }}--{{ swim_evidence_run_id }}--{{ swim_evidence_queue_generation }}.ready.json"
+      register: _swim_evidence_queue_content
+      no_log: true
+
+    - name: Decode the queued generation
+      ansible.builtin.set_fact:
+        _swim_evidence_bundle: "{{ _swim_evidence_queue_content.content | b64decode | from_json }}"
+      no_log: true
+
+    - name: Require the exact destination and all three sealed artifacts
+      ansible.builtin.assert:
+        that:
+          - _swim_evidence_bundle.action == 'ready'
+          - _swim_evidence_bundle.pipeline == swim_evidence_queue_pipeline
+          - _swim_evidence_bundle.run_id == swim_evidence_run_id
+          - _swim_evidence_bundle.generation == swim_evidence_queue_generation
+          - _swim_evidence_bundle.path == 'evidence/' ~ swim_evidence_queue_pipeline ~ '/' ~ swim_evidence_run_id
+          - _swim_evidence_bundle.files is mapping
+          - _swim_evidence_bundle.files.keys() | sort == ['report.html', 'swim-post.json', 'swim-pre.json']
+          - _swim_evidence_bundle.files | to_json(sort_keys=true) | hash('sha256') == swim_evidence_queue_generation
+        fail_msg: Publication bundle identity, destination, artifact list or seal is invalid.
+      no_log: true
+
+    - name: Require canonical single-line base64 before using native HTTP bodies
+      ansible.builtin.assert:
+        that:
+          - item.value is string
+          - item.value is match('^[A-Za-z0-9+/]+={0,2}$')
+          - item.value | b64decode | b64encode == item.value
+      loop: "{{ _swim_evidence_bundle.files | dict2items }}"
+      no_log: true
+
+    - name: Validate phase metadata before publication
+      ansible.builtin.assert:
+        that:
+          - (_swim_evidence_bundle.files['swim-' ~ item ~ '.json'] | b64decode | from_json).phase == item
+          - (_swim_evidence_bundle.files['swim-' ~ item ~ '.json'] | b64decode | from_json).run_id == swim_evidence_run_id
+          - (_swim_evidence_bundle.files['swim-' ~ item ~ '.json'] | b64decode | from_json).pipeline == swim_evidence_queue_pipeline
+      loop: [pre, post]
+      no_log: true
+
+    - name: Return only the validated credential-free publication envelope
+      ansible.builtin.copy:
+        content: "{{ _swim_evidence_bundle | to_json }}\n"
+        dest: "{{ swim_evidence_queue_result }}"
+        mode: "0600"
+      no_log: true

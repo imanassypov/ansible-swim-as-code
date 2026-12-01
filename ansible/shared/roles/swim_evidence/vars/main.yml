@@ -1,0 +1,27 @@
+---
+_swim_evidence_metadata:
+  schema_version: 1
+  run_id: "{{ swim_evidence_run_id }}"
+  environment: "{{ swim_evidence_environment }}"
+  pipeline: "{{ swim_evidence_environment }}-swim"
+  controller: "{{ catc_host if swim_evidence_environment == 'campus' else nd_host if swim_evidence_environment == 'dc' else sdwan_manager_host }}"
+  mode: "{{ swim_evidence_mode }}"
+  model_blob_sha: "{{ _swim_evidence_blob.stdout }}"
+  pipeline_status: "{{ swim_evidence_pipeline_status }}"
+
+_swim_evidence_commands:
+  campus:
+    version: show version
+    interfaces: show ip interface brief
+    cdp: show cdp neighbors
+    routes: show ip route vrf *
+  dc:
+    version: show version
+    interfaces: show interface brief
+    cdp: show cdp neighbors
+    routes: show ip route vrf all
+  branch:
+    version: show version (Manager system status equivalent)
+    interfaces: show ip interface brief (Manager interface equivalent)
+    cdp: show cdp neighbors (Manager monitoring data; not verified CLI)
+    routes: show ip route vrf all (Manager IP routes equivalent)

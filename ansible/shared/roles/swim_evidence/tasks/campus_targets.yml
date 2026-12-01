@@ -1,0 +1,21 @@
+---
+- name: Assemble the campus model independently of the SWIM playbook
+  ansible.builtin.include_role:
+    name: catc_common
+    tasks_from: load_settings
+
+- name: Reuse only the read-only campus target selector
+  ansible.builtin.include_role:
+    name: swim
+    tasks_from: select_targets
+
+- name: Resolve each campus job's membership using Catalyst Center
+  ansible.builtin.include_tasks: campus_site.yml
+  loop: "{{ _swim_entries }}"
+  loop_control:
+    loop_var: swim_evidence_job
+    label: "{{ swim_evidence_job.site_name }} / {{ swim_evidence_job.device_role }}"
+
+- name: Deduplicate the current campus targets
+  ansible.builtin.set_fact:
+    _swim_evidence_targets: "{{ _swim_evidence_targets | unique(attribute='id') | list }}"

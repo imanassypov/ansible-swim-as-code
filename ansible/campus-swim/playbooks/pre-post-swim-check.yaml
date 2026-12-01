@@ -1,0 +1,10 @@
+---
+- name: Collect standalone campus pre or post SWIM observations
+  hosts: catalyst_center
+  gather_facts: false
+  vars_files:
+    - ../../campus-evpn/group_vars/all/vault.yml
+  vars:
+    swim_evidence_environment: campus
+  roles:
+    - role: swim_evidence

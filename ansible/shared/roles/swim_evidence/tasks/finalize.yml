@@ -1,0 +1,124 @@
+---
+- name: Validate GitOps finalization identity
+  ansible.builtin.assert:
+    that:
+      - swim_evidence_environment in ['campus', 'dc', 'branch']
+      - swim_evidence_mode in ['stage', 'full']
+      - swim_evidence_run_id is match('^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$')
+      - "'..' not in swim_evidence_run_id"
+      - swim_evidence_initial_blob_sha is match('^[0-9a-f]{40}$')
+      - swim_evidence_pipeline_status in ['succeeded', 'failed']
+      - (swim_evidence_pipeline_rc | int == 0) == (swim_evidence_pipeline_status == 'succeeded')
+
+- name: Create the private run directory even when pre collection failed early
+  ansible.builtin.file:
+    path: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}"
+    state: directory
+    mode: "0700"
+
+- name: Locate persisted phases
+  ansible.builtin.stat:
+    path: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-{{ item }}.json"
+  loop: [pre, post]
+  register: _swim_evidence_phase_files
+
+- name: Represent an absent baseline explicitly rather than invent observations
+  ansible.builtin.copy:
+    content: >-
+      {{ {'schema_version': 1, 'run_id': swim_evidence_run_id,
+      'environment': swim_evidence_environment, 'pipeline': swim_evidence_environment ~ '-swim',
+      'controller': 'Unavailable: pre collection did not persist a baseline',
+      'mode': swim_evidence_mode, 'model_blob_sha': swim_evidence_initial_blob_sha,
+      'pipeline_status': 'not_started', 'phase': 'pre',
+      'captured_at': now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ'),
+      'targets': [], 'devices': [], 'status': 'not_run', 'collection_complete': false,
+      'errors': ['Pre collection did not persist a baseline; no pre observations are available.']}
+      | to_nice_json }}
+    dest: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-pre.json"
+    mode: "0600"
+    force: false
+  when: not _swim_evidence_phase_files.results[0].stat.exists
+
+- name: Read the immutable baseline
+  ansible.builtin.slurp:
+    src: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-pre.json"
+  register: _swim_evidence_saved_pre
+  no_log: true
+
+- name: Decode the baseline for a missing post placeholder
+  ansible.builtin.set_fact:
+    _swim_evidence_pre: "{{ _swim_evidence_saved_pre.content | b64decode | from_json }}"
+  no_log: true
+
+- name: Require this run's baseline before updating its outcome
+  ansible.builtin.assert:
+    that:
+      - _swim_evidence_pre.run_id == swim_evidence_run_id
+      - _swim_evidence_pre.environment == swim_evidence_environment
+      - _swim_evidence_pre.mode == swim_evidence_mode
+      - _swim_evidence_pre.phase == 'pre'
+
+- name: Persist an absent post phase with no claimed observations
+  ansible.builtin.copy:
+    content: >-
+      {{ _swim_evidence_pre | combine({'phase': 'post', 'devices': [], 'targets': [],
+      'collection_complete': false, 'status': 'not_run',
+      'errors': ['Stage-only run; post collection was not run.' if swim_evidence_mode == 'stage'
+      else 'Post collection did not persist observations.']}) | to_nice_json }}
+    dest: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-post.json"
+    mode: "0600"
+    force: false
+  when: not _swim_evidence_phase_files.results[1].stat.exists
+
+- name: Read the persisted post phase
+  ansible.builtin.slurp:
+    src: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-post.json"
+  register: _swim_evidence_saved_post
+  no_log: true
+
+- name: Decode the post phase
+  ansible.builtin.set_fact:
+    _swim_evidence_post: "{{ _swim_evidence_saved_post.content | b64decode | from_json }}"
+  no_log: true
+
+- name: Require matching phase identities before recording the outcome
+  ansible.builtin.assert:
+    that:
+      - _swim_evidence_post.run_id == swim_evidence_run_id
+      - _swim_evidence_post.environment == swim_evidence_environment
+      - _swim_evidence_post.controller == _swim_evidence_pre.controller
+      - _swim_evidence_post.mode == swim_evidence_mode
+      - _swim_evidence_post.phase == 'post'
+
+- name: Record the original SWIM outcome without modifying pre observations
+  ansible.builtin.copy:
+    content: >-
+      {{ _swim_evidence_post | combine({'pipeline_status': swim_evidence_pipeline_status,
+      'pipeline_rc': swim_evidence_pipeline_rc | int,
+      'pre_check_rc': swim_evidence_pre_rc | int, 'post_check_rc': swim_evidence_post_rc | int,
+      'finalized_at': now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ'),
+      'status': 'not_run' if _swim_evidence_post.status == 'pending' else _swim_evidence_post.status,
+      'errors': (_swim_evidence_post.errors
+      + (['WARNING: pre collection process failed (exit ' ~ swim_evidence_pre_rc ~ ').'] if swim_evidence_pre_rc | int != 0 else [])
+      + (['WARNING: post collection process failed (exit ' ~ swim_evidence_post_rc ~ ').'] if swim_evidence_post_rc | int != 0 else [])) | unique | list
+      }) | to_nice_json }}
+    dest: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-post.json"
+    mode: "0600"
+  no_log: true
+
+- name: Render and queue the final immutable generation
+  ansible.builtin.include_tasks: publish_bundle.yml
+
+- name: Create the durable completion outbox outside the checkout
+  ansible.builtin.file:
+    path: "{{ swim_evidence_root }}/completions"
+    state: directory
+    mode: "0700"
+
+- name: Identify only the final generation eligible for completion publication
+  ansible.builtin.copy:
+    content: >-
+      {{ {'event': 'swim.completed', 'pipeline': swim_evidence_environment ~ '-swim',
+      'run_id': swim_evidence_run_id, 'generation': _swim_evidence_generation} | to_json }}
+    dest: "{{ swim_evidence_root }}/completions/{{ swim_evidence_environment }}-swim--{{ swim_evidence_run_id }}.json"
+    mode: "0600"

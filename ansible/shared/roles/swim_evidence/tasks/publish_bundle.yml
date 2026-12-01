@@ -1,0 +1,73 @@
+---
+- name: Read both persisted observations
+  ansible.builtin.slurp:
+    src: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-{{ item }}.json"
+  loop: [pre, post]
+  register: _swim_evidence_snapshots
+  no_log: true
+
+- name: Decode observations for the native HTML template
+  ansible.builtin.set_fact:
+    _swim_evidence_pre: "{{ _swim_evidence_snapshots.results[0].content | b64decode | from_json }}"
+    _swim_evidence_post: "{{ _swim_evidence_snapshots.results[1].content | b64decode | from_json }}"
+  no_log: true
+
+- name: Require matching pre and post run identities
+  ansible.builtin.assert:
+    that:
+      - _swim_evidence_pre.run_id == _swim_evidence_post.run_id
+      - _swim_evidence_pre.controller == _swim_evidence_post.controller
+      - _swim_evidence_pre.environment == _swim_evidence_post.environment
+      - _swim_evidence_pre.mode == _swim_evidence_post.mode
+      - _swim_evidence_pre.phase == 'pre'
+      - _swim_evidence_post.phase == 'post'
+    fail_msg: Pre/post snapshot identities do not match.
+
+- name: Render self-contained escaped side-by-side HTML
+  ansible.builtin.template:
+    src: report.html.j2
+    dest: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/report.html"
+    mode: "0600"
+  no_log: true
+
+- name: Read the three publication artifacts
+  ansible.builtin.slurp:
+    src: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/{{ item }}"
+  loop: [swim-pre.json, swim-post.json, report.html]
+  register: _swim_evidence_artifacts
+  no_log: true
+
+- name: Build a credential-free publication bundle
+  ansible.builtin.set_fact:
+    _swim_evidence_files: >-
+      {{ dict(_swim_evidence_artifacts.results | map(attribute='item')
+      | zip(_swim_evidence_artifacts.results | map(attribute='content'))) }}
+  no_log: true
+
+- name: Identify the immutable artifact generation
+  ansible.builtin.set_fact:
+    _swim_evidence_generation: "{{ _swim_evidence_files | to_json(sort_keys=true) | hash('sha256') }}"
+
+- name: Create the durable publication queue
+  ansible.builtin.file:
+    path: "{{ swim_evidence_root }}/queue"
+    state: directory
+    mode: "0700"
+
+- name: Locate any acknowledgement for this exact generation
+  ansible.builtin.stat:
+    path: "{{ swim_evidence_root }}/queue/{{ swim_evidence_environment }}-swim--{{ swim_evidence_run_id }}--{{ _swim_evidence_generation }}.published.json"
+  register: _swim_evidence_ack
+
+- name: Queue a sealed generation independently of subsequent runs
+  ansible.builtin.copy:
+    content: >-
+      {{ {'action': 'ready', 'pipeline': swim_evidence_environment ~ '-swim', 'run_id': swim_evidence_run_id,
+      'generation': _swim_evidence_generation,
+      'path': 'evidence/' ~ swim_evidence_environment ~ '-swim/' ~ swim_evidence_run_id,
+      'files': _swim_evidence_files} | to_json }}
+    dest: "{{ swim_evidence_root }}/queue/{{ swim_evidence_environment }}-swim--{{ swim_evidence_run_id }}--{{ _swim_evidence_generation }}.ready.json"
+    mode: "0600"
+    force: false
+  when: not _swim_evidence_ack.stat.exists
+  no_log: true

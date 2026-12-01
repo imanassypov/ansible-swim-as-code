@@ -1,0 +1,48 @@
+---
+- name: Run read-only commands through Catalyst Center Command Runner
+  module_defaults:
+    cisco.catalystcenter.command_runner_run_command: &auth
+      catalystcenter_host: "{{ catc_host }}"
+      catalystcenter_username: "{{ catc_username }}"
+      catalystcenter_password: "{{ catc_password }}"
+      catalystcenter_verify: "{{ catc_verify }}"
+      catalystcenter_port: "{{ catc_port }}"
+      catalystcenter_version: "{{ catc_version }}"
+      catalystcenter_debug: false
+    cisco.catalystcenter.task_info: *auth
+    cisco.catalystcenter.file_info: *auth
+  block:
+    - name: Submit the four campus show commands
+      cisco.catalystcenter.command_runner_run_command:
+        deviceUuids: ["{{ swim_evidence_target.id }}"]
+        commands: "{{ _swim_evidence_commands.campus.values() | list }}"
+        timeout: 300
+      register: _swim_evidence_command
+      no_log: true
+
+    - name: Wait for Command Runner completion
+      cisco.catalystcenter.task_info:
+        taskId: "{{ _swim_evidence_command.catalystcenter_response.response.taskId }}"
+      register: _swim_evidence_task
+      until: >-
+        _swim_evidence_task.catalystcenter_response.response.isError | default(false)
+        or (_swim_evidence_task.catalystcenter_response.response.endTime | default(0) | int > 0)
+      retries: 60
+      delay: 5
+      no_log: true
+
+    - name: Require a successful task and result file
+      ansible.builtin.assert:
+        that:
+          - not (_swim_evidence_task.catalystcenter_response.response.isError | default(true))
+          - (_swim_evidence_task.catalystcenter_response.response.progress | from_json).fileId is defined
+
+    - name: Retrieve only the Command Runner output
+      cisco.catalystcenter.file_info:
+        fileId: "{{ (_swim_evidence_task.catalystcenter_response.response.progress | from_json).fileId }}"
+        saveFile: false
+      register: _swim_evidence_file
+      no_log: true
+
+    - name: Decode and validate the official file download result
+      ansible.builtin.include_tasks: campus_result.yml
