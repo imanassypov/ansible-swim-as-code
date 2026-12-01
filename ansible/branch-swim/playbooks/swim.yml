@@ -14,7 +14,7 @@
 #   ansible-playbook playbooks/swim.yml                # full upgrade, RELOADS
 #   ansible-playbook playbooks/swim.yml --tags activate,default
 #   ansible-playbook playbooks/swim.yml -e branch_swim_regions=east   # one region of the upgrade
-#   ansible-playbook playbooks/swim.yml -e branch_swim_upgrade=hq-17.18
+#   ansible-playbook playbooks/swim.yml -e branch_swim_upgrade=hq
 #
 # Targets: each upgrade names regions and/or site ID ranges; the edges are the
 # data-models/branch-sdwan/ edges whose site_id falls in them.

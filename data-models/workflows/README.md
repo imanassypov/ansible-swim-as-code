@@ -19,10 +19,11 @@ is required.
 | `data-model-patch.atomic.json` | Atomic | Changes one target's image or enabled state and keeps the comments |
 | `swim-data-model-editor.workflow.json` | Workflow | Operator form: choose a change, review the diff, open a pull request |
 | `swim-gitops-dispatcher.workflow.json` | Workflow | Reads the three `swim.yaml` files and calls `gitops/swim-<environment>.sh apply` over SSH |
+| `swim-retry.workflow.json` | Workflow | Reviews and retries an unchanged model without a pull request |
 
 ## Rebuild after a tenant reset
 
-The eight JSON files preserve the workflow logic and dependency IDs. They
+The nine JSON files preserve the workflow logic and dependency IDs. They
 also include the category definitions, target definitions and masked
 account-key definitions needed by each workflow. They are **not a complete
 tenant backup**: credentials, Remote enrollment, webhooks and rules must be
@@ -36,7 +37,7 @@ reset. Regenerate the populated copies with the new tenant's IDs.
 
 ### Before resetting
 
-- Preserve these eight definitions and this README outside the tenant.
+- Preserve these nine definitions and this README outside the tenant.
 - Ensure the GitHub token and the script-server SSH private key are available
   in secure storage outside this repository. The exported `*****` values
   cannot recover either secret. If a credential is lost, create a replacement
@@ -55,7 +56,7 @@ reset. Regenerate the populated copies with the new tenant's IDs.
 2. Create the two account keys and two targets described below.
 3. Run the [setup collector](#collect-ids-and-prepare-imports) to discover
    the new references and generate import-ready definitions.
-4. [Import](#import) all six atomics, then both parent workflows, preserving
+4. [Import](#import) all six atomics, then the three parent workflows, preserving
    their definition IDs.
 5. Create the Workflows webhook and rule, initially leaving the rule disabled.
 6. Update the existing GitHub repository webhook with the new destination URL
@@ -255,7 +256,7 @@ UI that the uniquely named Remote metadata selected by `--remote-name`
 corresponds to the Remote bound to the script-server target.** The script
 does not infer this association from similar-looking IDs.
 
-Output is eight populated JSON definitions in a **new directory outside
+Output is nine populated JSON definitions in a **new directory outside
 the repository**, with directory mode 0700 and file mode 0600. Existing
 output directories are never overwritten. The tracked templates and the
 old gitignored tenant copies are unchanged. API response properties are
@@ -289,7 +290,7 @@ behavior must be verified after import.
 String inputs use Data Type **String** and String Type **Text**. The exported
 setting is `"variable_string_format": "text"` in the variable's `properties`;
 `"type": "datatype.string"` alone does not select the text editing experience.
-All string inputs in the six atomics and two parent workflows explicitly set
+All string inputs in the six atomics and three parent workflows explicitly set
 this format. Output and local variables retain their existing formats.
 
 Re-import the updated definitions into an existing tenant, replacing by ID
@@ -300,8 +301,9 @@ and Dispatcher inputs use the same setting as the atomics.
 ## Import
 
 1. Import the six atomics on the **Atomics** tab.
-2. Import the two workflows on the **Workflows** tab. The Editor references
-   all six atomics; the Dispatcher references `GitHub - Get File`.
+2. Import the three workflows on the **Workflows** tab. The Editor references
+   all six atomics; the Dispatcher references `GitHub - Get File`; Retry
+   references `GitHub - Get File` and `Data Model - Read`.
 3. Leave **Import as a new workflow (duplicate)** unchecked to preserve the
    definition IDs referenced by the parent workflows. The import replaces
    any existing object with the same ID; check before overwriting an object.
@@ -318,11 +320,29 @@ These values describe the reference lab. Change them in the JSON or in the Workf
 
 | Value | Where |
 |---|---|
-| `imanassypov/ansible-swim-as-code` | Default of the `Repository` input in both workflows |
+| `imanassypov/ansible-swim-as-code` | Default of the `Repository` input in the three workflows |
 | `198.18.128.50`, port `22`, user `dcloud` | Script server target and account key in the Dispatcher |
-| `~/ansible-swim-as-code/gitops` | Dispatcher `Script Folder` input |
+| `~/ansible-swim-as-code/gitops` | Dispatcher `Script Folder` input and Retry command path |
 | `GitHub API`, `github-swim-as-code`, `SWIM Script Server`, `script-server-dcloud` | Display names of the targets and account keys |
 | `category_02Q3JWJZSKWMQ7NII1RMc7xi2WDcAAW9SHo` | The `GITHUB UTILITIES` category every file is filed under |
+
+## Retry an unchanged model
+
+Run **SWIM Retry** manually and select the environment and mode. The mode
+options list `full` first; an empty selection resolves to `full`. **Full can
+reload devices**; choose `stage` to stage only. Review the model summary,
+blob SHA and resolved mode, then explicitly select `start retry`. Cancelling
+starts nothing. No model is edited and no pull request is created.
+
+The workflow re-reads GitHub after approval and refuses a changed model.
+The runner also requires the GitHub SHA to match both its recorded applied
+SHA and the server's model, and refuses while that environment is busy.
+Each submission has a unique request ID; duplicate or uncertain submissions
+must be inspected before starting another run. A `started` response confirms
+the worker started, not that the upgrade succeeded. Check the matching
+`gitops/swim-<environment>.sh status`, controller and evidence for the result.
+The mode dropdown and import have not yet been verified in a live tenant;
+verify its displayed default before using it.
 
 ## GitOps evidence orchestration
 
@@ -433,6 +453,9 @@ original three artifacts; historical runs are not backfilled automatically.
   resolution, complete rendering, missing/ambiguous objects and API failures.
   Live API discovery has not been tested with a destination tenant's
   Dashboard API key.
+- The Retry definition and mode dropdown have not been imported or exercised
+  in a tenant; isolated runner and definition tests do not establish live UI
+  behavior.
 - Isolated Linux runner tests cover all three environments, stage/full
   arguments, failed SWIM followed by post collection, separate evidence
   errors and idempotency. No actual upgrade commands run in those tests.

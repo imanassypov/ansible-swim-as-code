@@ -20,12 +20,15 @@ nd_swim_upgrade_poll_chunk_size: >-
 
 # What tasks/poll_summary.yml waits for, per nd_swim_upgrade_poll_for.
 nd_swim_upgrade_poll_groups: "{{ (nd_swim_upgrade_poll_response.json | default({})).updateGroups | default([{}], true) }}"
+nd_swim_upgrade_poll_stage_failed: >-
+  {{ nd_swim_upgrade_poll_for == 'staged'
+     and nd_swim_upgrade_poll_groups[0].updateGroupStatus | default('') in ['stageFailed', 'validateFailed'] }}
 nd_swim_upgrade_poll_reached: >-
   {%- set summary = (nd_swim_upgrade_poll_response.json | default({})).softwareUpdateSummary | default({}, true) -%}
   {%- set group = nd_swim_upgrade_poll_groups[0] -%}
   {%- if nd_swim_upgrade_poll_for == 'staged' -%}
   {{ summary.updatePlanStatus | default('') == 'Ready To Install'
-     and group.updateGroupStatus | default('') in ['stageSuccess', 'stageFailed', 'validateSuccess', 'validateFailed'] }}
+     and group.updateGroupStatus | default('') in ['stageSuccess', 'validateSuccess'] }}
   {%- elif nd_swim_upgrade_poll_for == 'pre_report' -%}
   {{ group.preReportInstanceId | default('', true) | string | length > 0
      and group.preUpdateReport | default('') == 'success' }}

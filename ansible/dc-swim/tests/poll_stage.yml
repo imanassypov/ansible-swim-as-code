@@ -1,0 +1,103 @@
+---
+# Start poll_fixture.js locally, then run this playbook from ansible/dc-swim.
+- name: Test DC staging polling without a controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../roles/nd_swim_upgrade/vars/main.yml
+  vars:
+    nd_fabric_name: fixture
+    nd_swim_upgrade_nd_validate_certs: true
+    nd_swim_upgrade_nd_api_timeout: 5
+    nd_swim_upgrade_group_report_selection: noReport
+    nd_swim_upgrade_token_refresh_after: 1
+  tasks:
+    - name: Override controller access with a loopback fixture
+      ansible.builtin.set_fact:
+        nd_swim_upgrade_manage_base_url: http://127.0.0.1:18765
+        nd_swim_upgrade_headers: {}
+        nd_swim_upgrade_use_api_key: true
+
+    - name: Exercise terminal failures and successful staging
+      ansible.builtin.include_tasks: poll_stage_case.yml
+      loop:
+        - stage-not-ready
+        - stage-ready
+        - validate-not-ready
+        - validate-ready
+        - stage-success
+        - validate-success
+      vars:
+        nd_swim_upgrade_group_name: "{{ item }}"
+
+    - name: Poll success across token-sized chunks
+      ansible.builtin.include_tasks: ../roles/nd_swim_upgrade/tasks/poll_summary.yml
+      vars:
+        nd_swim_upgrade_group_name: chunk-success
+        nd_swim_upgrade_poll_for: staged
+        nd_swim_upgrade_poll_retries: 3
+        nd_swim_upgrade_poll_delay: 0
+
+    - name: Verify the successful chunk result
+      ansible.builtin.assert:
+        that:
+          - nd_swim_upgrade_poll_done | bool
+          - nd_swim_upgrade_poll_result.json.updateGroups[0].updateGroupStatus == 'stageSuccess'
+        quiet: true
+
+    - name: Verify other poll phases still succeed
+      ansible.builtin.include_tasks: ../roles/nd_swim_upgrade/tasks/poll_summary.yml
+      loop:
+        - {group: pre-report, target: pre_report}
+        - {group: installed, target: installed}
+      loop_control:
+        loop_var: poll_case
+      vars:
+        nd_swim_upgrade_group_name: "{{ poll_case.group }}"
+        nd_swim_upgrade_poll_for: "{{ poll_case.target }}"
+        nd_swim_upgrade_poll_retries: 1
+        nd_swim_upgrade_poll_delay: 0
+
+    - name: Verify terminal failure stops retries within a chunk
+      block:
+        - name: Set a three-attempt chunk
+          ansible.builtin.set_fact:
+            nd_swim_upgrade_poll_chunk_size: 3
+
+        - name: Poll a failure after an in-progress response
+          ansible.builtin.include_tasks: ../roles/nd_swim_upgrade/tasks/poll_summary.yml
+          vars:
+            nd_swim_upgrade_group_name: retry-failure
+            nd_swim_upgrade_poll_for: staged
+            nd_swim_upgrade_poll_retries: 3
+            nd_swim_upgrade_poll_delay: 0
+
+        - name: Reject an unexpectedly successful poll
+          ansible.builtin.fail:
+            msg: Terminal staging failure did not stop polling.
+
+      rescue:
+        - name: Verify the terminal failure was propagated
+          ansible.builtin.assert:
+            that: ansible_failed_result.msg is match('Staging failed with upgrade group status stageFailed')
+            quiet: true
+
+    - name: Read fixture request counts
+      ansible.builtin.uri:
+        url: http://127.0.0.1:18765/counts
+        return_content: true
+      register: test_counts
+
+    - name: Verify prompt failures and unchanged successful chunk polling
+      ansible.builtin.assert:
+        that:
+          - test_counts.json['stage-not-ready'] == 2
+          - test_counts.json['stage-ready'] == 2
+          - test_counts.json['validate-not-ready'] == 2
+          - test_counts.json['validate-ready'] == 2
+          - test_counts.json['stage-success'] == 2
+          - test_counts.json['validate-success'] == 2
+          - test_counts.json['chunk-success'] == 2
+          - test_counts.json['retry-failure'] == 2
+        quiet: true

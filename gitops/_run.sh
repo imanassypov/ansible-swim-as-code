@@ -5,6 +5,7 @@ umask 077
 
 venv="$1"; workdir="$2"; result="$3"; evidence_vars="$4"
 environment="$5"; run_id="$6"; evidence_root="$7"; state_root="$8"; token_file="$9"; shift 9
+printf 'started\n' >"${result}.worker"
 # shellcheck source=/dev/null
 if ! source "${venv}/bin/activate" || ! cd -- "$workdir"; then
   printf 'skipped\n' >"${result}.publish.rc"

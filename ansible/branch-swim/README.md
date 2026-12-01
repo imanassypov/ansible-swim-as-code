@@ -97,8 +97,10 @@ for local report access.
 
 The targets resolve to every data model edge (`edges/*.yaml`) whose `site_id` falls in one of
 the ranges, so a new branch is picked up by its site number alone. The lab model
-upgrades East and West (`east-west-17.18`, enabled), defines `hq-17.18` (disabled)
-for the headend, and leaves Central on 17.15.06 to show a staged rollout.
+upgrades East and West (`east-west`, enabled), and defines separate disabled
+`hq` and `central` groups targeting 17.18.05. These entries describe the target,
+not the version currently running on the devices. Enable the desired group
+before selecting it; leave only one enabled for an unfiltered run.
 
 ## Credentials
 
@@ -118,7 +120,7 @@ ansible-playbook playbooks/swim.yml --tags setup             # register + instal
 ansible-playbook playbooks/swim.yml                          # full upgrade, RELOADS
 ansible-playbook playbooks/swim.yml --tags activate,default   # after a setup run
 ansible-playbook playbooks/swim.yml -e branch_swim_regions=west  # only West of the upgrade
-ansible-playbook playbooks/swim.yml -e branch_swim_upgrade=hq-17.18  # after enabling it
+ansible-playbook playbooks/swim.yml -e branch_swim_upgrade=hq  # after enabling it
 ```
 
 The plan at the start of every run shows the regions, site ID ranges and edges

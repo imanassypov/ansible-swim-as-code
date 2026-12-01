@@ -1,0 +1,26 @@
+---
+- name: Exercise stage and subsequent activation boundary
+  block:
+    - name: Execute staging tasks against the fixture
+      ansible.builtin.include_tasks: ../roles/nd_swim_upgrade/tasks/04_stage_upgrade.yml
+
+    - name: Record reaching activation
+      ansible.builtin.set_fact:
+        test_activation_reached: true
+
+  rescue:
+    - name: Record staging failure
+      ansible.builtin.set_fact:
+        test_stage_error: "{{ ansible_failed_result.msg | default('') }}"
+
+- name: Verify the stage outcome and activation boundary
+  ansible.builtin.assert:
+    that:
+      - (test_activation_reached | default(false) | bool) == (item in ['stage-success', 'validate-success'])
+      - item in ['stage-success', 'validate-success'] or test_stage_error is match('Staging failed with upgrade group status (stageFailed|validateFailed)')
+    quiet: true
+
+- name: Reset scenario state
+  ansible.builtin.set_fact:
+    test_activation_reached: false
+    test_stage_error: ""

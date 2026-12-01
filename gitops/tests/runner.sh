@@ -124,4 +124,46 @@ run_case branch stage sdwan_manager data-models/sdwan-manager/swim.yaml
 unset SWIM_EVIDENCE_ROOT
 export FIXTURE_DELAY=0.5 FIXTURE_CHECK_BUSY=true FIXTURE_PUBLISH_RC=0
 run_case campus full catalyst_center data-models/catalyst-center/swim.yaml
+
+retry_case() {
+  local environment="$1" mode="$2" model="$3" request_id="$4"
+  local sha answer run result calls
+  sha="$(git hash-object "$repository/$model")"
+  : >"$FIXTURE_CALLS"
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" retry "$sha" "$mode" "$request_id")"
+  grep -Fq '"action": "started"' <<<"$answer"
+  run="$(<"${SWIM_GITOPS_STATE}/${environment}/current")"
+  result="${SWIM_GITOPS_STATE}/${environment}/runs/${run}"
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" retry "$sha" "$mode" "$request_id")"
+  grep -Fq '"action": "busy"' <<<"$answer"
+  wait_for_run "${result}.rc"
+  if [[ "$mode" == stage ]]; then
+    grep '^swim|' "$FIXTURE_CALLS" | grep -Fq -- '--tags setup'
+  else
+    [[ "$(grep '^swim|' "$FIXTURE_CALLS")" == 'swim|playbooks/swim.yml' ]]
+  fi
+  calls="$(wc -l <"$FIXTURE_CALLS")"
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" retry "$sha" "$mode" "$request_id")"
+  grep -Fq '"action": "duplicate"' <<<"$answer"
+  [[ "$(wc -l <"$FIXTURE_CALLS")" -eq "$calls" ]]
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" retry "$sha" invalid "$request_id")"
+  grep -Fq '"action": "error"' <<<"$answer"
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" retry "$sha" "$mode" invalid)"
+  grep -Fq '"action": "error"' <<<"$answer"
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" retry "$sha" "$([[ "$mode" == full ]] && echo stage || echo full)" "$request_id")"
+  grep -Fq '"action": "error"' <<<"$answer"
+  rm "${result}.worker"
+  answer="$(bash "$repository/gitops/swim-${environment}.sh" retry "$sha" "$mode" "$request_id")"
+  grep -Fq 'startup is unconfirmed' <<<"$answer"
+  [[ "$(wc -l <"$FIXTURE_CALLS")" -eq "$calls" ]]
+}
+
+retry_case dc full data-models/nexus-dashboard/swim.yaml 11111111111111111111111111111111
+retry_case branch stage data-models/sdwan-manager/swim.yaml 22222222222222222222222222222222
+dc_sha="$(git hash-object "$repository/data-models/nexus-dashboard/swim.yaml")"
+answer="$(bash "$repository/gitops/swim-dc.sh" retry 0000000000000000000000000000000000000000 full 33333333333333333333333333333333)"
+grep -Fq 'recorded applied model' <<<"$answer"
+printf 'changed\n' >>"$repository/data-models/nexus-dashboard/swim.yaml"
+answer="$(bash "$repository/gitops/swim-dc.sh" retry "$dc_sha" full 44444444444444444444444444444444)"
+grep -Fq 'does not match the server model' <<<"$answer"
 echo "PASS: three environments, stage/full, failure ordering, original SWIM exit code, separate evidence results, idempotency and environment locking."
