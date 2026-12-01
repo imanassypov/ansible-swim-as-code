@@ -1,5 +1,16 @@
 ---
 # Day-1 for one edge (loop_var: edge, a data model edges[] entry).
+- name: "Validate CDP LAN/core-facing interface names for {{ edge.name }}"
+  ansible.builtin.assert:
+    that:
+      - item is string
+      - item is match('^GigabitEthernet[1-9][0-9]*$')
+    fail_msg: CDP requires a physical C8000v GigabitEthernet interface.
+    quiet: true
+  loop: >-
+    {{ (edge.uplinks | default([]) | map(attribute='interface') | list)
+       + (edge.lan_interfaces | default({}) | dict2items | map(attribute='value.interface') | list) }}
+
 - name: "{{ edge.name }}: look up config group {{ edge.config_group }}"
   catalystwan_config_group:
     manager_credentials: "{{ branch_sdwan_day1_manager_credentials }}"
@@ -27,6 +38,7 @@
     include_profiles_from:
       group: "{{ branch_sdwan_day1_baseline_group }}"
       types: "{{ branch_sdwan_day1_shared_profile_types }}"
+    cli_addon: "{{ lookup('ansible.builtin.template', 'cli_addon.txt.j2') }}"
     release_devices:
       - "{{ branch_sdwan_day1_uuid_by_ip[edge.system_ip] }}"
   register: branch_sdwan_day1_group

@@ -12,6 +12,8 @@
 branch_sdwan_day1_baseline_group: branch_sdwan_baseline
 # Baseline profiles shared into each edge's day-1 config group.
 branch_sdwan_day1_shared_profile_types: [system, transport, cli, policy-object]
+# CDP applies only to physical LAN/core-facing interfaces from the edge model.
+branch_sdwan_day1_cdp_enabled: false
 # Baseline variables csdwan put on the edges (system profile).
 branch_sdwan_day1_pseudo_commit_timer: 300
 branch_sdwan_day1_ipv6_strict_control: false

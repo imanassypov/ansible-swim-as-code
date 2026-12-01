@@ -1,0 +1,10 @@
+{% if branch_sdwan_day1_cdp_enabled %}
+cdp run
+{% endif %}
+{% set interfaces = (edge.uplinks | default([]) | map(attribute='interface') | list)
+                    + (edge.lan_interfaces | default({}) | dict2items | map(attribute='value.interface') | list) %}
+{% for interface in interfaces | unique | sort %}
+interface {{ interface }}
+ {{ 'cdp enable' if branch_sdwan_day1_cdp_enabled else 'no cdp enable' }}
+exit
+{% endfor %}

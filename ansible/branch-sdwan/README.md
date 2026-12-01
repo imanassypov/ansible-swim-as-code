@@ -106,6 +106,10 @@ policy-object of `branch_sdwan_baseline`) plus one service profile:
 | he01 (`uplinks`) | LAN VPN with a dot1q subinterface per uplink (`Gi5.<tag>`, `Gi6.<tag>`) and a static default route via both cores; OMP advertises it to the branches |
 | each branch (`lan_interfaces`) | LAN VPN with one LAN interface (`Gi5`/`Gi6`/`Gi7`), one `/27` each |
 
+Each edge also gets a private CLI add-on profile that preserves the baseline CLI
+and applies `cdp.enabled` from `fabric.yaml` to LAN/core-facing physical ports.
+The shared baseline CLI profile, WAN transports and management are unchanged.
+
 The edge is then released from `branch_sdwan_baseline`, associated with its
 group, given its variables (baseline values from the data model, edge admin
 password from the vault) and deployed; the play waits until it is `In Sync`.
@@ -149,9 +153,12 @@ VPN 0 and VPN 512, so branch-swim keeps working at day-0.
 ## Changing day-1
 
 An existing config group is reused, not rebuilt; re-runs share the baseline
-profiles, keep each edge out of other groups, and re-deploy the variables (each
-edge reports `changed`). To change a service profile, run `02_cleanup.yml`
+profiles, update its private CLI add-on from the data model, keep each edge out
+of other groups, and re-deploy the variables (each edge reports `changed`).
+To change a service profile, run `02_cleanup.yml`
 (limit it with `-e branch_sdwan_edges=<edge>`), then re-run day-1.
+CDP changes do not require cleanup: change `branch_sdwan.cdp.enabled` and rerun
+day-1. CDP advertises device information; enable it only on trusted LAN/core links.
 
 ## Bringing up the SD-WAN nodes after importing v17
 

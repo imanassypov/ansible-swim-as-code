@@ -40,6 +40,9 @@ branch_sdwan:
     gateway: 198.18.1.1
     dns: 198.18.133.1
 
+  cdp:
+    enabled: true
+
   # Baseline (transport profile branch_sdwan_wan, VPN 0): besides csdwan's ECMP
   # default route via the Gateway (INET 172.16.1.254, MPLS 172.16.2.254), a host
   # route to the script server via INET only, where the Gateway NATs out through

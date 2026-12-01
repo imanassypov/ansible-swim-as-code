@@ -13,6 +13,7 @@ edge.yml  →  per edge:
              1 create config group edge.config_group with its service profile
                (cisco.catalystwan.config_groups; skipped if it exists)
              2 share the baseline profiles, release the edge from other groups
+               and reconcile its private CLI add-on
                (local module catalystwan_config_group)
              3 associate, set the variables, deploy
                (cisco.catalystwan.config_group_deployment)
@@ -46,9 +47,12 @@ Role Variables
 | `branch_sdwan_day1_edge_admin_password` | yes | | Edge local admin password (`aaa_password`) |
 | `branch_sdwan_day1_baseline_group` | no | `branch_sdwan_baseline` | Config group with the baseline profiles |
 | `branch_sdwan_day1_shared_profile_types` | no | system, transport, cli, policy-object | Baseline profile types shared into each group |
+| `branch_sdwan_day1_cdp_enabled` | no | `false` | Enable CDP on modeled physical LAN/core-facing interfaces, mapped from `cdp.enabled` |
 | `branch_sdwan_day1_pseudo_commit_timer` | no | `300` | Baseline variable |
 | `branch_sdwan_day1_ipv6_strict_control` | no | `false` | Baseline variable |
 | `branch_sdwan_day1_sync_retries` / `_delay` | no | `60` / `10` | Wait for In Sync |
 
-An existing config group is reused, not rebuilt; re-runs re-deploy the
-variables only.
+An existing config group is reused, not rebuilt. Re-runs update its private
+`<config_group>_cli` profile with the baseline CLI plus the current CDP setting,
+then re-deploy the variables. The shared baseline CLI is never edited. WAN and
+management interfaces are not included. Cleanup removes the private CLI profile.
