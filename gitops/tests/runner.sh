@@ -20,7 +20,6 @@ for arg in "$@"; do
     swim_evidence_phase=pre) phase=pre ;;
     swim_evidence_phase=post) phase=post ;;
     ../shared/playbooks/evidence-finalize.yaml) phase=finalize ;;
-    ../shared/playbooks/evidence-notify.yaml) phase=notify ;;
   esac
 done
 printf '%s|%s\n' "$phase" "$*" >>"$FIXTURE_CALLS"
@@ -30,10 +29,14 @@ case "$phase" in
   swim) exit "${FIXTURE_SWIM_RC:-0}" ;;
   post) exit "${FIXTURE_POST_RC:-0}" ;;
   finalize) exit "${FIXTURE_FINALIZE_RC:-0}" ;;
-  notify) exit "${FIXTURE_NOTIFY_RC:-0}" ;;
 esac
 STUB
 chmod +x "${temporary}/venv/bin/ansible-playbook"
+cat >"$repository/gitops/_publish.sh" <<'STUB'
+#!/usr/bin/env bash
+printf 'publish|%s\n' "$*" >>"$FIXTURE_CALLS"
+exit "${FIXTURE_PUBLISH_RC:-0}"
+STUB
 export SWIM_GITOPS_VENV="${temporary}/venv" SWIM_GITOPS_STATE="${temporary}/state"
 export SWIM_EVIDENCE_ROOT="${temporary}/evidence with spaces"
 export FIXTURE_CALLS="${temporary}/calls"
@@ -56,6 +59,7 @@ wait_for_run() {
 run_case() {
   local environment="$1" mode="$2" root="$3" model="$4"
   local content sha run result answer
+  local expected_evidence_root="${SWIM_EVIDENCE_ROOT:-${repository}/swim-evidence}"
   mkdir -p "$repository/ansible/${environment}-swim" "$repository/$(dirname "$model")"
   printf '%s:\n  swim: {fixture: previous}\n' "$root" >"$repository/$model"
   content="$(printf '%s:\n  swim: {fixture: "%s-%s"}\n' "$root" "$environment" "$mode" | base64 -w0)"
@@ -79,15 +83,17 @@ run_case() {
   [[ "$(<"${result}.pre.rc")" == "${FIXTURE_PRE_RC:-0}" ]]
   [[ "$(<"${result}.post.rc")" == "${FIXTURE_POST_RC:-0}" ]]
   [[ "$(<"${result}.finalize.rc")" == "${FIXTURE_FINALIZE_RC:-0}" ]]
-  local expected_calls=4 expected_scopes=3 expected_notify=98 expected_phases=pre,swim,post,finalize
+  local expected_calls=4 expected_scopes=3 expected_phases=pre,swim,post,finalize
+  local expected_publish=skipped
   if [[ "${FIXTURE_FINALIZE_RC:-0}" == 0 ]]; then
-    expected_calls=5; expected_scopes=4; expected_notify="${FIXTURE_NOTIFY_RC:-0}"
-    expected_phases+=,notify
+    expected_calls=5
+    expected_phases+=,publish
+    expected_publish="${FIXTURE_PUBLISH_RC:-0}"
   fi
-  [[ "$(<"${result}.notify.rc")" == "$expected_notify" ]]
+  [[ "$(<"${result}.publish.rc")" == "$expected_publish" ]]
   [[ "$(cut -d'|' -f1 "$FIXTURE_CALLS" | paste -sd,)" == "$expected_phases" ]]
   [[ "$(grep -c "\"swim_evidence_run_id\": \"$run\"" "$FIXTURE_CALLS")" == "$expected_scopes" ]]
-  grep -Fq "\"swim_evidence_root\": \"$SWIM_EVIDENCE_ROOT\"" "$FIXTURE_CALLS"
+  grep -Fq "\"swim_evidence_root\": \"$expected_evidence_root\"" "$FIXTURE_CALLS"
   if [[ "$mode" == stage ]]; then
     if [[ "$environment" == campus ]]; then
       grep '^swim|' "$FIXTURE_CALLS" | grep -Fq -- '-e swim_activate=false'
@@ -101,7 +107,8 @@ run_case() {
   grep -Fq "\"rc\": \"${FIXTURE_SWIM_RC:-0}\"" <<<"$answer"
   grep -Fq "\"pre_rc\": \"${FIXTURE_PRE_RC:-0}\"" <<<"$answer"
   grep -Fq "\"finalize_rc\": \"${FIXTURE_FINALIZE_RC:-0}\"" <<<"$answer"
-  grep -Fq "\"notify_rc\": \"$expected_notify\"" <<<"$answer"
+  grep -Fq "\"publish_rc\": \"$expected_publish\"" <<<"$answer"
+  [[ "$answer" != *'"notify_rc"'* ]]
   answer="$(bash "$repository/gitops/swim-${environment}.sh" apply "$sha" "$content" "$mode")"
   grep -Fq '"action": "none"' <<<"$answer"
   [[ "$(wc -l <"$FIXTURE_CALLS")" -eq "$expected_calls" ]]
@@ -112,8 +119,9 @@ export FIXTURE_SWIM_RC=7
 run_case dc full nexus_dashboard data-models/nexus-dashboard/swim.yaml
 export FIXTURE_SWIM_RC=0 FIXTURE_PRE_RC=3 FIXTURE_POST_RC=4 FIXTURE_FINALIZE_RC=5
 run_case branch full sdwan_manager data-models/sdwan-manager/swim.yaml
-export FIXTURE_PRE_RC=0 FIXTURE_POST_RC=0 FIXTURE_FINALIZE_RC=0 FIXTURE_NOTIFY_RC=9
+export FIXTURE_PRE_RC=0 FIXTURE_POST_RC=0 FIXTURE_FINALIZE_RC=0 FIXTURE_PUBLISH_RC=9
 run_case branch stage sdwan_manager data-models/sdwan-manager/swim.yaml
-export FIXTURE_DELAY=0.5 FIXTURE_CHECK_BUSY=true FIXTURE_NOTIFY_RC=0
+unset SWIM_EVIDENCE_ROOT
+export FIXTURE_DELAY=0.5 FIXTURE_CHECK_BUSY=true FIXTURE_PUBLISH_RC=0
 run_case campus full catalyst_center data-models/catalyst-center/swim.yaml
 echo "PASS: three environments, stage/full, failure ordering, original SWIM exit code, separate evidence results, idempotency and environment locking."

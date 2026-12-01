@@ -1,0 +1,79 @@
+{% import 'report_common.j2' as report %}
+# SWIM pre/post evidence
+
+<pre>Pipeline: {{ report.text(_swim_evidence_pre.pipeline) }}
+Run ID: {{ report.text(_swim_evidence_pre.run_id) }}
+Controller: {{ report.text(_swim_evidence_pre.controller) }}
+Mode: {{ report.text(_swim_evidence_pre.mode) }}
+Pipeline status: {{ report.text(_swim_evidence_post.pipeline_status) }}
+Source model blobs: pre {{ report.text(_swim_evidence_pre.model_blob_sha) }}, post {{ report.text(_swim_evidence_post.model_blob_sha) }}
+{% if _swim_evidence_post.pipeline_rc is defined %}
+Exit codes: SWIM {{ report.text(_swim_evidence_post.pipeline_rc) }}, pre collection {{ report.text(_swim_evidence_post.pre_check_rc) }}, post collection {{ report.text(_swim_evidence_post.post_check_rc) }}
+{% endif %}
+Pre: {{ report.text(_swim_evidence_pre.status) }} ({{ report.text(_swim_evidence_pre.captured_at) }})
+Post: {{ report.text(_swim_evidence_post.status) }} ({{ report.text(_swim_evidence_post.captured_at) }})</pre>
+
+> Observational comparison, not a health certification. Software versions,
+> counters and uptime are expected to change. Missing or failed observations
+> do not prove health. SD-WAN observations are structured Manager API
+> equivalents, not raw CLI. Empty Manager CDP lists may omit learned device neighbors.
+
+## Check summary
+
+Counts describe recorded results per selected or observed device; unavailable
+means no result was recorded.
+
+<table><tr><th>Check / command</th><th>Before</th><th>After</th></tr>
+{% for key, command in _swim_evidence_commands[swim_evidence_environment].items() %}
+<tr><th>{{ key | e }}<br>{{ command | e }}</th><td>{{ report.summary(_swim_evidence_pre, key) }}</td><td>{{ report.summary(_swim_evidence_post, key) }}</td></tr>
+{% endfor %}
+</table>
+
+**Changed** means raw outputs differ, not necessarily a health issue.
+Highlighted lines are absent from the other output; order and repeated-line
+changes may not be highlighted.
+
+{% for snapshot in [_swim_evidence_pre, _swim_evidence_post] %}
+{% for error in snapshot.errors %}
+<pre>{{ report.text(snapshot.phase) }}: {{ report.text(error) }}</pre>
+
+{% endfor %}
+{% endfor %}
+{% set before = {} %}
+{% set after = {} %}
+{% set targets = {} %}
+{% for target in _swim_evidence_pre.targets + _swim_evidence_post.targets %}
+{% set _ = targets.update({target.id: target}) %}
+{% endfor %}
+{% for record in _swim_evidence_pre.devices %}
+{% set _ = before.update({record.target.id: record.commands}) %}
+{% set _ = targets.update({record.target.id: record.target}) %}
+{% endfor %}
+{% for record in _swim_evidence_post.devices %}
+{% set _ = after.update({record.target.id: record.commands}) %}
+{% set _ = targets.update({record.target.id: record.target}) %}
+{% endfor %}
+{% for id, target in targets | dictsort %}
+## Device
+
+<pre>Hostname: {{ report.text(target.hostname) }}&#10;ID: {{ report.text(id) }}</pre>
+
+{% if _swim_evidence_post.status not in ['pending', 'not_run'] %}
+{% if id in before and id not in after %}
+> Pre-only observation: no matching post observation.
+
+{% elif id in after and id not in before %}
+> Post-only observation: no matching pre observation.
+
+{% endif %}
+{% endif %}
+{% for key in _swim_evidence_commands[swim_evidence_environment] %}
+{% set left = before.get(id, {}).get(key) %}
+{% set right = after.get(id, {}).get(key) %}
+{% set comparable = left and right and left.status == 'ok' and right.status == 'ok' %}
+### {{ key | e }} - {{ ('changed' if left.output != right.output else 'unchanged') if comparable else 'not comparable' }}
+
+<table><tr><th>Before</th><th>After</th></tr><tr><td>{{ report.observation(left, right, comparable) }}</td><td>{{ report.observation(right, left, comparable) }}</td></tr></table>
+
+{% endfor %}
+{% endfor %}

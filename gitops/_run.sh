@@ -3,9 +3,11 @@
 set -euo pipefail
 umask 077
 
-venv="$1"; workdir="$2"; result="$3"; evidence_vars="$4"; shift 4
+venv="$1"; workdir="$2"; result="$3"; evidence_vars="$4"
+environment="$5"; run_id="$6"; evidence_root="$7"; state_root="$8"; token_file="$9"; shift 9
 # shellcheck source=/dev/null
 if ! source "${venv}/bin/activate" || ! cd -- "$workdir"; then
+  printf 'skipped\n' >"${result}.publish.rc"
   printf '97\n' >"${result}.rc"
   exit 97
 fi
@@ -34,12 +36,13 @@ ansible-playbook -i localhost, ../shared/playbooks/evidence-finalize.yaml -e "$e
   -e "swim_evidence_pre_rc=${pre_rc}" -e "swim_evidence_post_rc=${post_rc}" || finalize_rc=$?
 printf '%s\n' "$finalize_rc" >"${result}.finalize.rc"
 if ((finalize_rc != 0)); then echo "WARNING: evidence finalization failed (${finalize_rc}); inspect this log."; fi
-notify_rc=98
+publish_rc=skipped
 if ((finalize_rc == 0)); then
-  notify_rc=0
-  ansible-playbook -i localhost, ../shared/playbooks/evidence-notify.yaml -e "$evidence_vars" || notify_rc=$?
-  if ((notify_rc != 0)); then echo "WARNING: completion notification failed (${notify_rc}); durable completion awaits retry."; fi
+  publish_rc=0
+  bash "$(dirname -- "${BASH_SOURCE[0]}")/_publish.sh" "$environment" "$run_id" \
+    "$evidence_root" "$state_root" "$token_file" || publish_rc=$?
+  if ((publish_rc != 0)); then echo "WARNING: evidence publication failed (${publish_rc}); local evidence is retained."; fi
 fi
-printf '%s\n' "$notify_rc" >"${result}.notify.rc"
+printf '%s\n' "$publish_rc" >"${result}.publish.rc"
 printf '%s\n' "$swim_rc" >"${result}.rc"
 exit "$swim_rc"

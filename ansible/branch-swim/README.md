@@ -63,21 +63,22 @@ scope. Changed selections appear as unmatched observations; post does not
 replay saved targets. Pre refuses an existing baseline; post requires its run
 ID and controller. Omitting the pre run ID allocates and prints one.
 
-Artifacts (`swim-pre.json`, `swim-post.json`, side-by-side `report.html`) are
-under `~/.swim-evidence/branch-swim/<run-id>/`. Failures remain explicit and
+Artifacts (`swim-pre.json`, `swim-post.json`, side-by-side `report.html` and `report.md`) are
+under `<repository>/swim-evidence/branch-swim/<run-id>/`. Failures remain explicit and
 warn without asserting health. Set `swim_evidence_mode=stage` on pre for post
 `not_run`; otherwise post remains `pending` until invoked.
 Optional controls: `swim_evidence_root`, `swim_evidence_post_delay` (30 seconds),
 and caller-supplied `swim_evidence_pipeline_status` (otherwise `unknown`).
-Sealed bundles queue under the output root's `queue/` for a separate publisher;
-these playbooks do not push to GitHub or change Workflows. Operational data
-includes topology, addresses and serials; review publication visibility.
+Standalone checks keep files on the script server and do not publish or serve
+them. Operational data
+includes topology, addresses and serials; protect copies.
 Cookies, tokens, login responses and credentials are excluded from artifacts.
 
 The [GitOps runner](../../gitops/swim-branch.sh) invokes these checks around
-SWIM automatically, including post after SWIM failure. Publication and the
-completion webhook with durable server-side retries are described in the
-[Workflows guide](../../data-models/workflows/README.md#completion-webhook-publication).
+SWIM automatically, including post after SWIM failure, then publishes finalized
+evidence to GitHub. See the
+[Workflows guide](../../data-models/workflows/README.md#gitops-evidence-orchestration)
+for local report access.
 
 ## Data read
 

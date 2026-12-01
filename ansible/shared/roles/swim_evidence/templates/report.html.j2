@@ -1,3 +1,4 @@
+{% import 'report_common.j2' as report %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,6 +11,8 @@ body {font:15px system-ui;margin:2rem;color:#172b4d}
 table {width:100%;table-layout:fixed;border-collapse:collapse}
 th,td {border:1px solid #bbb;padding:.7rem;vertical-align:top}
 pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:34rem;overflow:auto}
+mark {background:#ffe58f;color:inherit}
+.changed {background:#fff3cd}
 .warning {background:#fff3cd;padding:1rem}
 h2 {margin-top:2rem}
 </style>
@@ -33,6 +36,16 @@ Missing or failed observations do not prove health. SD-WAN observations are
 structured Manager API equivalents, not raw CLI. Empty Manager CDP lists may omit learned device neighbors.</p>
 <p>Pre: {{ _swim_evidence_pre.status | e }} ({{ _swim_evidence_pre.captured_at | e }}) |
 Post: {{ _swim_evidence_post.status | e }} ({{ _swim_evidence_post.captured_at | e }})</p>
+<h2>Check summary</h2>
+<p>Counts describe recorded results per selected or observed device; unavailable means no result was recorded.</p>
+<table>
+<thead><tr><th>Check / command</th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+{% for key, command in _swim_evidence_commands[swim_evidence_environment].items() %}
+<tr><th>{{ key | e }}<br>{{ command | e }}</th><td>{{ report.summary(_swim_evidence_pre, key) }}</td><td>{{ report.summary(_swim_evidence_post, key) }}</td></tr>
+{% endfor %}
+</tbody></table>
+<p>Changed means raw outputs differ, not necessarily a health issue. Highlighted lines are absent from the other output; order and repeated-line changes may not be highlighted.</p>
 {% for snapshot in [_swim_evidence_pre, _swim_evidence_post] %}
 {% for error in snapshot.errors %}
 <p class="warning">{{ snapshot.phase | e }}: {{ error | e }}</p>
@@ -63,23 +76,16 @@ Post: {{ _swim_evidence_post.status | e }} ({{ _swim_evidence_post.captured_at |
 {% endif %}
 {% endif %}
 <table>
-<thead><tr><th>Observation / comparison</th><th>Pre</th><th>Post</th></tr></thead>
+<thead><tr><th>Observation / comparison</th><th>Before</th><th>After</th></tr></thead>
 <tbody>
 {% for key in _swim_evidence_commands[swim_evidence_environment] %}
 {% set left = before.get(id, {}).get(key) %}
 {% set right = after.get(id, {}).get(key) %}
 {% set comparable = left and right and left.status == 'ok' and right.status == 'ok' %}
 <tr>
-<th>{{ key | e }}<br>{{ ('unchanged' if left.output == right.output else 'changed') if comparable else 'not comparable' }}</th>
-{% for value in [left, right] %}
-{% if value %}
-<td><strong>{{ value.status | e }}</strong>
-<p>{{ value.command | e }}</p><p>{{ value.message | default('') | e }}</p>
-<pre>{{ (value.output if value.output is string else value.output | to_nice_json) | e }}</pre></td>
-{% else %}
-<td>Observation not available</td>
-{% endif %}
-{% endfor %}
+<th{% if comparable and left.output != right.output %} class="changed"{% endif %}>{{ key | e }}<br>{{ ('unchanged' if left.output == right.output else 'changed') if comparable else 'not comparable' }}</th>
+<td>{{ report.observation(left, right, comparable) }}</td>
+<td>{{ report.observation(right, left, comparable) }}</td>
 </tr>
 {% endfor %}
 </tbody></table>

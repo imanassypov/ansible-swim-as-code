@@ -4,7 +4,7 @@
   connection: local
   gather_facts: false
   tasks:
-    - name: Record the pipeline outcome and queue the final report
+    - name: Record the pipeline outcome and render the local report
       ansible.builtin.include_role:
         name: swim_evidence
         tasks_from: finalize

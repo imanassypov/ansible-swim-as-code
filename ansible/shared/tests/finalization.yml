@@ -1,0 +1,97 @@
+---
+- name: Verify local finalization without controllers
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    swim_evidence_environment: campus
+    swim_evidence_run_id: fixture-failed-collection
+    swim_evidence_mode: full
+    swim_evidence_initial_blob_sha: "0123456789012345678901234567890123456789"
+    swim_evidence_pipeline_status: failed
+    swim_evidence_pipeline_rc: 7
+    swim_evidence_pre_rc: 2
+    swim_evidence_post_rc: 3
+  tasks:
+    - name: Allocate isolated evidence fixtures
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: swim-finalization-test-
+      register: _fixture_directory
+
+    - name: Exercise local finalization
+      block:
+        - name: Set the isolated evidence location
+          ansible.builtin.set_fact:
+            swim_evidence_root: "{{ _fixture_directory.path }}"
+            swim_evidence_mode: full
+
+        - name: Finalize a failed upgrade with neither collection persisted
+          ansible.builtin.include_role:
+            name: swim_evidence
+            tasks_from: finalize
+
+        - name: Read local evidence
+          ansible.builtin.slurp:
+            src: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/{{ item }}"
+          loop: [swim-pre.json, swim-post.json, report.html, report.md]
+          register: _fixture_files
+          no_log: true
+
+        - name: Fingerprint the baseline
+          ansible.builtin.stat:
+            path: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/swim-pre.json"
+            checksum_algorithm: sha256
+          register: _fixture_baseline
+
+        - name: Require explicit failures and never invent healthy observations
+          ansible.builtin.assert:
+            that:
+              - _pre.status == 'not_run'
+              - _post.pipeline_status == 'failed'
+              - _post.pipeline_rc == 7
+              - _post.pre_check_rc == 2
+              - _post.post_check_rc == 3
+              - _post.status == 'not_run'
+              - not _post.collection_complete
+              - _post.devices | length == 0
+              - _post.errors | length >= 3
+              - "'Exit codes: SWIM 7' in _html"
+              - "'Exit codes: SWIM 7' in _markdown"
+              - "'pre: Pre collection did not persist a baseline' in _markdown"
+              - "'Post collection did not persist observations' in _markdown"
+              - _fixture_baseline.stat.mode == '0600'
+          vars:
+            _pre: "{{ _fixture_files.results[0].content | b64decode | from_json }}"
+            _post: "{{ _fixture_files.results[1].content | b64decode | from_json }}"
+            _html: "{{ _fixture_files.results[2].content | b64decode }}"
+            _markdown: "{{ _fixture_files.results[3].content | b64decode }}"
+
+        - name: Re-finalize the same run
+          ansible.builtin.include_role:
+            name: swim_evidence
+            tasks_from: finalize
+
+        - name: Recheck the baseline
+          ansible.builtin.stat:
+            path: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/swim-pre.json"
+            checksum_algorithm: sha256
+          register: _fixture_baseline_after
+
+        - name: Require the original baseline to remain unchanged
+          ansible.builtin.assert:
+            that: _fixture_baseline_after.stat.checksum == _fixture_baseline.stat.checksum
+
+        - name: Check that no publication queue was created
+          ansible.builtin.stat:
+            path: "{{ swim_evidence_root }}/queue"
+          register: _fixture_queue
+
+        - name: Require evidence to remain local
+          ansible.builtin.assert:
+            that: not _fixture_queue.stat.exists
+      always:
+        - name: Remove only the isolated fixture directory
+          ansible.builtin.file:
+            path: "{{ _fixture_directory.path }}"
+            state: absent

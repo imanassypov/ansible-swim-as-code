@@ -19,11 +19,10 @@ is required.
 | `data-model-patch.atomic.json` | Atomic | Changes one target's image or enabled state and keeps the comments |
 | `swim-data-model-editor.workflow.json` | Workflow | Operator form: choose a change, review the diff, open a pull request |
 | `swim-gitops-dispatcher.workflow.json` | Workflow | Reads the three `swim.yaml` files and calls `gitops/swim-<environment>.sh apply` over SSH |
-| `swim-evidence-publisher.workflow.json` | Workflow | Publishes one sealed pre/post/report bundle to the `evidence` branch, then acknowledges its generation |
 
 ## Rebuild after a tenant reset
 
-The nine JSON files preserve the workflow logic and dependency IDs. They
+The eight JSON files preserve the workflow logic and dependency IDs. They
 also include the category definitions, target definitions and masked
 account-key definitions needed by each workflow. They are **not a complete
 tenant backup**: credentials, Remote enrollment, webhooks and rules must be
@@ -37,13 +36,13 @@ reset. Regenerate the populated copies with the new tenant's IDs.
 
 ### Before resetting
 
-- Preserve these nine definitions and this README outside the tenant.
+- Preserve these eight definitions and this README outside the tenant.
 - Ensure the GitHub token and the script-server SSH private key are available
   in secure storage outside this repository. The exported `*****` values
   cannot recover either secret. If a credential is lost, create a replacement
   and, for SSH, authorize its public key on the server.
 - Keep the script server, its Ansible vaults, images, repository, and
-  `~/.swim-gitops/` and `~/.swim-evidence/` state intact. A Workflows tenant reset does not require a
+  `~/.swim-gitops/` and the repository's `swim-evidence/` state intact. A Workflows tenant reset does not require a
   CML rebuild or importing any fabric day-1 configuration.
 - Record the Remote deployment location and arrange a maintenance window
   for replacing its registration. Do not assume the old tenant's Remote
@@ -56,14 +55,12 @@ reset. Regenerate the populated copies with the new tenant's IDs.
 2. Create the two account keys and two targets described below.
 3. Run the [setup collector](#collect-ids-and-prepare-imports) to discover
    the new references and generate import-ready definitions.
-4. [Import](#import) all six atomics, then all three parent workflows, preserving
+4. [Import](#import) all six atomics, then both parent workflows, preserving
    their definition IDs.
 5. Create the Workflows webhook and rule, initially leaving the rule disabled.
 6. Update the existing GitHub repository webhook with the new destination URL
    and API key.
 7. Run the [post-reset checks](#post-reset-checks), then enable the rule.
-8. Recreate the separate [completion webhook](#completion-webhook-publication),
-   update its private server configuration, and enable delivery after validation.
 
 ### Remote, account keys and targets
 
@@ -194,12 +191,12 @@ ID. Replace every placeholder before you import a file.
 
 | Placeholder | Replace with | Used by |
 |---|---|---|
-| `REPLACE_WITH_GITHUB_TARGET_ID` | ID of the HTTP Endpoint target for `api.github.com`. Starts with `definition_target_`. | Four GitHub atomics, all three workflows |
-| `REPLACE_WITH_GITHUB_ACCOUNT_KEY_ID` | ID of the HTTP Bearer Authentication account key that holds the GitHub token. Starts with `definition_runtime_user_`. | Four GitHub atomics, all three workflows |
-| `REPLACE_WITH_SCRIPT_SERVER_TARGET_ID` | ID of the Unix/Linux Endpoint target for the script server. Starts with `definition_target_`. | Dispatcher, Publisher |
-| `REPLACE_WITH_SCRIPT_SERVER_ACCOUNT_KEY_ID` | ID of the Terminal Key-Based Credentials account key for the script server. Starts with `definition_runtime_user_`. | Dispatcher, Publisher |
-| `REPLACE_WITH_REMOTE_ID` | ID of the Automation Remote the script server target uses. 35 characters, no prefix. | Dispatcher, Publisher |
-| `REPLACE_WITH_REMOTE_META_ID` | ID of that Remote's entry under `remotemetas`. Starts with `remote_meta_`. | Dispatcher, Publisher |
+| `REPLACE_WITH_GITHUB_TARGET_ID` | ID of the HTTP Endpoint target for `api.github.com`. Starts with `definition_target_`. | Four GitHub atomics, Editor and Dispatcher |
+| `REPLACE_WITH_GITHUB_ACCOUNT_KEY_ID` | ID of the HTTP Bearer Authentication account key that holds the GitHub token. Starts with `definition_runtime_user_`. | Four GitHub atomics, Editor and Dispatcher |
+| `REPLACE_WITH_SCRIPT_SERVER_TARGET_ID` | ID of the Unix/Linux Endpoint target for the script server. Starts with `definition_target_`. | Dispatcher |
+| `REPLACE_WITH_SCRIPT_SERVER_ACCOUNT_KEY_ID` | ID of the Terminal Key-Based Credentials account key for the script server. Starts with `definition_runtime_user_`. | Dispatcher |
+| `REPLACE_WITH_REMOTE_ID` | ID of the Automation Remote the script server target uses. 35 characters, no prefix. | Dispatcher |
+| `REPLACE_WITH_REMOTE_META_ID` | ID of that Remote's entry under `remotemetas`. Starts with `remote_meta_`. | Dispatcher |
 
 The GitHub token and the SSH private key appear as `*****`. Workflows writes that mask on export.
 
@@ -258,7 +255,7 @@ UI that the uniquely named Remote metadata selected by `--remote-name`
 corresponds to the Remote bound to the script-server target.** The script
 does not infer this association from similar-looking IDs.
 
-Output is nine populated JSON definitions in a **new directory outside
+Output is eight populated JSON definitions in a **new directory outside
 the repository**, with directory mode 0700 and file mode 0600. Existing
 output directories are never overwritten. The tracked templates and the
 old gitignored tenant copies are unchanged. API response properties are
@@ -292,7 +289,7 @@ behavior must be verified after import.
 String inputs use Data Type **String** and String Type **Text**. The exported
 setting is `"variable_string_format": "text"` in the variable's `properties`;
 `"type": "datatype.string"` alone does not select the text editing experience.
-All string inputs in the six atomics and three parent workflows explicitly set
+All string inputs in the six atomics and two parent workflows explicitly set
 this format. Output and local variables retain their existing formats.
 
 Re-import the updated definitions into an existing tenant, replacing by ID
@@ -303,9 +300,8 @@ and Dispatcher inputs use the same setting as the atomics.
 ## Import
 
 1. Import the six atomics on the **Atomics** tab.
-2. Import the three workflows on the **Workflows** tab. The Editor references
-   all six atomics; the Dispatcher references `GitHub - Get File`. The
-   Publisher uses only native HTTP, JSONPath, SSH and condition activities.
+2. Import the two workflows on the **Workflows** tab. The Editor references
+   all six atomics; the Dispatcher references `GitHub - Get File`.
 3. Leave **Import as a new workflow (duplicate)** unchecked to preserve the
    definition IDs referenced by the parent workflows. The import replaces
    any existing object with the same ID; check before overwriting an object.
@@ -322,9 +318,9 @@ These values describe the reference lab. Change them in the JSON or in the Workf
 
 | Value | Where |
 |---|---|
-| `imanassypov/ansible-swim-as-code` | Default of the `Repository` input in all three workflows |
-| `198.18.128.50`, port `22`, user `dcloud` | Script server target and account key in the Dispatcher and Publisher |
-| `~/ansible-swim-as-code/gitops` | Dispatcher `Script Folder` input; fixed command prefix in the Publisher's two SSH activities |
+| `imanassypov/ansible-swim-as-code` | Default of the `Repository` input in both workflows |
+| `198.18.128.50`, port `22`, user `dcloud` | Script server target and account key in the Dispatcher |
+| `~/ansible-swim-as-code/gitops` | Dispatcher `Script Folder` input |
 | `GitHub API`, `github-swim-as-code`, `SWIM Script Server`, `script-server-dcloud` | Display names of the targets and account keys |
 | `category_02Q3JWJZSKWMQ7NII1RMc7xi2WDcAAW9SHo` | The `GITHUB UTILITIES` category every file is filed under |
 
@@ -335,9 +331,9 @@ The three [runner entry points](../../gitops/) now execute:
 1. `playbooks/pre-post-swim-check.yaml`, phase `pre`.
 2. The existing `playbooks/swim.yml` with its original stage/full arguments.
 3. The standalone check again, phase `post`, even if SWIM failed.
-4. A local-only finalizer that records exit codes, renders HTML and queues a
-   final immutable bundle.
-5. A completion webhook carrying only that run's identity and generation.
+4. A local-only finalizer that records exit codes and renders HTML.
+5. Publication of the finalized report and snapshots to GitHub's `evidence`
+   branch by the same runner, not by a Workflows Publisher.
 
 All phases share the GitOps run ID. Pre and post independently select the
 current model's devices through their controller. In `stage` mode, post is
@@ -346,154 +342,82 @@ playbook directly does not add these steps.
 
 Evidence failures warn but do not prevent SWIM or replace its exit code.
 The runner's `status` action reports the SWIM result and separate `pre_rc`,
-`post_rc`, `finalize_rc` and `notify_rc` values. Zero process exit codes do not certify
-complete observations or device health; inspect the JSON/HTML statuses.
+`post_rc`, `finalize_rc` and `publish_rc` values. `publish_rc` is `skipped`
+if finalization failed. Zero process exit codes do not certify
+complete observations or device health; inspect the JSON/report statuses.
 The finalizer preserves existing pre observations and explicitly represents
-missing phases rather than inventing results. `notify_rc` records the initial
-delivery attempt (`98` means skipped after failed finalization); success is
-not confirmation that GitHub publication has finished.
+missing phases rather than inventing results.
 
-Snapshots live outside the checkout at
-`~/.swim-evidence/<environment>-swim/<run-id>/`. Set `SWIM_EVIDENCE_ROOT` in
-the runner environment or `~/.swim-gitops/config` to change this root for
-both orchestration and exact retrieval. The CLI is:
+Snapshots live in the ignored project directory at
+`~/ansible-swim-as-code/swim-evidence/<environment>-swim/<run-id>/`. Set `SWIM_EVIDENCE_ROOT` in
+the runner environment or `~/.swim-gitops/config` to change this root.
+Each new run contains `swim-pre.json`, `swim-post.json`, `report.html` and `report.md`;
+directories are private and files are mode 0600. Both reports are updated
+after pre, post and finalization. They summarize recorded check results and
+show before/after output side by side. Highlighting marks lines absent from
+the other output; raw differences caused only by ordering or repeated lines
+may not be highlighted. Changes are observations, not health verdicts.
+No web endpoint is configured. To view a
+report locally, copy the desired file over SSH, for example:
 
 ```bash
-~/ansible-swim-as-code/gitops/swim-evidence.sh get <pipeline> <run-id> <generation>
-~/ansible-swim-as-code/gitops/swim-evidence.sh ack <pipeline> <run-id> <generation>
-~/ansible-swim-as-code/gitops/swim-evidence.sh notify
+scp -i ~/.ssh/script_server_ed25519 \
+  'dcloud@198.18.128.50:~/ansible-swim-as-code/swim-evidence/campus-swim/<run-id>/report.html' .
 ```
 
-`get` returns one JSON envelope without removing anything: `ready` contains
-the exact three files, `published` means already acknowledged, `superseded`
-means the run has a newer finalization, and `error` reports an invalid or
-unavailable request. It never substitutes another run or generation.
-Validation covers the finalized identity, destination, exact three-file list,
-phase metadata, canonical base64 and SHA-256 seal. `ack` is idempotent and renames
-only that generation from `.ready.json` to `.published.json`; newer generations
-remain queued. Only the publisher should acknowledge successfully uploaded data.
-`notify` retries unacknowledged final completions, logging delivery failures
-and returning nonzero if any remain. Earlier intermediate/standalone bundles
-without a final completion record are not automatically announced.
+Replace `<run-id>` with the ID from `gitops/swim-campus.sh status`. Reports
+contain operational inventory, topology and command output; protect local copies.
+The `swim-evidence/` folder is ignored by Git and excluded from stage sync;
+back it up separately. Existing reports from the old `~/.swim-evidence/`
+location can be copied into the corresponding pipeline folders. Old publication
+queues and completion records are not used by the new runner.
 
-## Completion webhook publication
+### GitHub evidence publication
 
-The Publisher uses the existing GitHub account key in Workflows. No GitHub
-credential is installed on the script server. It writes all three artifacts
-in one commit to the dedicated `evidence` branch:
+On the script server, place a fine-grained GitHub token in the private file
+`~/.swim-gitops/github-token`, owned by the runner account and mode **0600**
+or **0400**. Set `SWIM_GITHUB_TOKEN_FILE` in `~/.swim-gitops/config` to use
+another private file. The token must have access to this repository with
+Contents read/write and Metadata read permissions. Create and rotate it
+outside the checkout; never put it in a URL, command argument, Git config,
+source file or log. A repository-scoped token can write more than the
+`evidence` branch: protect `main` with appropriate GitHub branch rules.
+
+The runner uses an isolated temporary Git checkout and publishes exactly:
 
 ```text
-evidence/<campus-swim|dc-swim|branch-swim>/<run-id>/
+evidence/<environment>-swim/<run-id>/
   swim-pre.json
   swim-post.json
   report.html
+  report.md
 ```
 
-The branch must exist before running the Publisher; the reference repository's
-`evidence` branch is initialized separately from the source history. The
-Publisher never creates/resets it and never updates `main`. Download
-`report.html` to view it; GitHub's file viewer is not an HTML hosting service.
-Artifacts contain approved operational inventory, topology and command data.
-Review repository visibility and the completed runs before enabling publication.
+The repository is `imanassypov/ansible-swim-as-code`. If `evidence` does not
+exist, the first publication creates an orphan branch containing only the
+run artifacts. Different environments serialize their local Git operations;
+pushes are non-force and retry against a newly read head. Publication does
+not change `main` and its push does not match the main-push rule. Existing
+run paths are never overwritten with different content. A private SHA-256
+manifest records the finalized bytes for retries; if they change, publication
+fails rather than silently publishing different data.
 
-The detached runner sends a completion event after finalization. The Publisher
-validates its identifiers using native JSONPath before SSH, reads the GitHub
-head, then retrieves **one exact run/generation in one SSH call**, including
-both JSON snapshots and HTML. It creates the blobs/tree/commit and advances
-the branch without force. **Preserve head-before-retrieval ordering** to
-prevent stale overlapping publication. Already-published and superseded
-events finish without uploading artifacts.
-
-Only a successful branch update permits the separate acknowledgement call.
-HTTP 202 from the webhook is not a publication acknowledgement. Durable
-results and completion records remain on the server; it retries notification
-until the exact generation has a `.published.json` marker. A failed
-Workflows run or GitHub update therefore remains eligible for redelivery.
-There is **no scheduled Workflows poller** or upgrade-status polling here.
-
-### Create the completion webhook and rule
-
-Import the updated `SWIM Evidence Publisher`. Create a **separate** webhook
-under **Automation > Rules > Webhooks**, with name `swim-run-completed`,
-content type `application/json`, and a fresh API key.
-Keep the main-push webhook/rule unchanged.
-Create this new rule initially disabled:
-
-| Setting | Value |
-|---|---|
-| Type | Webhook |
-| Name | `SWIM Evidence - runner completed` |
-| Webhook | The new `swim-run-completed` webhook |
-| Condition source | Request Body |
-| Comparison | Matches wildcard |
-| Comparison value | `*swim.completed*` |
-| Workflow | `SWIM Evidence Publisher` |
-| Repository input | Constant `imanassypov/ansible-swim-as-code` |
-| Completion Event input | Bind to the webhook's **Request Body**, not a constant |
-
-The event is a JSON object with `event: swim.completed`, a `pipeline` of
-`campus-swim`, `dc-swim` or `branch-swim`, the `run_id`, and its 64-character
-hex `generation`. It contains no command output or credentials. Rules and
-webhooks are tenant configuration, not included in the workflow JSON.
-Remove/disable any earlier scheduled Publisher rule.
-
-### Configure private server delivery
-
-On the script server, create `~/.swim-gitops/completion-webhook.yml` outside
-the checkout, readable only by the runner account (mode **0600** or **0400**):
-
-```yaml
-swim_evidence_completion_url: "<authenticated HTTPS completion webhook URL>"
-```
-
-Use the tenant-generated URL with its URL-encoded `api_key` query parameter.
-Treat the whole URL as a secret: enter it with a secure editor, never in
-source files, shell arguments or shared logs. The notifier requires HTTPS
-on port 443, a `*.workflows.meraki.com` webhook destination, certificate
-validation and no redirects. GitHub credentials remain only in Workflows.
-`SWIM_COMPLETION_CONFIG` can point to another private file outside the
-checkout; export it from `~/.swim-gitops/config` so both the runner and retry
-service inherit it.
-
-The runner makes the first delivery attempt itself. Install the user-level
-retry units on the script server, from its repository root:
+Finalization and publication are attempted even when SWIM fails, but
+publication is skipped if finalization fails. A publication failure leaves
+the original SWIM exit code and local evidence intact. After correcting the
+problem, retry the same finalized run:
 
 ```bash
-install -D -m 0644 gitops/systemd/swim-evidence-notify.service \
-  ~/.config/systemd/user/swim-evidence-notify.service
-install -D -m 0644 gitops/systemd/swim-evidence-notify.timer \
-  ~/.config/systemd/user/swim-evidence-notify.timer
-systemctl --user daemon-reload
+~/ansible-swim-as-code/gitops/swim-campus.sh publish <run-id>
 ```
 
-After the webhook/rule and private configuration are ready, enable the completion
-rule while leaving the retry timer off. Validate one reviewed completed run:
-confirm the three GitHub files and its exact-generation
-acknowledgement. A single-run notification can be sent from the repository root
-without running SWIM:
-
-```bash
-ANSIBLE_ROLES_PATH="$PWD/ansible/shared/roles" \
-  ~/tecops-venv/bin/ansible-playbook -i localhost, \
-  ansible/shared/playbooks/evidence-notify.yaml \
-  -e swim_evidence_environment=dc -e swim_evidence_run_id=REVIEWED_RUN_ID
-```
-
-Use the reviewed run's environment and ID. This reads its existing completion
-record; it does not create one for an unfinished run. Then enable unattended
-redelivery:
-
-```bash
-systemctl --user enable --now swim-evidence-notify.timer
-systemctl --user list-timers swim-evidence-notify.timer
-```
-
-The timer retries pending notifications every five minutes in UTC, including
-after a missed interval. It does not query Workflows for completion. For
-operation after logout/reboot, an administrator must enable lingering for
-the runner account, for example `sudo -A loginctl enable-linger dcloud`.
-The units assume the checkout is `~/ansible-swim-as-code`; adjust the service
-path if it differs.
+Use the matching environment script and run ID. The retry refuses a running
+pipeline or a run without successful finalization; it does not rerun SWIM.
+Existing historical reports are not automatically published. Reports contain
+operational details; review repository visibility before publishing. GitHub
+renders `report.md` directly; download `report.html` to view it. Previously
+sealed publication attempts without Markdown remain retryable with their
+original three artifacts; historical runs are not backfilled automatically.
 
 ## Test status
 
@@ -513,8 +437,4 @@ path if it differs.
   arguments, failed SWIM followed by post collection, separate evidence
   errors and idempotency. No actual upgrade commands run in those tests.
 - Native Ansible regressions cover missing-phase finalization, immutable pre
-  evidence, sealed-bundle validation, exact retrieval, stale/duplicate events,
-  retained results after failed notification, and exact-generation acknowledgement.
-- The new Publisher's native action references and three-file Git tree/commit
-  bodies and completion-identifier validation are checked locally. Live tenant
-  import, completion webhook delivery and GitHub publication still require verification.
+  evidence, private reports and changed model selections.

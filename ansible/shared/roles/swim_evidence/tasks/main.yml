@@ -15,10 +15,16 @@
     _swim_evidence_errors: []
     _swim_evidence_targets: []
 
+- name: Create the private evidence root
+  ansible.builtin.file:
+    path: "{{ swim_evidence_root }}"
+    state: directory
+    mode: "0700"
+
 - name: Initialize a new baseline run
   when: swim_evidence_phase == 'pre'
   block:
-    - name: Create the pipeline evidence directory outside the checkout
+    - name: Create the private pipeline evidence directory
       ansible.builtin.file:
         path: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim"
         state: directory
@@ -165,12 +171,13 @@
     mode: "0600"
   when: swim_evidence_phase == 'pre'
 
-- name: Render and queue an immutable publication generation
-  ansible.builtin.include_tasks: publish_bundle.yml
+- name: Render the local evidence report
+  ansible.builtin.include_tasks: render_report.yml
 
 - name: Show the run identifier and evidence location
   ansible.builtin.debug:
     msg:
       - "Run ID: {{ swim_evidence_run_id }}"
       - "Evidence: {{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/report.html"
+      - "Markdown: {{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/report.md"
       - "{{ 'Collection complete (not a health assertion).' if _swim_evidence_complete else 'WARNING: collection is incomplete or not run.' }}"
