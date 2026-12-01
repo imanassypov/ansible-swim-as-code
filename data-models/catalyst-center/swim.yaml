@@ -61,4 +61,4 @@ catalyst_center:
       - site: Global/PODS/POD 0/Building P0/Floor 1
         enabled: true
         images:
-          - cat9kv-17.18.05
+          - cat9kv-26.02.01
