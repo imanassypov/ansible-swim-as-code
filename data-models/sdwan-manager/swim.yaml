@@ -27,6 +27,8 @@ sdwan_manager:
         # image_file must be in remote_server's image_location_prefix.
         - id: iosxe-17.18.05
           image_file: c8000v-universalk9.17.18.05.SPA.bin
+        - id: iosxe-17.15.06
+          image_file: c8000v-universalk9.17.15.06.SPA.bin
 
     # Each upgrade targets edges by site ID: `regions` (names from
     # data-models/branch-sdwan/regions.yaml: hq 1-99, east 100-199, central 200-299,
