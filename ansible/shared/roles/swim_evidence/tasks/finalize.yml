@@ -10,6 +10,12 @@
       - swim_evidence_pipeline_status in ['succeeded', 'failed']
       - (swim_evidence_pipeline_rc | int == 0) == (swim_evidence_pipeline_status == 'succeeded')
 
+- name: Create the private evidence root
+  ansible.builtin.file:
+    path: "{{ swim_evidence_root }}"
+    state: directory
+    mode: "0700"
+
 - name: Create the private run directory even when pre collection failed early
   ansible.builtin.file:
     path: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}"
@@ -106,19 +112,5 @@
     mode: "0600"
   no_log: true
 
-- name: Render and queue the final immutable generation
-  ansible.builtin.include_tasks: publish_bundle.yml
-
-- name: Create the durable completion outbox outside the checkout
-  ansible.builtin.file:
-    path: "{{ swim_evidence_root }}/completions"
-    state: directory
-    mode: "0700"
-
-- name: Identify only the final generation eligible for completion publication
-  ansible.builtin.copy:
-    content: >-
-      {{ {'event': 'swim.completed', 'pipeline': swim_evidence_environment ~ '-swim',
-      'run_id': swim_evidence_run_id, 'generation': _swim_evidence_generation} | to_json }}
-    dest: "{{ swim_evidence_root }}/completions/{{ swim_evidence_environment }}-swim--{{ swim_evidence_run_id }}.json"
-    mode: "0600"
+- name: Render the final local report
+  ansible.builtin.include_tasks: render_report.yml

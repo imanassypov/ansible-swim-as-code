@@ -1,0 +1,47 @@
+{% macro text(value) -%}
+{{- value | string | e | replace('\r', '&#13;') | replace('\n', '&#10;') -}}
+{%- endmacro %}
+
+{% macro summary(snapshot, key) -%}
+{%- set targets = {} -%}
+{%- set records = {} -%}
+{%- for target in snapshot.targets -%}
+{%- set _ = targets.update({target.id: true}) -%}
+{%- endfor -%}
+{%- for record in snapshot.devices -%}
+{%- set _ = targets.update({record.target.id: true}) -%}
+{%- set _ = records.update({record.target.id: record.commands}) -%}
+{%- endfor -%}
+{%- set count = namespace(ok=0, warning=0, error=0, missing=0, other=0) -%}
+{%- for id in targets -%}
+{%- set observation = records.get(id, {}).get(key) -%}
+{%- if not observation -%}
+{%- set count.missing = count.missing + 1 -%}
+{%- elif observation.status == 'ok' -%}
+{%- set count.ok = count.ok + 1 -%}
+{%- elif observation.status == 'warning' -%}
+{%- set count.warning = count.warning + 1 -%}
+{%- elif observation.status == 'error' -%}
+{%- set count.error = count.error + 1 -%}
+{%- else -%}
+{%- set count.other = count.other + 1 -%}
+{%- endif -%}
+{%- endfor -%}
+{{ text(snapshot.status) }}: {{ count.ok }} ok, {{ count.warning }} warning, {{ count.error }} error, {{ count.missing }} unavailable, {{ count.other }} other ({{ targets | length }} devices)
+{%- endmacro %}
+
+{% macro observation(value, other, comparable) -%}
+{%- if value -%}
+{%- set output = value.output if value.output is string else value.output | to_nice_json -%}
+{%- set other_output = other.output if comparable and other.output is string else (other.output | to_nice_json if comparable else '') -%}
+{%- set other_lines = other_output.split('\n') -%}
+<pre>Status: {{ text(value.status) }}&#10;Command: {{ text(value.command) }}&#10;Message: {{ text(value.message | default('')) }}&#10;Output:&#10;
+{%- for line in output.split('\n') -%}
+{%- if comparable and line not in other_lines -%}<mark>{{ line | e | replace('\r', '&#13;') }}</mark>{%- else -%}{{ line | e | replace('\r', '&#13;') }}{%- endif -%}
+{%- if not loop.last -%}&#10;{%- endif -%}
+{%- endfor -%}
+</pre>
+{%- else -%}
+Observation not available
+{%- endif -%}
+{%- endmacro %}

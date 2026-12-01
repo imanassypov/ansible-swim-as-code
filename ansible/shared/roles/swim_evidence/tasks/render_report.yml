@@ -1,0 +1,38 @@
+---
+- name: Read both persisted observations
+  ansible.builtin.slurp:
+    src: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/swim-{{ item }}.json"
+  loop: [pre, post]
+  register: _swim_evidence_snapshots
+  no_log: true
+
+- name: Decode observations for the native report templates
+  ansible.builtin.set_fact:
+    _swim_evidence_pre: "{{ _swim_evidence_snapshots.results[0].content | b64decode | from_json }}"
+    _swim_evidence_post: "{{ _swim_evidence_snapshots.results[1].content | b64decode | from_json }}"
+  no_log: true
+
+- name: Require matching pre and post run identities
+  ansible.builtin.assert:
+    that:
+      - _swim_evidence_pre.run_id == _swim_evidence_post.run_id
+      - _swim_evidence_pre.controller == _swim_evidence_post.controller
+      - _swim_evidence_pre.environment == _swim_evidence_post.environment
+      - _swim_evidence_pre.mode == _swim_evidence_post.mode
+      - _swim_evidence_pre.phase == 'pre'
+      - _swim_evidence_post.phase == 'post'
+    fail_msg: Pre/post snapshot identities do not match.
+
+- name: Render self-contained escaped side-by-side HTML
+  ansible.builtin.template:
+    src: report.html.j2
+    dest: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/report.html"
+    mode: "0600"
+  no_log: true
+
+- name: Render escaped Markdown for GitHub
+  ansible.builtin.template:
+    src: report.md.j2
+    dest: "{{ swim_evidence_root }}/{{ swim_evidence_environment }}-swim/{{ swim_evidence_run_id }}/report.md"
+    mode: "0600"
+  no_log: true

@@ -5,7 +5,7 @@
 # the main branch on GitHub:
 #
 #   swim-<env>.sh apply <blob_sha> <content_base64> [stage|full]
-#   swim-<env>.sh status
+#   swim-<env>.sh status | publish <run_id>
 #
 # apply   Writes the data model it was handed into this repository copy and
 #         starts the pipeline in the background. It returns within seconds, so
@@ -14,18 +14,20 @@
 #         on every change and leave the decision here. The first call for an
 #         environment only records a baseline when the file is already in place.
 # status  Reports the last run: running, succeeded or failed, with the log tail.
+# publish Retries publication of a previously finalized run.
 #
 # Every call prints exactly one JSON line on stdout and exits 0 when it handled
 # the request, including refusals such as "busy" or a bad argument. The caller
 # reads the "action" field. A non-zero exit means the script itself broke.
 #
-# No secrets are handled here. The pipelines read their vaults as usual.
+# The publisher reads a private token file; the pipelines read their vaults.
 #
 # Settings (environment, or KEY=value lines in ~/.swim-gitops/config):
 #   SWIM_GITOPS_MODE   stage (default: no reload) or full (RELOADS the devices)
 #   SWIM_GITOPS_VENV   virtual environment with ansible, default ~/tecops-venv
 #   SWIM_GITOPS_STATE  state and logs, default ~/.swim-gitops (outside the repo)
-#   SWIM_EVIDENCE_ROOT snapshots and publication queue, default ~/.swim-evidence
+#   SWIM_EVIDENCE_ROOT private snapshots and reports, default <repo>/swim-evidence
+#   SWIM_GITHUB_TOKEN_FILE private GitHub token file, default ~/.swim-gitops/github-token
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd -- "${HERE}/.." && pwd)"
@@ -35,7 +37,8 @@ if [[ -f "$CONFIG" ]]; then set -a; source "$CONFIG"; set +a; fi
 VENV="${SWIM_GITOPS_VENV:-${HOME}/tecops-venv}"
 STATE_ROOT="${SWIM_GITOPS_STATE:-${HOME}/.swim-gitops}"
 DEFAULT_MODE="${SWIM_GITOPS_MODE:-stage}"
-EVIDENCE_ROOT="${SWIM_EVIDENCE_ROOT:-${HOME}/.swim-evidence}"
+EVIDENCE_ROOT="${SWIM_EVIDENCE_ROOT:-${REPO}/swim-evidence}"
+GITHUB_TOKEN_FILE="${SWIM_GITHUB_TOKEN_FILE:-${HOME}/.swim-gitops/github-token}"
 umask 077
 
 # json KEY VALUE [KEY VALUE ...]: prints one JSON object on one line.
@@ -115,7 +118,8 @@ PY
   # Start the pipeline detached from this SSH session. It inherits the lock on
   # descriptor 9 and writes its exit code next to the log when it ends.
   setsid nohup bash "${HERE}/_run.sh" "$VENV" "${REPO}/${PIPELINE}" \
-    "${state}/runs/${run_id}" "$evidence_vars" "${args[@]}" \
+    "${state}/runs/${run_id}" "$evidence_vars" "$ENVIRONMENT" "$run_id" \
+    "$EVIDENCE_ROOT" "$STATE_ROOT" "$GITHUB_TOKEN_FILE" "${args[@]}" \
     >"$log" 2>&1 </dev/null &
 
   printf '%s\n' "$sha" >"${state}/last_sha"
@@ -132,7 +136,7 @@ status() {
   local tail_text; tail_text="$(tail -n 8 "$log" 2>/dev/null || true)"
   local step value
   local -a evidence_status=()
-  for step in pre post finalize notify; do
+  for step in pre post finalize publish; do
     value=pending
     [[ ! -f "${state}/runs/${run_id}.${step}.rc" ]] || value="$(<"${state}/runs/${run_id}.${step}.rc")"
     evidence_status+=("${step}_rc" "$value")
@@ -149,10 +153,29 @@ status() {
   reply running "run ${run_id} is in progress" run "$run_id" log "$log" tail "$tail_text" "${evidence_status[@]}"
 }
 
+publish() {
+  local run_id="${1:-}"
+  [[ $# == 1 && "$run_id" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$ && "$run_id" != *..* ]] ||
+    reply error "publish requires a valid run ID"
+  local state="${STATE_ROOT}/${ENVIRONMENT}"
+  local result="${state}/runs/${run_id}"
+  [[ -f "${result}.finalize.rc" && "$(<"${result}.finalize.rc")" == 0 ]] ||
+    reply error "run is not successfully finalized" run "$run_id"
+  exec 9>"${state}/lock"
+  flock -n 9 || reply busy "a ${ENVIRONMENT} run is still in progress" run "$run_id"
+  local rc=0
+  bash "${HERE}/_publish.sh" "$ENVIRONMENT" "$run_id" "$EVIDENCE_ROOT" "$STATE_ROOT" "$GITHUB_TOKEN_FILE" \
+    >>"${result}.log" 2>&1 || rc=$?
+  printf '%s\n' "$rc" >"${result}.publish.rc"
+  if ((rc != 0)); then reply error "evidence publication failed; inspect the run log" run "$run_id" publish_rc "$rc"; fi
+  reply published "evidence published" run "$run_id" publish_rc "$rc"
+}
+
 swim_gitops_main() {
   case "${1:-}" in
     apply)  shift; apply "$@" ;;
     status) status ;;
-    *)      reply error "usage: $(basename "$0") apply <blob_sha> <content_base64> [stage|full] | status" ;;
+    publish) shift; publish "$@" ;;
+    *)      reply error "usage: $(basename "$0") apply <blob_sha> <content_base64> [stage|full] | status | publish <run_id>" ;;
   esac
 }

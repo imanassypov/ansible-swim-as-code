@@ -15,6 +15,7 @@ venv/
 # Ansible runtime output
 *.retry
 *.log
+/swim-evidence/
 
 # Software images (IOS-XE and NX-OS .bin, SD-WAN .qcow2, GBs each); never tracked or synced
 *.bin

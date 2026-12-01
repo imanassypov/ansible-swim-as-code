@@ -47,22 +47,22 @@ selections appear as unmatched observations in the report. Post requires the
 original run ID and controller; pre refuses to overwrite an existing baseline.
 Omitting the pre run ID allocates and prints one.
 
-Artifacts are `swim-pre.json`, `swim-post.json` and escaped, side-by-side
-`report.html` under `~/.swim-evidence/campus-swim/<run-id>/`.
+Artifacts are `swim-pre.json`, `swim-post.json`, side-by-side `report.html`
+and GitHub-renderable `report.md` under `<repository>/swim-evidence/campus-swim/<run-id>/`.
 Collection failures are retained and warned about, not treated as healthy.
 For staging only, set `swim_evidence_mode=stage` on pre: post is explicitly
 `not_run`. Otherwise post remains `pending` until invoked. Checks do not
 determine upgrade success; a caller may supply `swim_evidence_pipeline_status`.
 `swim_evidence_root` overrides the output root; `swim_evidence_post_delay`
-defaults to 30 seconds. Sealed bundles are queued under that root's `queue/`
-for a separate publisher; these playbooks do not push to GitHub or change
-Workflows. Outputs include topology, addresses and serials; review publication
-visibility. Authentication responses and controller credentials are excluded.
+defaults to 30 seconds. Standalone checks keep files on the script server and
+do not publish or serve them. Outputs include topology, addresses and serials;
+protect copies. Authentication responses and controller credentials are excluded.
 
 The [GitOps runner](../../gitops/swim-campus.sh) invokes these checks around
-SWIM automatically, including post after SWIM failure. Publication and the
-completion webhook with durable server-side retries are described in the
-[Workflows guide](../../data-models/workflows/README.md#completion-webhook-publication).
+SWIM automatically, including post after SWIM failure, then publishes finalized
+evidence to GitHub. See the
+[Workflows guide](../../data-models/workflows/README.md#gitops-evidence-orchestration)
+for local report access.
 
 ## What it accomplishes
 

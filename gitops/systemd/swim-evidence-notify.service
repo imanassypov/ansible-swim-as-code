@@ -1,7 +1,0 @@
-[Unit]
-Description=Deliver pending SWIM completion webhooks
-
-[Service]
-Type=oneshot
-ExecStart=%h/ansible-swim-as-code/gitops/swim-evidence.sh notify
-TimeoutStartSec=0

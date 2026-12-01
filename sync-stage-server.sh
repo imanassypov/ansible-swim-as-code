@@ -31,7 +31,7 @@ rsync -a --delete \
   -e "ssh -i ${STAGE_SSH_KEY} -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10" \
   --exclude .DS_Store --exclude __pycache__/ --exclude '*.bin' \
   --exclude '*.qcow2' --exclude '*.viptela' \
-  --exclude 'sdwan-images/' \
+  --exclude 'sdwan-images/' --exclude '/swim-evidence/' \
   --include 'ansible/branch-sdwan/backups/README.md' --include 'ansible/branch-sdwan/backups/*.sh' \
   --include 'ansible/branch-sdwan/backups/requirements.txt' --exclude 'ansible/branch-sdwan/backups/*' \
   --exclude 'ansible_catalystwan*.log' \

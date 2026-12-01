@@ -15,9 +15,9 @@
       version:
         command: show version
         status: ok
-        output: "<script>alert('not executable')</script>"
+        output: "<script>alert('not executable')</script>\n</pre>\n```\n# injected heading"
       interfaces: { command: show ip interface brief, status: ok, output: interfaces }
-      cdp: { command: show cdp neighbors, status: ok, output: neighbors }
+      cdp: { command: show cdp neighbors, status: ok, output: {neighbor: old-peer} }
       routes: { command: show ip route vrf all, status: ok, output: routes }
     _fixture_pre:
       schema_version: 1
@@ -45,6 +45,13 @@
       {{ _fixture_changed_pre | combine({'phase': 'post', 'model_blob_sha': 'changed-model-blob',
       'targets': [_fixture_added_target],
       'devices': [{'target': _fixture_added_target, 'commands': _fixture_commands}]}) }}
+    _fixture_comparison_post: >-
+      {{ _fixture_changed_pre | combine({'phase': 'post',
+      'devices': [{'target': _fixture_target, 'commands': _fixture_commands | combine({
+      'version': {'command': 'show version', 'status': 'ok', 'output': 'new version'},
+      'cdp': {'command': 'show cdp neighbors', 'status': 'warning', 'message': 'No neighbors reported', 'output': []},
+      'routes': {'command': 'show routes', 'status': 'error', 'message': 'collection failed', 'output': none}
+      })}]}) }}
   tasks:
     - name: Require independent check entry points with no upgrade role
       ansible.builtin.assert:
@@ -159,6 +166,16 @@
             src: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/report.html"
           register: _fixture_report
 
+        - name: Read the Markdown report
+          ansible.builtin.slurp:
+            src: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/report.md"
+          register: _fixture_markdown
+
+        - name: Check Markdown permissions
+          ansible.builtin.stat:
+            path: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/report.md"
+          register: _fixture_markdown_stat
+
         - name: Recheck the baseline
           ansible.builtin.stat:
             path: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/swim-pre.json"
@@ -178,30 +195,32 @@
               - "'<script>' not in _html"
               - "'not comparable' in _html"
               - "'not_run' in _html"
+              - "'&lt;script&gt;' in _markdown"
+              - "'&lt;/pre&gt;' in _markdown"
+              - "'<script>' not in _markdown"
+              - "'not comparable' in _markdown"
+              - "'not_run' in _markdown"
+              - "'Observation not available' in _markdown"
+              - "'Check summary' in _html"
+              - "'Check summary' in _markdown"
+              - "'not_run: 0 ok, 0 warning, 0 error, 0 unavailable, 0 other (0 devices)' in _markdown"
+              - "'&#10;# injected heading' in _markdown"
+              - _fixture_markdown_stat.stat.mode == '0600'
           vars:
             _post: "{{ _fixture_post.content | b64decode | from_json }}"
             _html: "{{ _fixture_report.content | b64decode }}"
+            _markdown: "{{ _fixture_markdown.content | b64decode }}"
 
-        - name: Queue the same generation again
+        - name: Render the same report again
           ansible.builtin.include_role:
             name: swim_evidence
-            tasks_from: publish_bundle
+            tasks_from: render_report
 
-        - name: Find queued generations
-          ansible.builtin.find:
-            paths: "{{ swim_evidence_root }}/queue"
-            patterns: "*.ready.json"
-          register: _fixture_queue
-
-        - name: Require idempotent native publication queueing
-          ansible.builtin.assert:
-            that: _fixture_queue.matched == 1
-
-        - name: Fingerprint the sealed publication generation
+        - name: Fingerprint the rendered report
           ansible.builtin.stat:
-            path: "{{ _fixture_queue.files[0].path }}"
+            path: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/report.html"
             checksum_algorithm: sha256
-          register: _fixture_sealed
+          register: _fixture_original_report
 
         - name: Model an updated pipeline outcome
           ansible.builtin.copy:
@@ -209,28 +228,22 @@
             dest: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/swim-post.json"
             mode: "0600"
 
-        - name: Queue a new generation
+        - name: Render the updated outcome
           ansible.builtin.include_role:
             name: swim_evidence
-            tasks_from: publish_bundle
+            tasks_from: render_report
 
-        - name: Locate both immutable generations
-          ansible.builtin.find:
-            paths: "{{ swim_evidence_root }}/queue"
-            patterns: "*.ready.json"
-          register: _fixture_new_queue
-
-        - name: Recheck the sealed generation
+        - name: Check the updated report
           ansible.builtin.stat:
-            path: "{{ _fixture_queue.files[0].path }}"
+            path: "{{ swim_evidence_root }}/campus-swim/{{ swim_evidence_run_id }}/report.html"
             checksum_algorithm: sha256
-          register: _fixture_still_sealed
+          register: _fixture_updated_report
 
-        - name: Require a new queue entry without modifying queued older evidence
+        - name: Require an updated private report
           ansible.builtin.assert:
             that:
-              - _fixture_new_queue.matched == 2
-              - _fixture_still_sealed.stat.checksum == _fixture_sealed.stat.checksum
+              - _fixture_updated_report.stat.checksum != _fixture_original_report.stat.checksum
+              - _fixture_updated_report.stat.mode == '0600'
 
         - name: Create a run with different pre and post model selections
           ansible.builtin.file:
@@ -249,7 +262,7 @@
         - name: Render differing selections without rejecting or pairing unrelated devices
           ansible.builtin.include_role:
             name: swim_evidence
-            tasks_from: publish_bundle
+            tasks_from: render_report
           vars:
             swim_evidence_run_id: fixture-changed-targets
 
@@ -257,6 +270,11 @@
           ansible.builtin.slurp:
             src: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets/report.html"
           register: _fixture_changed_report
+
+        - name: Read the changed-selection Markdown report
+          ansible.builtin.slurp:
+            src: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets/report.md"
+          register: _fixture_changed_markdown
 
         - name: Require both model versions and explicit unmatched observations
           ansible.builtin.assert:
@@ -268,8 +286,88 @@
               - "'Pre-only observation' in _html"
               - "'Post-only observation' in _html"
               - "'not comparable' in _html"
+              - "'fixture-blob' in _markdown"
+              - "'changed-model-blob' in _markdown"
+              - "'fixture-switch' in _markdown"
+              - "'fixture-new-switch' in _markdown"
+              - "'Pre-only observation' in _markdown"
+              - "'Post-only observation' in _markdown"
+              - "'not comparable' in _markdown"
           vars:
             _html: "{{ _fixture_changed_report.content | b64decode }}"
+            _markdown: "{{ _fixture_changed_markdown.content | b64decode }}"
+
+        - name: Save comparable and failed post observations for the same device
+          ansible.builtin.copy:
+            content: "{{ _fixture_comparison_post | to_nice_json }}"
+            dest: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets/swim-post.json"
+            mode: "0600"
+
+        - name: Render matching device comparisons
+          ansible.builtin.include_role:
+            name: swim_evidence
+            tasks_from: render_report
+          vars:
+            swim_evidence_run_id: fixture-changed-targets
+
+        - name: Read matching device Markdown
+          ansible.builtin.slurp:
+            src: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets/report.md"
+          register: _fixture_comparison_markdown
+
+        - name: Read matching device HTML
+          ansible.builtin.slurp:
+            src: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets/report.html"
+          register: _fixture_comparison_html
+
+        - name: Require changed, unchanged and failed comparisons
+          ansible.builtin.assert:
+            that:
+              - "'### version - changed' in _markdown"
+              - "'### interfaces - unchanged' in _markdown"
+              - "'### routes - not comparable' in _markdown"
+              - "'collection failed' in _markdown"
+              - "'<mark>new version</mark>' in _markdown"
+              - "'<mark>&lt;script&gt;' in _markdown"
+              - "'<mark>new version</mark>' in _html"
+              - "'<th>Before</th><th>After</th>' in _markdown"
+              - "'collected: 0 ok, 1 warning, 0 error' in _markdown"
+              - "'collected: 0 ok, 0 warning, 1 error' in _markdown"
+              - "'No neighbors reported' in _markdown"
+              - "'Pre-only observation' not in _markdown"
+          vars:
+            _markdown: "{{ _fixture_comparison_markdown.content | b64decode }}"
+            _html: "{{ _fixture_comparison_html.content | b64decode }}"
+
+        - name: Save comparable structured observations
+          ansible.builtin.copy:
+            content: >-
+              {{ _fixture_comparison_post | combine({'devices': [{'target': _fixture_target,
+              'commands': _fixture_comparison_post.devices[0].commands
+              | combine({'cdp': {'command': 'show cdp neighbors', 'status': 'ok', 'output': {'neighbor': 'new-peer'}}})}]}) | to_nice_json }}
+            dest: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets/swim-post.json"
+            mode: "0600"
+
+        - name: Render structured comparisons
+          ansible.builtin.include_role:
+            name: swim_evidence
+            tasks_from: render_report
+          vars:
+            swim_evidence_run_id: fixture-changed-targets
+
+        - name: Read structured comparison Markdown
+          ansible.builtin.slurp:
+            src: "{{ swim_evidence_root }}/campus-swim/fixture-changed-targets/report.md"
+          register: _fixture_structured_markdown
+
+        - name: Require highlighted structured changes
+          ansible.builtin.assert:
+            that:
+              - "'### cdp - changed' in _markdown"
+              - _markdown is search('<mark>[^<]*old-peer[^<]*</mark>')
+              - _markdown is search('<mark>[^<]*new-peer[^<]*</mark>')
+          vars:
+            _markdown: "{{ _fixture_structured_markdown.content | b64decode }}"
       always:
         - name: Remove only this test's allocated artifact directory
           ansible.builtin.file:
