@@ -67,6 +67,7 @@
         branch_sdwan_day1_manager_credentials: "{{ sdwan_manager_credentials }}"
         branch_sdwan_day1_edges: "{{ _branch_sdwan_targets }}"
         branch_sdwan_day1_service_vpns: "{{ branch_sdwan_model.branch_sdwan.service_vpns }}"
+        branch_sdwan_day1_cdp_enabled: "{{ branch_sdwan_model.branch_sdwan.cdp.enabled | default(false) }}"
         branch_sdwan_day1_mgmt_prefix_length: "{{ branch_sdwan_model.branch_sdwan.management.prefix_length }}"
         branch_sdwan_day1_edge_admin_password: "{{ sdwan_edge_admin_password }}"
       no_log: true

@@ -70,6 +70,7 @@
     state: absent
     delete_profiles:
       - "{{ edge.config_group ~ branch_sdwan_cleanup_service_profile_suffix }}"
+      - "{{ edge.config_group }}_cli"
   register: branch_sdwan_cleanup_deleted
 
 - name: "{{ edge.name }}: day-0"

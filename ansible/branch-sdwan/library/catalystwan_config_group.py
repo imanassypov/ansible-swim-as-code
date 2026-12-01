@@ -15,6 +15,8 @@ description:
   - With I(state=present) and I(release_devices), removes those devices from every
     other config group so cisco.catalystwan.config_group_deployment can associate
     them here.
+  - With I(cli_addon), uses a private CLI profile containing the source group's
+    baseline CLI followed by the supplied commands, without editing the baseline.
   - With I(state=absent), deletes the group (it must have no devices) and then the
     feature profiles named in I(delete_profiles) that no other config group uses.
 options:
@@ -44,6 +46,12 @@ options:
     description: Device UUIDs to disassociate from any other config group.
     type: list
     elements: str
+  cli_addon:
+    description:
+      - Commands to append to the CLI profile from I(include_profiles_from.group).
+      - Requires exactly one baseline CLI profile and one config parcel.
+      - Creates or updates a private CLI profile named C(<name>_cli).
+    type: str
   delete_profiles:
     description:
       - With I(state=absent), SD-WAN feature profile names to delete after the group.
@@ -91,6 +99,7 @@ from ansible_collections.cisco.catalystwan.plugins.module_utils.result import Mo
 from ansible_collections.cisco.catalystwan.plugins.module_utils.vmanage_module import (  # noqa: E402
     AnsibleCatalystwanModule,
 )
+from catalystwan.models.configuration.feature_profile.sdwan.cli import ConfigParcel  # noqa: E402
 
 
 def _groups(module):
@@ -129,6 +138,56 @@ def _delete_profiles(module, names, groups):
     return deleted
 
 
+def _cli_parcels(module, profile_id):
+    # The SDK's typed list reader does not unwrap Manager 20.18's data envelope.
+    response = module.session.get(f"dataservice/v1/feature-profile/sdwan/cli/{profile_id}/config")
+    response.raise_for_status()
+    data = response.json().get("data")
+    if not isinstance(data, list):
+        module.fail_json(msg="Manager returned an invalid CLI parcel list.")
+    return data
+
+
+def _cli_addon_profile(module, source):
+    baseline = [p for p in source.get("profiles", []) if p["type"] == "cli"]
+    if len(baseline) != 1:
+        module.fail_json(msg="CLI add-on requires exactly one baseline CLI profile.")
+    parcels = _cli_parcels(module, baseline[0]["id"])
+    if len(parcels) != 1 or parcels[0].get("parcelType") != "config":
+        module.fail_json(msg="CLI add-on requires exactly one baseline config parcel.")
+    baseline_config = parcels[0].get("payload", {}).get("data", {}).get("config")
+    if not isinstance(baseline_config, str):
+        module.fail_json(msg="Baseline CLI parcel has no config text.")
+
+    name = f"{module.params['name']}_cli"
+    config = baseline_config.rstrip() + "\n!\n" + module.params["cli_addon"].strip() + "\n"
+    api = module.session.api.sdwan_feature_profiles.cli
+    profiles = [p for p in api.get_profiles() if p.profile_name == name]
+    if len(profiles) > 1:
+        module.fail_json(msg=f"Multiple CLI profiles named {name}.")
+    changed = False
+    if profiles:
+        profile_id = profiles[0].profile_id
+    else:
+        profile_id = api.create_profile(name, "Baseline CLI and day-1 discovery").id
+        changed = True
+    existing = _cli_parcels(module, profile_id)
+    if len(existing) > 1 or (existing and existing[0].get("parcelType") != "config"):
+        module.fail_json(msg=f"Expected at most one config parcel in {name}.")
+    payload = ConfigParcel(
+        name=name,
+        description="Baseline CLI and day-1 discovery",
+        data={"config": config},
+    )
+    if not existing:
+        api.create_parcel(profile_id, payload)
+        changed = True
+    elif existing[0].get("payload", {}).get("data", {}).get("config") != config:
+        api.update_parcel(profile_id, payload, existing[0]["parcelId"])
+        changed = True
+    return {"id": str(profile_id), "name": name, "type": "cli"}, changed
+
+
 def run_module():
     module_args = dict(
         name=dict(type="str", required=True),
@@ -141,10 +200,15 @@ def run_module():
             ),
         ),
         release_devices=dict(type="list", elements="str"),
+        cli_addon=dict(type="str", no_log=True),
         delete_profiles=dict(type="list", elements="str"),
     )
     module = AnsibleCatalystwanModule(argument_spec=module_args)
     params = module.params
+    if params["cli_addon"] is not None and (
+        params["state"] != "present" or not params.get("include_profiles_from")
+    ):
+        module.fail_json(msg="cli_addon requires state=present and include_profiles_from.")
     result = ModuleResult()
     released = {}
 
@@ -176,12 +240,20 @@ def run_module():
             if not src:
                 module.fail_json(msg=f"Config group {source['group']} not found.")
             current = [p["id"] for p in group.get("profiles", [])]
+            desired = list(group.get("profiles", []))
+            types = source["types"]
+            if params["cli_addon"] is not None:
+                cli_profile, changed = _cli_addon_profile(module, src)
+                result.changed = result.changed or changed
+                desired = [p for p in desired if p["type"] != "cli"] + [cli_profile]
+                types = [t for t in types if t != "cli"]
             missing = [
-                p["id"] for p in src.get("profiles", []) if p["type"] in source["types"] and p["id"] not in current
+                p["id"] for p in src.get("profiles", []) if p["type"] in types and p["id"] not in current
             ]
-            if missing:
+            profile_ids = [p["id"] for p in desired] + missing
+            if set(profile_ids) != set(current):
                 module.session.api.config_group.edit(
-                    group["id"], group["name"], group.get("description") or "", "sdwan", current + missing
+                    group["id"], group["name"], group.get("description") or "", "sdwan", profile_ids
                 )
                 result.changed = True
 

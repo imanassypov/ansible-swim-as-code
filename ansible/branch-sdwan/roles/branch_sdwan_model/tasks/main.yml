@@ -40,6 +40,8 @@
       - _bs.edges | default([]) | length > 0
       - _bs.regions | default([]) | length > 0
       - _bs.service_vpns | default([]) | length > 0
+      - _bs.cdp | default({}) is mapping
+      - _bs.cdp.enabled | default(false) is boolean
       - _dups.names | length == 0
       - _dups.site_ids | length == 0
       - _dups.system_ips | length == 0
@@ -48,7 +50,7 @@
       - _outside | length == 0
     fail_msg: >-
       Branch SD-WAN data model problem in {{ branch_sdwan_model_dir }}:
-      edges/regions/service_vpns must not be empty; duplicate edge names {{ _dups.names }},
+      cdp.enabled must be a boolean; edges/regions/service_vpns must not be empty; duplicate edge names {{ _dups.names }},
       site IDs {{ _dups.site_ids }}, system IPs {{ _dups.system_ips }}, management IPs
       {{ _dups.mgmt_ips }}, region names {{ _dups.regions }}; edges whose site_id is in no
       region or in more than one: {{ _outside }}.

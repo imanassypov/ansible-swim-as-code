@@ -18,7 +18,8 @@ edge.yml  →  per edge:
                there with that hostname and site ID
              2 wait until the edge is In Sync
              3 delete its day-1 config group (edges[].config_group) and the
-               service profile day-1 created for it (<config_group>_lan); a
+               service and private CLI profiles day-1 created for it
+               (<config_group>_lan and <config_group>_cli); a
                profile another group still uses is kept, so the baseline's
                shared profiles are never deleted
 ```
