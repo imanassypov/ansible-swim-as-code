@@ -84,7 +84,7 @@ the optional overrides in [Running it](#running-it).
 | --- | --- |
 | `import_source` | `remote` — Catalyst Center pulls the `.bin` over HTTP from `image_base_url`. `CCO` (download from cisco.com) is also supported, but needs Cisco.com credentials and only accepts images Cisco currently suggests — see the box below |
 | `image_base_url` | Where the `.bin` files are served: the script server's nginx, `http://198.18.128.50:8080`. Used only when `import_source` is `remote` |
-| `images[].id` | The name a site refers to, e.g. `cat9kv-26.2-throttle` |
+| `images[].id` | The name a site refers to, e.g. `cat9kv-26.02.01` |
 | `images[].image_file` | Image filename, matching the `.bin` served at `image_base_url` |
 | `images[].image_version` | Recorded in evidence; not sent to the API |
 | `images[].rollback_image_file` | Recovery target, imported up front alongside the upgrade |
@@ -170,14 +170,14 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   Center reports for these switches: SWIM family `Cisco Catalyst 9000 SiliconOne
   8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco Catalyst 9000
   Series Virtual Switches`.
-  - `cat9kv-26.2-throttle`, the 26.2 throttle build
-    `cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20261123_113148.SSA.bin`, for
-    the spines and leafs (`[DISTRIBUTION, ACCESS]`): the site's target. Its
-    rollback image is `cat9kv-universalk9.17.18.05.SPA.bin`.
+  - `cat9kv-26.02.01`, the IOS-XE 26.02.01 release
+    `cat9kv-universalk9.26.02.01.SPA.bin`, for the spines and leafs
+    (`[DISTRIBUTION, ACCESS]`), not assigned to the site. Its rollback image is
+    `cat9kv-universalk9.17.18.05.SPA.bin`. Swap it for `cat9kv-17.18.05` in
+    `swim.sites[].images` to move the fabric to 26.02.01.
   - `cat9kv-17.18.05`, `cat9kv-universalk9.17.18.05.SPA.bin`, for the same two
-    roles, rollback image `cat9kv-universalk9.17.15.04d.SPA.bin` (older, so a
-    rollback is a downgrade), not assigned to the site. Swap it for
-    `cat9kv-26.2-throttle` in `swim.sites[].images` to move the fabric to 17.18.05.
+    roles: the site's target. Its rollback image is
+    `cat9kv-universalk9.17.15.04d.SPA.bin` (older, so a rollback is a downgrade).
   - `cat9kv-17.15.04d`, `cat9kv-universalk9.17.15.04d.SPA.bin`
     (`[DISTRIBUTION, ACCESS]`, `activate_lower_image_version: true`,
     no rollback image), not assigned to the site.
@@ -193,7 +193,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
   ```bash
   # straight into the web root
-  scp cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20261123_113148.SSA.bin cat9kv-universalk9.17.18.05.SPA.bin \
+  scp cat9kv-universalk9.26.02.01.SPA.bin cat9kv-universalk9.17.18.05.SPA.bin \
       dcloud@198.18.128.50:/var/www/iosxe-images/
 
   # or drop them in ~/ansible-swim-as-code/iosxe-images/ and publish
@@ -205,7 +205,7 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
   Confirm Catalyst Center can fetch them before running:
 
   ```bash
-  curl -sI http://198.18.128.50:8080/cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20261123_113148.SSA.bin | head -1
+  curl -sI http://198.18.128.50:8080/cat9kv-universalk9.26.02.01.SPA.bin | head -1
   # HTTP/1.1 200 OK
   ```
 
@@ -246,7 +246,7 @@ and limits the run to those images — no edit to `swim.yaml` and nothing to put
 back afterwards:
 
 ```bash
-ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.2-throttle
+ansible-playbook playbooks/swim.yml -e swim_images=cat9kv-26.02.01
 ```
 
 A typo there fails the stage rather than quietly upgrading nothing.
@@ -263,7 +263,7 @@ ansible-playbook playbooks/swim.yml -e swim_device_role=ACCESS            # Leaf
 
 An unknown role fails the stage before any phase runs.
 
-Building P0 targets `cat9kv-26.2-throttle` for every role
+Building P0 targets `cat9kv-17.18.05` for every role
 (`[DISTRIBUTION, ACCESS]`). To run different images per role,
 split the roles across catalog entries and list each entry in
 `swim.sites[].images`. An entry without a rollback image (such as

@@ -376,7 +376,9 @@ directories are private and files are mode 0600. Both reports are updated
 after pre, post and finalization. They summarize recorded check results and
 show before/after output side by side. Highlighting marks lines absent from
 the other output; raw differences caused only by ordering or repeated lines
-may not be highlighted. Changes are observations, not health verdicts.
+may not be highlighted. GitHub Markdown wraps long lines and expands tabs
+for side-by-side viewing; the JSON snapshots retain the original output.
+Changes are observations, not health verdicts.
 No web endpoint is configured. To view a
 report locally, copy the desired file over SSH, for example:
 

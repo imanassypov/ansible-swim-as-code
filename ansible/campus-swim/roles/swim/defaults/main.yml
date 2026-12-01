@@ -19,7 +19,7 @@ swim_run_distribute: true
 # Limits the run to specific swim_catalog ids, comma-separated. Empty means
 # every enabled entry. Use it to upgrade one device type without touching the
 # others, rather than editing swim.yaml and putting it back:
-#   -e swim_images=cat9kv-26.2-throttle
+#   -e swim_images=cat9kv-26.02.01
 swim_images: ""
 
 # Limits the run to one device role, so roles can be upgraded one at a time

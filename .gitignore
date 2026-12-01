@@ -5,6 +5,7 @@ AGENTS.md
 .DS_Store
 .vscode/
 .idea/
+/webinar-slides/
 
 # Python
 __pycache__/

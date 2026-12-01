@@ -31,7 +31,8 @@ means no result was recorded.
 
 **Changed** means raw outputs differ, not necessarily a health issue.
 Highlighted lines are absent from the other output; order and repeated-line
-changes may not be highlighted.
+changes may not be highlighted. Long lines are wrapped for GitHub; tabs are
+expanded to spaces. The JSON snapshots retain the original output.
 
 {% for snapshot in [_swim_evidence_pre, _swim_evidence_post] %}
 {% for error in snapshot.errors %}
@@ -73,7 +74,7 @@ changes may not be highlighted.
 {% set comparable = left and right and left.status == 'ok' and right.status == 'ok' %}
 ### {{ key | e }} - {{ ('changed' if left.output != right.output else 'unchanged') if comparable else 'not comparable' }}
 
-<table><tr><th>Before</th><th>After</th></tr><tr><td>{{ report.observation(left, right, comparable) }}</td><td>{{ report.observation(right, left, comparable) }}</td></tr></table>
+<table><tr><th>Before</th><th>After</th></tr><tr><td>{{ report.markdown_observation(left, right, comparable) }}</td><td>{{ report.markdown_observation(right, left, comparable) }}</td></tr></table>
 
 {% endfor %}
 {% endfor %}

@@ -16,11 +16,12 @@ catalyst_center:
         # platform C9KV-Q200-8P, SWIM family "...SiliconOne 8 Port Virtual Switch",
         # running IOS-XE 17.18.2.
         # Files are in /var/www/iosxe-images on the script server.
-        # Fabric target: spines and leafs on the 26.2 throttle build, an upgrade
-        # from 17.18.05. Rollback returns to 17.18.05 (the previous target).
-        - id: cat9kv-26.2-throttle
-          image_file: cat9kv-universalk9.BLD_V262_THROTTLE_LATEST_20261123_113148.SSA.bin
-          image_version: "26.2 throttle build 20261123"
+        # IOS-XE 26.02.01 release for spines and leafs, an upgrade from 17.18.05.
+        # Not assigned to any site yet: to move the fabric to it, swap this id
+        # for cat9kv-17.18.05 in the site's images. Rollback returns to 17.18.05.
+        - id: cat9kv-26.02.01
+          image_file: cat9kv-universalk9.26.02.01.SPA.bin
+          image_version: "26.02.01"
           rollback_image_file: cat9kv-universalk9.17.18.05.SPA.bin
           rollback_image_version: "17.18.05"
           device_role: [DISTRIBUTION, ACCESS]
@@ -30,9 +31,7 @@ catalyst_center:
           activate_lower_image_version: false
           device_upgrade_mode: install
           distribute_if_needed: true
-        # Not assigned to any site (previous target, 2026-11-24). To move the
-        # fabric back, swap this id for cat9kv-26.2-throttle in the site's images.
-        # Rollback is the older 17.15.04d.
+        # Building P0 target. Rollback is the older 17.15.04d.
         - id: cat9kv-17.18.05
           image_file: cat9kv-universalk9.17.18.05.SPA.bin
           image_version: "17.18.05"
@@ -47,7 +46,7 @@ catalyst_center:
           distribute_if_needed: true
         # Not assigned to any site. It is older than 17.18.x, so activation must
         # allow a lower version. To move the fabric to it, swap this id for
-        # cat9kv-26.2-throttle in the site's images.
+        # cat9kv-17.18.05 in the site's images.
         - id: cat9kv-17.15.04d
           image_file: cat9kv-universalk9.17.15.04d.SPA.bin
           image_version: "17.15.04d"
