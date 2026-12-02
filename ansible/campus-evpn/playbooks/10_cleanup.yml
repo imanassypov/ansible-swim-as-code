@@ -15,6 +15,7 @@
 # Run from ansible/campus-evpn/:
 #   ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_plan_only=true      # read-only plan
 #   ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK
+#   ... -e campus_cleanup_device_config=false                                      # switches wiped/unreachable
 #   ... -e campus_cleanup_skip=credentials,sites                                    # leave steps alone
 #
 # The catc_cleanup role does the work; see roles/catc_cleanup/README.md.

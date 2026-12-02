@@ -388,10 +388,30 @@ Deploys composite Day-N templates to managed devices. A composite template bundl
 
 **Destructive.** Returns Catalyst Center to the state it was in before stages 1.0–9.0 ran. The `catc_cleanup` role reads Catalyst Center (GETs only), builds a plan of the objects that both exist and match the data model for `settings_sites`, prints it, then deletes it in reverse dependency order. It refuses to run without `-e campus_cleanup_confirm=CLEANUP_OK`; `-e campus_cleanup_plan_only=true` prints the plan and changes nothing. `00_site_deploy.yml` never runs it.
 
+Run it from `ansible/campus-evpn/`: its `ansible.cfg` supplies the inventory and the
+`catc_common` role path. Started from another folder, it falls back to `localhost`
+and fails with `the role 'catc_common' was not found`.
+
 ```bash
+cd ~/ansible-swim-as-code/ansible/campus-evpn
+
+# Preview: print the plan, change nothing
 ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_plan_only=true
+
+# Remove everything in the plan, including the configuration Catalyst Center put on the switches
 ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK
+
+# Switches wiped, stopped or unreachable: remove the Catalyst Center objects only
+ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK \
+  -e campus_cleanup_device_config=false
+
+# Keep some steps, for example the credentials and the site hierarchy
+ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK \
+  -e campus_cleanup_skip=credentials,sites
 ```
+
+A failed run can be re-run: the plan lists only objects that still exist. Options and
+troubleshooting: [docs/10-cleanup.md](docs/10-cleanup.md).
 
 #### Outcome in Catalyst Center
 

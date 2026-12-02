@@ -49,7 +49,7 @@ half-finished run can simply be re-run.
 | Step | Undoes | Action | Module / API |
 |---|---|---|---|
 | 1 | 9.0 Composite deployment | Nothing to delete: a template push is device CLI, Catalyst Center has no undeploy. Targets are reported | — |
-| 2 | 8.0 Provision devices | Un-provision the pipeline's devices (`cleanUpConfig=false` by default) | `uri` → `DELETE /dna/intent/api/v1/sda/provisionDevices/{id}` |
+| 2 | 8.0 Provision devices | Un-provision the pipeline's devices (`cleanUpConfig` follows `campus_cleanup_device_config`, default `true`) | `uri` → `DELETE /dna/intent/api/v1/sda/provisionDevices/{id}` |
 | 3 | 7.0 Network profile | Unassign the profile from the pipeline's sites, then delete it | `uri` → `DELETE /dna/intent/api/v1/networkProfilesForSites/{id}/siteAssignments/{siteId}`, `DELETE …/networkProfilesForSites/{id}` |
 | 4 | 6.0 Template GitOps | Delete the synced templates (composites first), then the project once empty | `uri` → `DELETE /dna/intent/api/v1/template-programmer/template/{id}`, `…/project/{id}` |
 | 5 | 5.0 / 4.0 Assign + discover | Remove the devices from inventory (site assignment and role go with them) | `cisco.dnac.inventory_workflow_manager` `state: deleted` |
@@ -83,18 +83,55 @@ explains each module/API choice.
 
 ## Running the Playbook
 
-From `~/ansible-swim-as-code/ansible/campus-evpn` on the script server:
+Run it from `~/ansible-swim-as-code/ansible/campus-evpn` on the script server. That
+folder's `ansible.cfg` supplies the inventory and the `catc_common` role path; from
+any other folder the run fails (see [Troubleshooting](#troubleshooting)).
 
 ```bash
+cd ~/ansible-swim-as-code/ansible/campus-evpn
+
 # Read-only: show what would be removed
 ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_plan_only=true
 
-# Remove it
+# Remove it (Catalyst Center also removes the configuration it put on the switches)
 ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK
 
 # Confirm day-0: the plan is empty
 ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_plan_only=true
 ```
+
+### Switches wiped, stopped or unreachable
+
+With the default `campus_cleanup_device_config=true`, Catalyst Center must log in to
+each switch to remove its configuration. If the switches were wiped or are down, the
+un-provision step fails (for example `NCIM10000: Error while deleting device`).
+There is nothing left to clean on a wiped switch, so remove only the Catalyst Center
+objects:
+
+```bash
+# Preview
+ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_device_config=false \
+  -e campus_cleanup_plan_only=true
+
+# Remove
+ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_device_config=false \
+  -e campus_cleanup_confirm=CLEANUP_OK
+```
+
+### Partial cleanup
+
+```bash
+# Keep the credentials (shared with another pipeline) and the site hierarchy
+ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK \
+  -e campus_cleanup_skip=credentials,sites
+
+# Keep one site in addition to the automatically kept ones
+ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK \
+  -e '{"campus_cleanup_keep_sites": ["Global/PODS/POD 0"]}'
+```
+
+A failed or interrupted run can simply be re-run: the plan only lists objects that
+still exist, so finished steps are skipped.
 
 Rebuild afterwards with `ansible-playbook playbooks/00_site_deploy.yml`.
 
@@ -108,12 +145,7 @@ Rebuild afterwards with `ansible-playbook playbooks/00_site_deploy.yml`.
 | `campus_cleanup_keep_sites` | none | Site paths (JSON list, or comma list) never deleted |
 | `campus_cleanup_device_config` | `true` | Let Catalyst Center also remove the configuration it put on the devices (un-provision `cleanUpConfig`, inventory delete `clean_config`); `false` removes only Catalyst Center objects |
 
-Example: keep the credentials (shared with another pipeline) and the hierarchy:
-
-```bash
-ansible-playbook playbooks/10_cleanup.yml -e campus_cleanup_confirm=CLEANUP_OK \
-  -e campus_cleanup_skip=credentials,sites
-```
+Examples: [Running the Playbook](#running-the-playbook).
 
 ## Expected Output
 
@@ -155,6 +187,8 @@ At day-0 every line reads `none` and an apply run reports `changed=0`.
 | Symptom | Cause / fix |
 |---|---|
 | `10_cleanup.yml deletes the sites ...` assertion | Add `-e campus_cleanup_confirm=CLEANUP_OK`, or use `-e campus_cleanup_plan_only=true` |
+| `the role 'catc_common' was not found`, `No inventory was parsed` | Run from `ansible/campus-evpn/`, not from `ansible/` or the repository root |
+| `un-provision <ip> ... failed: NCIM10000: Error while deleting device` | Usually the switch is wiped, stopped or unreachable, so Catalyst Center cannot remove its configuration. Re-run with `-e campus_cleanup_device_config=false`. If it still fails, read the task in Catalyst Center (Activities → Tasks) |
 | `catc_cleanup_skip may only contain ...` | Typo in `campus_cleanup_skip` |
 | A site is listed under **Sites kept** | It has a child site or devices outside the model (shown in the same message), or a step was skipped; remove them or accept the site stays |
 | A task fails with a Catalyst Center `failureReason` | Read the reason (for example a template still in use); fix it and re-run — finished steps are skipped |

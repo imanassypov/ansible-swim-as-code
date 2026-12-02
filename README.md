@@ -113,3 +113,9 @@ tracked `*.example` template. The real vault files are git-ignored.
    ansible-vault view campus-evpn/group_vars/all/vault.yml
    ansible-vault edit campus-evpn/group_vars/all/vault.yml
    ```
+
+## License
+
+Cisco Sample Code License, Version 1.1: see [LICENSE](LICENSE). The
+[`nd_swim_upgrade`](ansible/dc-swim/roles/nd_swim_upgrade/LICENSE) role, adopted
+from github.com/rjohnston6/ansible-nd-swim, carries its own copy of the same license.
