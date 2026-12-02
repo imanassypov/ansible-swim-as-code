@@ -1,0 +1,191 @@
+{
+    "captured_at": "2026-12-02T04:08:15Z",
+    "collection_complete": false,
+    "controller": "198.18.129.100",
+    "devices": [
+        {
+            "commands": {
+                "cdp": {
+                    "command": "show cdp neighbors",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "interfaces": {
+                    "command": "show ip interface brief",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "routes": {
+                    "command": "show ip route vrf *",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "version": {
+                    "command": "show version",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                }
+            },
+            "target": {
+                "hostname": "Spine-01.dcloud.cisco.com",
+                "id": "30ea8d49-7000-46a8-8119-cf6a6e1782dd",
+                "management_ip": "198.18.1.101",
+                "role": "DISTRIBUTION",
+                "site": "Global/PODS/POD 0/Building P0/Floor 1"
+            }
+        },
+        {
+            "commands": {
+                "cdp": {
+                    "command": "show cdp neighbors",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "interfaces": {
+                    "command": "show ip interface brief",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "routes": {
+                    "command": "show ip route vrf *",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "version": {
+                    "command": "show version",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                }
+            },
+            "target": {
+                "hostname": "Spine-02.dcloud.cisco.com",
+                "id": "51c7ffff-90bf-4d12-8466-59f260498b0d",
+                "management_ip": "198.18.1.102",
+                "role": "DISTRIBUTION",
+                "site": "Global/PODS/POD 0/Building P0/Floor 1"
+            }
+        },
+        {
+            "commands": {
+                "cdp": {
+                    "command": "show cdp neighbors",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "interfaces": {
+                    "command": "show ip interface brief",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "routes": {
+                    "command": "show ip route vrf *",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "version": {
+                    "command": "show version",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                }
+            },
+            "target": {
+                "hostname": "Leaf-02.dcloud.cisco.com",
+                "id": "9d092a40-881e-42e7-873e-d9d509bf50ef",
+                "management_ip": "198.18.1.104",
+                "role": "ACCESS",
+                "site": "Global/PODS/POD 0/Building P0/Floor 1"
+            }
+        },
+        {
+            "commands": {
+                "cdp": {
+                    "command": "show cdp neighbors",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "interfaces": {
+                    "command": "show ip interface brief",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "routes": {
+                    "command": "show ip route vrf *",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                },
+                "version": {
+                    "command": "show version",
+                    "message": "Command Runner returned no successful output.",
+                    "output": null,
+                    "status": "error"
+                }
+            },
+            "target": {
+                "hostname": "Leaf-01.dcloud.cisco.com",
+                "id": "e7057ab1-827b-4962-8fd6-8e9c6b5ac5f3",
+                "management_ip": "198.18.1.103",
+                "role": "ACCESS",
+                "site": "Global/PODS/POD 0/Building P0/Floor 1"
+            }
+        }
+    ],
+    "environment": "campus",
+    "errors": [],
+    "finalized_at": "2026-12-02T04:08:19Z",
+    "mode": "full",
+    "model_blob_sha": "034e3bd5730ad7527ceedb385f72e2d6e76eaf03",
+    "phase": "post",
+    "pipeline": "campus-swim",
+    "pipeline_rc": 0,
+    "pipeline_status": "succeeded",
+    "post_check_rc": 0,
+    "pre_check_rc": 0,
+    "run_id": "20261202T020505Z-034e3bd5",
+    "schema_version": 1,
+    "status": "partial",
+    "targets": [
+        {
+            "hostname": "Spine-01.dcloud.cisco.com",
+            "id": "30ea8d49-7000-46a8-8119-cf6a6e1782dd",
+            "management_ip": "198.18.1.101",
+            "role": "DISTRIBUTION",
+            "site": "Global/PODS/POD 0/Building P0/Floor 1"
+        },
+        {
+            "hostname": "Spine-02.dcloud.cisco.com",
+            "id": "51c7ffff-90bf-4d12-8466-59f260498b0d",
+            "management_ip": "198.18.1.102",
+            "role": "DISTRIBUTION",
+            "site": "Global/PODS/POD 0/Building P0/Floor 1"
+        },
+        {
+            "hostname": "Leaf-02.dcloud.cisco.com",
+            "id": "9d092a40-881e-42e7-873e-d9d509bf50ef",
+            "management_ip": "198.18.1.104",
+            "role": "ACCESS",
+            "site": "Global/PODS/POD 0/Building P0/Floor 1"
+        },
+        {
+            "hostname": "Leaf-01.dcloud.cisco.com",
+            "id": "e7057ab1-827b-4962-8fd6-8e9c6b5ac5f3",
+            "management_ip": "198.18.1.103",
+            "role": "ACCESS",
+            "site": "Global/PODS/POD 0/Building P0/Floor 1"
+        }
+    ]
+}
