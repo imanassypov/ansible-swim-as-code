@@ -22,15 +22,11 @@ See Cisco's [node definition](https://developer.cisco.com/docs/modeling-labs/cre
 and [custom image](https://developer.cisco.com/docs/modeling-labs/preparing-a-custom-image/)
 instructions. The image file is not stored in this repository.
 
-In the current live lab, the original hosts remain stopped and disconnected as
-`red01-virtio-backup`, `green01-virtio-backup` and `blue01-virtio-backup`.
-They retain their original disks and are not included in v17. To roll back a
-host, stop its replacement, disconnect its leaf link, reconnect the matching
-backup to that leaf port, and start the backup. Rename the nodes as needed to
-restore the original label. A lab-wide start may start the disconnected backups;
-keep them stopped. Do not connect both copies at once: they use the same IP and
-MAC addresses. Rollback restores the original virtio behavior, including the ARP
-problem.
+To roll back a host to the built-in virtio NIC, stop and wipe it, delete it,
+and create a node with the same label, configuration and leaf port using the
+built-in `alpine` node definition. Rollback restores the original virtio
+behavior, including the ARP problem. No `-virtio-backup` copies are kept in the
+live lab.
 
 ## Tenant Internet egress
 
@@ -62,13 +58,20 @@ Gateway return routes track each core using IP SLA. The Gateway and transit
 switch are single points of failure; failover has not been tested.
 
 The 14 connected Alpine startup configurations set DNS to `8.8.8.8`.
-Normal restart and fresh-import behavior have not been verified. The live
-cores, Gateway, and transit switch have saved running configurations, but the
-existing live lab's CML startup records for the cores, Gateway and hosts still
-contain the old configuration. Use the updated v17 topology for a rebuild,
-and validate its startup behavior after import; do not assume the live CML
-records have been updated. No fabric day-1 running configuration was imported
-into v17.
+The live lab's Gateway, cores, transit switch and hosts were rebuilt from these
+v17 startup configurations: Gateway's SLA tracks came up and branch hosts in
+all three VRFs reached the Internet. A whole-lab fresh import has not been
+tested. Campus and DC hosts also need the fabric L3 handoffs to the cores,
+which the campus-evpn (Catalyst Center) and dc-evpn (Nexus Dashboard)
+pipelines configure; v17 contains no fabric day-1 configuration.
+
+The ingress ACLs admit only tenant source ranges, so a ping sourced from a core
+in a tenant VRF (to `198.19.7.x` or the Internet) returns ICMP unreachable
+code 13 (administratively prohibited). Test egress from a tenant host.
+
+CML accepts a startup configuration change only on a wiped node. To realign
+a running lab with v17, stop, wipe and reconfigure the affected nodes; wiping
+an NX-OS core gives it a new serial number.
 
 To roll back, restore the previous v17 topology and original Ethernet1/4
 management-switch links and core/Gateway configuration together. This removes
