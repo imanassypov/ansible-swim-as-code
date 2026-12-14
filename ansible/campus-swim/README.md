@@ -89,7 +89,7 @@ the optional overrides in [Running it](#running-it).
 | `images[].image_version` | Recorded in evidence; not sent to the API |
 | `images[].rollback_image_file` | Recovery target, imported up front alongside the upgrade |
 | `images[].device_role` | `ALL`, or `ACCESS` / `DISTRIBUTION` / `CORE` / `BORDER ROUTER`, or a list of them (`[DISTRIBUTION, ACCESS]`): each role becomes its own tag, distribution and activation. Images at one site must not share a role. Roles are assigned per device by campus-evpn stage 5.0 from `discovery.yaml` (`devices[].role`); lab: spines `DISTRIBUTION`, leafs `ACCESS`, borders `BORDER ROUTER` |
-| `images[].device_image_family_name` | **SWIM identifier** for tagging, e.g. `Cisco Catalyst 9000 SiliconOne 8 Port Virtual Switch` (lab) |
+| `images[].device_image_family_name` | **SWIM identifier** for tagging, e.g. `Cisco Catalyst 9000 UADP 8 Port Virtual Switch` (lab) |
 | `images[].device_family_name` | **Inventory family** for distribute/activate, e.g. `Switches and Hubs` |
 | `images[].device_series_name` | **Inventory series**, e.g. `Cisco Catalyst 9000 Series Virtual Switches` |
 | `images[].activate_lower_image_version` | `false` blocks accidental downgrades |
@@ -164,12 +164,12 @@ itself as it completes an activation, so there is nothing to refresh afterwards.
 
 - campus-evpn stages 1.0–5.0 have run: the site exists and its devices are discovered and
   assigned to the floor.
-- The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is six Catalyst
-  9000V Q200 switches (`C9KV-Q200-8P`) running IOS-XE 17.18.2. `swim.yaml`
-  catalogs three entries, all with the family and series names Catalyst
-  Center reports for these switches: SWIM family `Cisco Catalyst 9000 SiliconOne
-  8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco Catalyst 9000
-  Series Virtual Switches`.
+- The lab fabric, `Global/PODS/POD 0/Building P0/Floor 1`, is four Catalyst
+  9000V UADP switches (`C9KV-UADP-8P`, CML `cat9000v-uadp`) running IOS-XE
+  17.18.2. `swim.yaml` catalogs three entries, all with the family and series
+  names Catalyst Center reports for these switches: SWIM family `Cisco Catalyst
+  9000 UADP 8 Port Virtual Switch`, inventory `Switches and Hubs` / `Cisco
+  Catalyst 9000 Series Virtual Switches`.
   - `cat9kv-26.02.01`, the IOS-XE 26.02.01 release
     `cat9kv-universalk9.26.02.01.SPA.bin`, for the spines and leafs
     (`[DISTRIBUTION, ACCESS]`), not assigned to the site. Its rollback image is
@@ -346,6 +346,7 @@ must be set (the shell profiles do this). Options: `--interval`, `--timeout`, `-
 | Distribute fails on flash space | Older images filling flash | Catalyst Center auto-cleans; check the device manually if it persists |
 | Activation “succeeds” but version unchanged | On Catalyst Center ≥ 3.1.3.0 `schedule_validate` is never sent, so a dry run is not the cause — check `networkDeviceImageUpdates` for the real per-device status | See the activation note below |
 | Rollback refused | `activate_lower_image_version` not true | The rollback phase sets this automatically, **but see the note below — the flag is not sent on Catalyst Center ≥ 3.1.3.0** |
+| Activation or rollback fails with NCSW10328 or “Sync device failed”, or passes, but `show install summary` shows the image `U` (activated, uncommitted) | Lab Cat9kv UADP switches boot too slowly for Catalyst Center's post-activation commit | Run `install commit` on the switch before the auto-abort timer (about 2 hours) rolls it back. Check `show install summary` after every activation or rollback |
 
 > **Activation looks dead for ~12 minutes, and that is normal.**
 > On a verified run, three C9300 switches took **16.4 minutes**
