@@ -1509,9 +1509,9 @@ nodes:
     data_volume: null
     hide_links: false
     id: n4
-    image_definition: alpine-campus-e1000-3-23-3
+    image_definition: null
     label: red01
-    node_definition: alpine-campus-e1000
+    node_definition: alpine
     parameters: {}
     priority: null
     pyats:
@@ -3073,9 +3073,9 @@ nodes:
     data_volume: null
     hide_links: false
     id: n8
-    image_definition: alpine-campus-e1000-3-23-3
+    image_definition: null
     label: blue01
-    node_definition: alpine-campus-e1000
+    node_definition: alpine
     parameters: {}
     priority: null
     pyats:
@@ -3115,9 +3115,9 @@ nodes:
     data_volume: null
     hide_links: false
     id: n9
-    image_definition: alpine-campus-e1000-3-23-3
+    image_definition: null
     label: green01
-    node_definition: alpine-campus-e1000
+    node_definition: alpine
     parameters: {}
     priority: null
     pyats:
