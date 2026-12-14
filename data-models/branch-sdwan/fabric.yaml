@@ -6,7 +6,7 @@
 #   1. csdwan (cisco-open/sdwan-lab-deployment-tool) builds a standalone CML lab
 #      (lab.build_lab) with the control plane and onboards the edges; more edges
 #      are added later with `csdwan add <n> edges <version>`.
-#   2. BASELINE (day-0), frozen into the lab (CML topology v17, csdwan backup in
+#   2. BASELINE (day-0), frozen into the lab (CML topology v18, csdwan backup in
 #      ansible/branch-sdwan/backups/): VPN 0 transport, VPN 512 management, cabling,
 #      IP Core side of the he01 handoff. The edges sit in config group
 #      branch_sdwan_baseline; 02_cleanup.yml (re)applies the hostname, site ID and

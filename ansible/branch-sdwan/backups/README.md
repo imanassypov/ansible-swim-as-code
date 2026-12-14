@@ -18,7 +18,7 @@ scripts and pinned requirements are tracked.
 
 ## Why a restore is needed
 
-The CML topology ([`data-models/cml/ansible-swim-as-code-v17.yaml`](../../../data-models/cml/ansible-swim-as-code-v17.yaml))
+The CML topology ([`data-models/cml/ansible-swim-as-code-v18.yaml`](../../../data-models/cml/ansible-swim-as-code-v18.yaml))
 holds every node's startup configuration, but **not SD-WAN Manager's database**:
 certificates, the WAN edge list, config groups, feature profiles and device
 variables. After the topology is imported into CML, the control plane boots
@@ -35,9 +35,9 @@ with fresh one-time passwords.
 
 > **Seven edges since v17.** Both backups predate the regional branches: they
 > know he01 and branch01 (site 2) and the day-1 group `branch_sdwan_branch`. The
-> restore still onboards every edge in the v17 topology (the serial file lists
+> restore still onboards every edge in the v18 topology (the serial file lists
 > them all and csdwan injects a one-time password into each), but Manager has no
-> names or sites for the five new edges. After a restore into v17, run
+> names or sites for the five new edges. After a restore into v18, run
 > `02_cleanup.yml` (applies every hostname, site ID and management address from
 > the data model) and delete the stale `branch_sdwan_branch` config group and its
 > `branch_sdwan_branch_lan` profile in Manager, or take a new backup with
@@ -110,7 +110,7 @@ organization `example.com`.
    ```
 
    Pre-flight checks: exactly one lab titled `LAB_NAME`; its notes carry
-   `manager_external_ip = <MANAGER_IP>:443` (v17 does) and no other lab does;
+   `manager_external_ip = <MANAGER_IP>:443` (v18 does) and no other lab does;
    the edges are not booted yet (csdwan writes their one-time onboarding
    config before the first boot); serial file present. The restore then starts
    every non-edge node in the lab, waits for the Manager (5-20 minutes),
@@ -155,7 +155,7 @@ default.
 | Symptom | Cause / fix |
 |---|---|
 | `No lab found with name ...` / `Multiple labs found` | Lab title differs from `LAB_NAME` or is not unique |
-| `Cannot find lab with Manager IP ... in notes` | The lab notes lack the marker; the v17 topology has it |
+| `Cannot find lab with Manager IP ... in notes` | The lab notes lack the marker; the v18 topology has it |
 | Manager login fails with a 404 / "wrong username/password" for minutes after a start | SD-WAN Manager services still starting; wait |
 | `ModuleNotFoundError: httpx` | `.venv` built without the pinned `requirements.txt`; delete `.venv` and rerun |
 | Backup fails logging in to Controller01/Validator01 consoles | Their local `admin` password is not csdwan's default |

@@ -3,7 +3,7 @@
 **Playbooks:** [`playbooks/01_day1_service_vpns.yml`](playbooks/01_day1_service_vpns.yml) (build), [`playbooks/02_cleanup.yml`](playbooks/02_cleanup.yml) (back to day-0)  
 **Roles:** [`roles/branch_sdwan_day1/`](roles/branch_sdwan_day1/README.md), [`roles/branch_sdwan_cleanup/`](roles/branch_sdwan_cleanup/README.md)  
 **Data model:** [`data-models/branch-sdwan/`](../../data-models/branch-sdwan/README.md) (functional files, assembled at run time)
-**Lab topology:** [`data-models/cml/ansible-swim-as-code-v17.yaml`](../../data-models/cml/ansible-swim-as-code-v17.yaml)  
+**Lab topology:** [`data-models/cml/ansible-swim-as-code-v18.yaml`](../../data-models/cml/ansible-swim-as-code-v18.yaml)  
 **SWIM:** [branch-swim](../branch-swim/)
 
 A Catalyst SD-WAN 20.18.5 fabric in the campus/DC CML lab: Manager, Validator
@@ -15,7 +15,7 @@ Manager.
 
 | Layer | What | Where |
 |---|---|---|
-| Baseline | Control plane, edges onboarded, VPN 512 management, hostnames, admin passwords, cabling, IP Core side of the he01 handoff | **Frozen** into the v17 topology and a `csdwan backup` (built once with [csdwan](https://github.com/cisco-open/sdwan-lab-deployment-tool)); the edges start in config group `branch_sdwan_baseline` |
+| Baseline | Control plane, edges onboarded, VPN 512 management, hostnames, admin passwords, cabling, IP Core side of the he01 handoff | **Frozen** into the v18 topology and a `csdwan backup` (built once with [csdwan](https://github.com/cisco-open/sdwan-lab-deployment-tool)); the edges start in config group `branch_sdwan_baseline` |
 | Day-0 | The baseline alone: edges in `branch_sdwan_baseline` with VPN 0 and VPN 512, no service VPNs | Where a restore lands with a day-0 backup, and where `02_cleanup.yml` returns the edges |
 | Day-1 | Service VPNs 10/20/30 (red/green/blue) on he01 and every branch | **This pipeline** (cisco.catalystwan) |
 
@@ -160,7 +160,7 @@ To change a service profile, run `02_cleanup.yml`
 CDP changes do not require cleanup: change `branch_sdwan.cdp.enabled` and rerun
 day-1. CDP advertises device information; enable it only on trusted LAN/core links.
 
-## Bringing up the SD-WAN nodes after importing v17
+## Bringing up the SD-WAN nodes after importing v18
 
 The topology holds every node's startup configuration, but not SD-WAN Manager's
 database. Restore it from the frozen csdwan backup in
