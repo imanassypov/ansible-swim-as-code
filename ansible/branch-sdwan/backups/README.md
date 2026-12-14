@@ -31,17 +31,17 @@ with fresh one-time passwords.
 | Backup | Taken | Content |
 |---|---|---|
 | `sdwan-baseline-20261125` | 2026-11-25, standalone build lab `SDWAN-SWIM` | Baseline only: control plane, VPN 512 management, hostnames he01/branch01, config group `branch_sdwan_baseline`. Source of the v16 node configs |
-| `sdwan-baseline-20261125-vpn0route` | 2026-11-25, lab `ansible-swim-as-code` (v16) | **Current.** Baseline + VPN 0 route `198.18.128.50/32 via 172.16.1.254` in transport profile `branch_sdwan_wan` (for branch-swim) + the day-1 config groups `branch_sdwan_headend` / `branch_sdwan_branch` |
+| `sdwan-baseline-20261125-vpn0route` | 2026-11-25, lab `ansible-swim-as-code` (v16) | Baseline + VPN 0 route `198.18.128.50/32 via 172.16.1.254` in transport profile `branch_sdwan_wan` (for branch-swim) + the day-1 config groups `branch_sdwan_headend` / `branch_sdwan_branch` |
+| `sdwan-baseline-20261214-7edges` | 2026-12-14, lab `ansible-swim-as-code` (v18), after `02_cleanup.yml` | **Current.** Day-0 with all seven edges: names, site IDs and management addresses from the data model, all in `branch_sdwan_baseline`, VPN 0 route as above. No day-1 groups; run day-1 after a restore |
 
-> **Seven edges since v17.** Both backups predate the regional branches: they
-> know he01 and branch01 (site 2) and the day-1 group `branch_sdwan_branch`. The
-> restore still onboards every edge in the v18 topology (the serial file lists
-> them all and csdwan injects a one-time password into each), but Manager has no
-> names or sites for the five new edges. After a restore into v18, run
-> `02_cleanup.yml` (applies every hostname, site ID and management address from
-> the data model) and delete the stale `branch_sdwan_branch` config group and its
-> `branch_sdwan_branch_lan` profile in Manager, or take a new backup with
-> `backup.sh` once the lab is at day-0.
+> **Seven edges since v17.** The two 2026-11-25 backups predate the regional
+> branches: they know he01 and branch01 (site 2) and the day-1 group
+> `branch_sdwan_branch`. Restoring one into v18 onboards every edge (the serial
+> file lists them all and csdwan injects a one-time password into each), but
+> Manager has no names or sites for the five new edges. After such a restore,
+> run `02_cleanup.yml` and delete the stale `branch_sdwan_branch` config group
+> and its `branch_sdwan_branch_lan` profile in Manager.
+> `sdwan-baseline-20261214-7edges` needs none of this.
 
 Each backup folder contains:
 
@@ -121,8 +121,8 @@ organization `example.com`.
      panic in `netio.go`), start it again.
    - The Validator/Controller local `admin` password is back to csdwan's
      default (csdwan resets it); the Manager keeps `MANAGER_PASSWORD`.
-   - Run day-1 on the script server (with the current backup the groups exist
-     already, so it re-associates and re-deploys them):
+   - Run day-1 on the script server (the current backup is day-0, so it builds
+     every edge's config group):
      ```bash
      cd ~/ansible-swim-as-code/ansible/branch-sdwan
      ansible-playbook playbooks/01_day1_service_vpns.yml
@@ -159,6 +159,7 @@ default.
 | Manager login fails with a 404 / "wrong username/password" for minutes after a start | SD-WAN Manager services still starting; wait |
 | `ModuleNotFoundError: httpx` | `.venv` built without the pinned `requirements.txt`; delete `.venv` and rerun |
 | Backup fails logging in to Controller01/Validator01 consoles | Their local `admin` password is not csdwan's default |
+| Backup fails with `Timed out waiting for any of ('login:', ...) last received: ''` | CML node consoles return nothing: after a controller boot, `virl2-dispatcher` can fail to bind its cluster address. On the controller (SSH 1122, `sysadmin`), `sudo ss -ltnp \| grep :8006` lists only `[::1]`; fix with `sudo systemctl restart virl2-dispatcher` (running nodes are unaffected) |
 | Edges never onboard | They booted before the restore wrote their onboarding config; rerun with `--wipe-edges` |
 | Gateway `STOPPED` seconds after start | CML IOL wrapper crash; start the node again |
 
