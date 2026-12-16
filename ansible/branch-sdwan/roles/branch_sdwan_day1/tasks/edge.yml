@@ -1,5 +1,9 @@
 ---
 # Day-1 for one edge (loop_var: edge, a data model edges[] entry).
+- name: "{{ edge.name }}: reset device-specific service VPN variables"
+  ansible.builtin.set_fact:
+    branch_sdwan_day1_service_variables: {}
+
 - name: "Validate CDP LAN/core-facing interface names for {{ edge.name }}"
   ansible.builtin.assert:
     that:
@@ -28,17 +32,38 @@
   vars:
     vpns: "{{ branch_sdwan_day1_service_vpns }}"
     profile_name: "{{ edge.config_group }}_lan"
-  when: not branch_sdwan_day1_group.exists
+  when:
+    - not branch_sdwan_day1_group.exists
+    - edge.uplinks is defined
+
+- name: "{{ edge.name }}: build device-specific service VPN variables"
+  ansible.builtin.set_fact:
+    branch_sdwan_day1_service_variables: >-
+      {{ branch_sdwan_day1_service_variables | combine({
+        'vpn_' ~ item.vpn ~ '_if_0': edge.lan_interfaces[item.vrf].interface,
+        'vpn_' ~ item.vpn ~ '_if_0_static_ipaddr':
+          edge.lan_interfaces[item.vrf].ip | ansible.utils.ipaddr('address'),
+        'vpn_' ~ item.vpn ~ '_if_0_static_subnet':
+          edge.lan_interfaces[item.vrf].ip | ansible.utils.ipaddr('netmask')
+      }) }}
+  loop: "{{ branch_sdwan_day1_service_vpns }}"
+  when: edge.lan_interfaces is defined
 
 - name: "{{ edge.name }}: share the baseline profiles and release the edge from other groups"
   catalystwan_config_group:
     manager_credentials: "{{ branch_sdwan_day1_manager_credentials }}"
     name: "{{ edge.config_group }}"
     state: present
+    description: "Branch SD-WAN day-1 for {{ edge.name }} ({{ edge.role }}): baseline + service VPNs"
     include_profiles_from:
       group: "{{ branch_sdwan_day1_baseline_group }}"
       types: "{{ branch_sdwan_day1_shared_profile_types }}"
+    service_profile_id: >-
+      {{ branch_sdwan_day1_shared_service_profile.id
+         if edge.lan_interfaces is defined else omit }}
     cli_addon: "{{ lookup('ansible.builtin.template', 'cli_addon.txt.j2') }}"
+    delete_profiles: >-
+      {{ [edge.config_group ~ '_lan'] if edge.lan_interfaces is defined else omit }}
     release_devices:
       - "{{ branch_sdwan_day1_uuid_by_ip[edge.system_ip] }}"
   register: branch_sdwan_day1_group
@@ -47,21 +72,27 @@
   cisco.catalystwan.config_group_deployment:
     manager_credentials: "{{ branch_sdwan_day1_manager_credentials }}"
     config_group_id: "{{ branch_sdwan_day1_group.id }}"
-    edge_device_variables:
-      - uuid: "{{ branch_sdwan_day1_uuid_by_ip[edge.system_ip] }}"
-        # Baseline variables (system and transport profiles shared from the baseline).
-        system_ip: "{{ edge.system_ip }}"
-        host_name: "{{ edge.name }}"
-        site_id: "{{ edge.site_id }}"
-        pseudo_commit_timer: "{{ branch_sdwan_day1_pseudo_commit_timer }}"
-        ipv6_strict_control: "{{ branch_sdwan_day1_ipv6_strict_control }}"
-        aaa_password: "{{ branch_sdwan_day1_edge_admin_password }}"
-        vpn0_gi1_inet_ip: "{{ edge.transport.inet.ip | ansible.utils.ipaddr('address') }}"
-        vpn0_gi1_inet_mask: "{{ edge.transport.inet.ip | ansible.utils.ipaddr('netmask') }}"
-        vpn0_gi2_mpls_ip: "{{ edge.transport.mpls.ip | ansible.utils.ipaddr('address') }}"
-        vpn0_gi2_mpls_mask: "{{ edge.transport.mpls.ip | ansible.utils.ipaddr('netmask') }}"
-        vpn512_mgmt_ip: "{{ edge.mgmt_ip }}"
-        vpn512_mgmt_mask: "{{ ('0.0.0.0/' ~ branch_sdwan_day1_mgmt_prefix_length) | ansible.utils.ipaddr('netmask') }}"
+    edge_device_variables: >-
+      {{
+        [
+          {
+            'uuid': branch_sdwan_day1_uuid_by_ip[edge.system_ip],
+            'system_ip': edge.system_ip,
+            'host_name': edge.name,
+            'site_id': edge.site_id,
+            'pseudo_commit_timer': branch_sdwan_day1_pseudo_commit_timer,
+            'ipv6_strict_control': branch_sdwan_day1_ipv6_strict_control,
+            'aaa_password': branch_sdwan_day1_edge_admin_password,
+            'vpn0_gi1_inet_ip': edge.transport.inet.ip | ansible.utils.ipaddr('address'),
+            'vpn0_gi1_inet_mask': edge.transport.inet.ip | ansible.utils.ipaddr('netmask'),
+            'vpn0_gi2_mpls_ip': edge.transport.mpls.ip | ansible.utils.ipaddr('address'),
+            'vpn0_gi2_mpls_mask': edge.transport.mpls.ip | ansible.utils.ipaddr('netmask'),
+            'vpn512_mgmt_ip': edge.mgmt_ip,
+            'vpn512_mgmt_mask':
+              ('0.0.0.0/' ~ branch_sdwan_day1_mgmt_prefix_length) | ansible.utils.ipaddr('netmask')
+          } | combine(branch_sdwan_day1_service_variables)
+        ]
+      }}
   no_log: true
 
 - name: "{{ edge.name }}: wait until the configuration is in sync"

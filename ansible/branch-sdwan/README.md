@@ -125,8 +125,9 @@ Run from `ansible/branch-sdwan/` on the script server.
 | `roles/branch_sdwan_cleanup/` | Per edge: move it back to `branch_sdwan_baseline` and deploy (removes the service VPNs), wait for `In Sync`, delete its day-1 config group and service profile ([role README](roles/branch_sdwan_cleanup/README.md)) |
 | `roles/branch_sdwan_model/` | Assembles and validates the functional data model files in `data-models/branch-sdwan/` ([role README](roles/branch_sdwan_model/README.md)); branch-swim uses it too |
 | `playbooks/render_data_model.yml` | Prints the assembled data model (read-only) |
-| `roles/branch_sdwan_day1/` | Day-1 per edge: create the config group with its service profile, share the baseline profiles, release and deploy, wait for `In Sync` ([role README](roles/branch_sdwan_day1/README.md)); service profile template in `templates/service_profile.yml.j2` |
-| `library/catalystwan_config_group.py` | Local module on the collection's SDK session: config group lookup by name and sync status, profile sharing, device release, delete with the group's unshared feature profiles |
+| `roles/branch_sdwan_day1/` | Day-1 per edge: use the shared branch LAN service profile (or the headend's dedicated profile), share baseline profiles, release and deploy, wait for `In Sync` ([role README](roles/branch_sdwan_day1/README.md)); templates in `templates/` |
+| `library/catalystwan_config_group.py` | Local module on the collection's SDK session: config group lookup, profile sharing/replacement, device release and safe removal of unshared profiles |
+| `library/catalystwan_service_profile.py` | Creates the shared branch LAN service profile once; later runs reuse it by name |
 | `ansible.cfg` | Selects this inventory, `roles/` and `library/` |
 | `inventories/lab/hosts.yml` | Host `manager` (local, calls SD-WAN Manager `198.18.1.131`) |
 | `backups/` | [README](backups/README.md), `restore.sh`, `backup.sh` and pinned requirements (tracked); the frozen csdwan backups and `.venv` (git-ignored) |
@@ -152,11 +153,25 @@ VPN 0 and VPN 512, so branch-swim keeps working at day-0.
 
 ## Changing day-1
 
+Branch config groups remain per edge, but all branches share the
+`branch_sdwan_lan` service feature profile. Its VPN 10/20/30 interfaces use
+device variables for each edge's LAN interface, IP address and mask; the zone
+VPN selector should therefore show one shared branch entry per VPN rather than
+one entry per branch. Other profiles, such as the headend VPNs, remain separate.
+The cleanup playbook removes per-edge config groups and legacy per-edge service
+profiles; it intentionally retains `branch_sdwan_lan` for the next day-1 run.
+
 An existing config group is reused, not rebuilt; re-runs share the baseline
 profiles, update its private CLI add-on from the data model, keep each edge out
 of other groups, and re-deploy the variables (each edge reports `changed`).
-To change a service profile, run `02_cleanup.yml`
-(limit it with `-e branch_sdwan_edges=<edge>`), then re-run day-1.
+The shared service profile is created only when absent and otherwise reused by
+name, not reconciled; if its contents were changed manually, verify or remove
+it in Manager before running day-1.
+
+To change the shared profile's VPN structure, first run cleanup for every
+branch that references it, remove `branch_sdwan_lan` in Manager, then run day-1
+to recreate it from the model. The cleanup intentionally leaves the profile
+in place for ordinary day-0/day-1 cycles.
 CDP changes do not require cleanup: change `branch_sdwan.cdp.enabled` and rerun
 day-1. CDP advertises device information; enable it only on trusted LAN/core links.
 

@@ -1,0 +1,28 @@
+{#- Reusable branch LAN service profile. Per-edge interface and IP values are
+    supplied as config-group device variables at deployment time. -#}
+{%- macro gl(value) -%}{{ {'optionType': 'global', 'value': value} | to_json }}{%- endmacro -%}
+{%- macro var(name) -%}{{ {'optionType': 'variable', 'value': '{{' ~ name ~ '}}'} | to_json }}{%- endmacro -%}
+{%- set ns = namespace(parcels=[]) -%}
+{%- for svc in vpns -%}
+  {%- set interface_name = 'vpn_' ~ svc.vpn ~ '_if_0' -%}
+  {%- set interface = {
+        'name': profile_name ~ '_vpn' ~ svc.vpn ~ '_if_0',
+        'description': svc.vrf ~ ' branch LAN',
+        'data': {
+          'shutdown': gl(false) | from_json,
+          'interfaceName': var(interface_name) | from_json,
+          'description': gl(svc.vrf ~ ' branch LAN') | from_json,
+          'intfIpAddress': {'static': {'staticIpV4AddressPrimary': {
+            'ipAddress': var(interface_name ~ '_static_ipaddr') | from_json,
+            'subnetMask': var(interface_name ~ '_static_subnet') | from_json}}}}} -%}
+  {%- set ns.parcels = ns.parcels + [{
+        'type': 'vpn',
+        'config': {
+          'name': profile_name ~ '_vpn' ~ svc.vpn,
+          'description': svc.vrf ~ ' (VPN ' ~ svc.vpn ~ ')',
+          'data': {
+            'vpnId': gl(svc.vpn) | from_json,
+            'name': gl(svc.vrf) | from_json}},
+        'sub_parcels': [{'type': 'ethernet', 'config': interface}]}] -%}
+{%- endfor -%}
+{{ {'name': profile_name, 'description': 'Shared branch LAN service VPNs', 'parcels': ns.parcels} | to_json }}

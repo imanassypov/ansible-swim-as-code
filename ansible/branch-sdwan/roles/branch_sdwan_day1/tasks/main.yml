@@ -3,8 +3,8 @@
 #
 # 1 read the WAN edges and require each target edge onboarded
 # 2 require the frozen baseline config group
-# 3 per edge (edge.yml): create its config group with the service profile,
-#   share the baseline profiles, release the edge from other groups, set its
+# 3 per edge (edge.yml): create the headend service group if needed, attach
+#   shared baseline/branch profiles, release the edge from other groups, set
 #   variables, deploy, wait for In Sync
 
 - name: Read the WAN edges from SD-WAN Manager
@@ -41,6 +41,19 @@
       Config group {{ branch_sdwan_day1_baseline_group }} is missing: the lab was not
       restored from the frozen baseline (see the branch-sdwan README).
     quiet: true
+
+- name: "Ensure shared branch service profile exists for {{ branch_sdwan_day1_shared_service_profile_name }}"
+  catalystwan_service_profile:
+    manager_credentials: "{{ branch_sdwan_day1_manager_credentials }}"
+    service_profile: >-
+      {{ lookup('ansible.builtin.template', 'shared_branch_service_profile.yml.j2')
+         | from_json }}
+  vars:
+    vpns: "{{ branch_sdwan_day1_service_vpns }}"
+    profile_name: "{{ branch_sdwan_day1_shared_service_profile_name }}"
+  register: branch_sdwan_day1_shared_service_profile
+  when: branch_sdwan_day1_edges | selectattr('lan_interfaces', 'defined') | list | length > 0
+  no_log: true
 
 - name: Build and deploy each edge's config group
   ansible.builtin.include_tasks: edge.yml

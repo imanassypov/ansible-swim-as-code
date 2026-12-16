@@ -10,6 +10,8 @@
 
 # Config group holding the frozen baseline profiles; each edge starts in it.
 branch_sdwan_day1_baseline_group: branch_sdwan_baseline
+# Shared by all branch config groups; the headend keeps its dedicated service profile.
+branch_sdwan_day1_shared_service_profile_name: branch_sdwan_lan
 # Baseline profiles shared into each edge's day-1 config group.
 branch_sdwan_day1_shared_profile_types: [system, transport, cli, policy-object]
 # CDP applies only to physical LAN/core-facing interfaces from the edge model.

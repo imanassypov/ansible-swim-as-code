@@ -12,6 +12,9 @@ description:
   - Returns the id, profiles and associated devices of the config group C(name).
   - With I(state=present) and I(include_profiles_from), adds the profiles of another
     config group (filtered by type) to this group, keeping its own profiles.
+  - With I(service_profile_id), replaces the group's service profile with the specified
+    shared service feature profile. If the group does not exist, it is created from the
+    selected source profiles and the shared service profile.
   - With I(state=present) and I(release_devices), removes those devices from every
     other config group so cisco.catalystwan.config_group_deployment can associate
     them here.
@@ -42,6 +45,12 @@ options:
         type: list
         elements: str
         required: true
+  description:
+    description: Description used when creating a missing config group.
+    type: str
+  service_profile_id:
+    description: Shared service feature profile to attach to the config group.
+    type: str
   release_devices:
     description: Device UUIDs to disassociate from any other config group.
     type: list
@@ -54,7 +63,7 @@ options:
     type: str
   delete_profiles:
     description:
-      - With I(state=absent), SD-WAN feature profile names to delete after the group.
+      - SD-WAN feature profile names to delete after the group update or deletion.
       - A profile still used by another config group is kept, so shared baseline
         profiles are never removed. Also cleans up a profile left by an earlier run
         whose group is already gone.
@@ -92,7 +101,7 @@ released:
 deleted_profiles:
   description: Feature profiles deleted (name, type).
   type: list
-  returned: with state=absent
+  returned: when requested
 """
 
 from ansible_collections.cisco.catalystwan.plugins.module_utils.result import ModuleResult  # noqa: E402
@@ -127,6 +136,8 @@ _PROFILE_APIS = {
 
 
 def _delete_profiles(module, names, groups):
+    if not names:
+        return []
     in_use = {p["id"] for g in groups.values() for p in g.get("profiles", [])}
     deleted = []
     for ptype, attr in _PROFILE_APIS.items():
@@ -136,6 +147,17 @@ def _delete_profiles(module, names, groups):
                 api.delete_profile(profile.profile_id)
                 deleted.append({"name": profile.profile_name, "type": ptype})
     return deleted
+
+
+def _service_profile(module, profile_id):
+    matches = [
+        profile
+        for profile in module.session.api.sdwan_feature_profiles.service.get_profiles()
+        if str(profile.profile_id) == str(profile_id)
+    ]
+    if len(matches) != 1:
+        module.fail_json(msg=f"Service feature profile {profile_id} was not found uniquely.")
+    return {"id": str(matches[0].profile_id), "name": matches[0].profile_name, "type": "service"}
 
 
 def _cli_parcels(module, profile_id):
@@ -191,6 +213,7 @@ def _cli_addon_profile(module, source):
 def run_module():
     module_args = dict(
         name=dict(type="str", required=True),
+        description=dict(type="str"),
         state=dict(type="str", choices=["info", "present", "absent"], default="info"),
         include_profiles_from=dict(
             type="dict",
@@ -201,6 +224,7 @@ def run_module():
         ),
         release_devices=dict(type="list", elements="str"),
         cli_addon=dict(type="str", no_log=True),
+        service_profile_id=dict(type="str"),
         delete_profiles=dict(type="list", elements="str"),
     )
     module = AnsibleCatalystwanModule(argument_spec=module_args)
@@ -226,21 +250,43 @@ def run_module():
             module.session.api.config_group.delete(group["id"])
             del groups[params["name"]]
             result.changed = True
-        deleted = _delete_profiles(module, params.get("delete_profiles") or [], groups)
+        delete_names = params.get("delete_profiles") or []
+        deleted = _delete_profiles(module, delete_names, groups) if delete_names else []
         if deleted:
             result.changed = True
         module.exit_json(
             **result.model_dump(mode="json"), exists=False, released=released, deleted_profiles=deleted
         )
 
+    if not group and params["state"] == "present" and params.get("service_profile_id"):
+        source = params.get("include_profiles_from")
+        if not source:
+            module.fail_json(msg="Creating a config group with a shared service profile requires include_profiles_from.")
+        src = groups.get(source["group"])
+        if not src:
+            module.fail_json(msg=f"Config group {source['group']} not found.")
+        profile_ids = [p["id"] for p in src.get("profiles", []) if p["type"] in source["types"]]
+        profile_ids.append(_service_profile(module, params["service_profile_id"])["id"])
+        module.session.api.config_group.create(
+            params["name"], params.get("description") or "", "sdwan", list(dict.fromkeys(profile_ids))
+        )
+        result.changed = True
+        groups = _groups(module)
+        group = groups.get(params["name"])
+
     if group and params["state"] == "present":
         source = params.get("include_profiles_from")
+        service_profile = (
+            _service_profile(module, params["service_profile_id"]) if params.get("service_profile_id") else None
+        )
         if source:
             src = groups.get(source["group"])
             if not src:
                 module.fail_json(msg=f"Config group {source['group']} not found.")
             current = [p["id"] for p in group.get("profiles", [])]
             desired = list(group.get("profiles", []))
+            if service_profile:
+                desired = [p for p in desired if p["type"] != "service"] + [service_profile]
             types = source["types"]
             if params["cli_addon"] is not None:
                 cli_profile, changed = _cli_addon_profile(module, src)
@@ -250,7 +296,7 @@ def run_module():
             missing = [
                 p["id"] for p in src.get("profiles", []) if p["type"] in types and p["id"] not in current
             ]
-            profile_ids = [p["id"] for p in desired] + missing
+            profile_ids = list(dict.fromkeys([p["id"] for p in desired] + missing))
             if set(profile_ids) != set(current):
                 module.session.api.config_group.edit(
                     group["id"], group["name"], group.get("description") or "", "sdwan", profile_ids
@@ -269,6 +315,11 @@ def run_module():
     if not group:
         module.exit_json(**result.model_dump(mode="json"), exists=False, released=released)
 
+    delete_names = params.get("delete_profiles") or []
+    deleted = _delete_profiles(module, delete_names, _groups(module)) if delete_names else []
+    if deleted:
+        result.changed = True
+
     devices = _devices(module, group["id"])
     module.exit_json(
         **result.model_dump(mode="json"),
@@ -278,6 +329,7 @@ def run_module():
         devices=[d["id"] for d in devices],
         device_status={d["id"]: d.get("configStatusMessage") for d in devices},
         released=released,
+        deleted_profiles=deleted,
     )
 
 
