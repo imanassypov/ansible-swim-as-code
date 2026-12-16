@@ -6,6 +6,7 @@ AGENTS.md
 .vscode/
 .idea/
 /webinar-slides/
+/linkedin-content/
 
 # Python
 __pycache__/
