@@ -53,6 +53,163 @@
       tags: [always]
 
   roles:
-    # validate checks the model for errors first; create then builds it on Nexus Dashboard.
+    - role: cisco.nac_dc_vxlan.dtc.connectivity_check
     - role: cisco.nac_dc_vxlan.validate
-    - role: cisco.nac_dc_vxlan.dtc.create
+
+  tasks:
+    # NaC's validator detects create mode by role name; this play replaces that role.
+    - name: Enable Nexus as Code change detection for Stage 02
+      ansible.builtin.set_fact:
+        check_roles: "{{ check_roles | combine({'save_previous': true}) }}"
+      tags: "{{ nac_tags.create }}"
+
+    - name: Render Nexus as Code resources
+      ansible.builtin.import_role:
+        name: cisco.nac_dc_vxlan.dtc.common
+
+    - name: Require SHA-256 with AES for fabric discovery
+      ansible.builtin.assert:
+        that:
+          - data_model_extended.vxlan.global.ibgp.auth_proto == 'SHA_256_AES'
+        fail_msg: Set vxlan.global.ibgp.auth_proto to SHA_256_AES before creating the DC fabric.
+      tags: [role_create, cr_manage_fabric, cr_manage_switches]
+
+    - name: Create the fabric from the rendered Nexus as Code model
+      cisco.dcnm.dcnm_fabric:
+        state: merged
+        config: "{{ resource_data.fabric.module_data | default(resource_data.fabric.data) }}"
+      register: dc_stage02_fabric
+      when: change_flags.changes_detected_fabric | default(false)
+      tags: [role_create, cr_manage_fabric]
+
+    - name: Import the modeled NX-OS switches with SHA-256 authentication
+      vars:
+        ansible_network_os: cisco.nd.nd
+      when: change_flags.changes_detected_inventory | default(false)
+      tags: [role_create, cr_manage_switches]
+      block:
+        - name: Reset the controller connection before switching API plugins
+          ansible.builtin.meta: reset_connection
+
+        - name: Discover and add the switches without deploying
+          cisco.nd.nd_manage_switches:
+            fabric: "{{ inventory_hostname }}"
+            state: merged
+            config_actions:
+              save: false
+              deploy: false
+            config: >-
+              {%- set switches = [] -%}
+              {%- for switch in (resource_data.inventory.module_data | default(resource_data.inventory.data)) -%}
+              {{- switches.append({'seed_ip': switch.seed_ip,
+                                   'platform_type': 'nx-os',
+                                   'role': switch.role,
+                                   'auth_proto': data_model_extended.vxlan.global.ibgp.auth_proto,
+                                   'username': dc_switch_username,
+                                   'password': dc_switch_password,
+                                   'preserve_config': switch.preserve_config}) or '' -}}
+              {%- endfor -%}
+              {{ switches }}
+          # Runs in the background: the module saves LAN credentials only after greenfield
+          # cleanup, but Nexus Dashboard needs them for the cleanup SSH session.
+          async: 3600
+          poll: 0
+          register: dc_stage02_inventory_job
+          no_log: true
+
+        - name: Wait for Nexus Dashboard to list the modeled switches
+          cisco.nd.nd_rest:
+            method: get
+            path: "/api/v1/manage/fabrics/{{ inventory_hostname }}/switches"
+          register: dc_stage02_fabric_switches
+          until: >-
+            (resource_data.inventory.module_data | default(resource_data.inventory.data)
+             | map(attribute='seed_ip') | difference(dc_stage02_fabric_switches.current.switches
+             | default([]) | map(attribute='fabricManagementIp') | list) | length) == 0
+          retries: 90
+          delay: 10
+          failed_when: false
+
+        - name: Save the switch LAN credentials so greenfield cleanup can log in over SSH
+          cisco.nd.nd_rest:
+            method: post
+            path: /api/v1/manage/credentials/switches
+            content:
+              switchIds: >-
+                {{ dc_stage02_fabric_switches.current.switches | default([])
+                   | selectattr('fabricManagementIp', 'in',
+                                (resource_data.inventory.module_data | default(resource_data.inventory.data)
+                                 | map(attribute='seed_ip') | list))
+                   | map(attribute='switchId') | list }}
+              switchUsername: "{{ dc_switch_username }}"
+              switchPassword: "{{ dc_switch_password }}"
+          when: dc_stage02_fabric_switches.current.switches | default([]) | length > 0
+          no_log: true
+
+        # Recalculate retries a cleanup that failed before the credentials existed.
+        - name: Recalculate the fabric so Nexus Dashboard retries switch cleanup
+          cisco.nd.nd_rest:
+            method: post
+            path: "/api/v1/manage/fabrics/{{ inventory_hostname }}/actions/configSave"
+          when: dc_stage02_fabric_switches.current.switches | default([]) | length > 0
+
+        - name: Wait for the switch import to finish
+          ansible.builtin.async_status:
+            jid: "{{ dc_stage02_inventory_job.ansible_job_id }}"
+          register: dc_stage02_inventory
+          until: dc_stage02_inventory.finished
+          retries: 360
+          delay: 10
+          no_log: true
+
+      rescue:
+        - name: Stop if secure discovery or switch import failed
+          ansible.builtin.fail:
+            msg: >-
+              SHA-256/AES discovery or import failed for {{ inventory_hostname }}.
+              Check the switch SNMPv3 users and Nexus Dashboard inventory before retrying;
+              the controller may already have imported some devices.
+      always:
+        - name: Reset the controller connection before returning to Nexus as Code
+          ansible.builtin.meta: reset_connection
+
+    - name: Save fabric intent after creating the fabric or importing switches
+      cisco.nac_dc_vxlan.dtc.fabric_deploy_manager:
+        fabric_name: "{{ inventory_hostname }}"
+        fabric_type: "{{ data_model_extended.vxlan.fabric.type }}"
+        operation: config_save
+      when: (dc_stage02_fabric | default({})) is changed or (dc_stage02_inventory | default({})) is changed
+      tags: [role_create, cr_manage_switches]
+
+    # Empty these resources so the NaC dispatcher does not repeat fabric creation
+    # or pass SHA-256 to its legacy inventory module. Keep its hostname and overlay steps.
+    - name: Create the remaining Nexus as Code resources
+      cisco.nac_dc_vxlan.dtc.manage_resources:
+        fabric_type: "{{ data_model_extended.vxlan.fabric.type }}"
+        fabric_name: "{{ inventory_hostname }}"
+        data_model: "{{ data_model_extended }}"
+        resource_data: "{{ resource_data | combine({'fabric': {}, 'inventory': {}}) }}"
+        change_flags: "{{ change_flags }}"
+        nd_version: "{{ nd_version | default('') }}"
+        run_map_diff_run: "{{ run_map_read_result.diff_run }}"
+        force_run_all: "{{ force_run_all | default(false) }}"
+      when: change_flags.changes_detected_any
+      tags: "{{ nac_tags.create }}"
+
+    # run_map locates its state file from role_path, which Ansible sets only inside a role,
+    # and action plugins read task vars untemplated, so store the resolved path as a fact.
+    - name: Resolve the Nexus as Code create role path for the run map
+      ansible.builtin.set_fact:  # noqa: var-naming[read-only]
+        role_path: >-
+          {{ lookup('ansible.builtin.first_found',
+                    lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')
+                    | map('regex_replace', '$', '/ansible_collections/cisco/nac_dc_vxlan/roles/dtc/create')
+                    | list) }}
+      tags: "{{ nac_tags.create }}"
+
+    - name: Record completion of the Nexus as Code create stage
+      cisco.nac_dc_vxlan.common.run_map:
+        fabric_name: "{{ inventory_hostname }}"
+        stage: role_create_completed
+      delegate_to: localhost
+      tags: "{{ nac_tags.create }}"

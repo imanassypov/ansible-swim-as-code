@@ -14,8 +14,8 @@ vxlan:
       bgp_asn: "65005"
       # The two spines act as BGP route reflectors, so leaves peer only with them.
       route_reflectors: 2
-      # Authentication used when Nexus Dashboard discovers the switches.
-      auth_proto: MD5
+      # SHA-256 authentication and AES-128 privacy for initial switch discovery.
+      auth_proto: SHA_256_AES
 
       # "Add Switches without Reload". Switches are still wiped on import;
       # this only lets that cleanup happen without rebooting each switch.

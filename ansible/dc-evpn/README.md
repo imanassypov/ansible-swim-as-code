@@ -98,21 +98,20 @@ model lives with the other project data models.
    [VRF-Lite handoff and per-VRF IP Core](#vrf-lite-handoff-and-per-vrf-ip-core)).
 4. Make sure the script server can reach Nexus Dashboard (`198.18.133.101`) and
    the switch management network `198.18.1.0/24`.
-5. Nexus Dashboard discovers the switches over SNMPv3 as the vault's
-   `dc_switch_username` (`net-admin`). In
-   [ansible-swim-as-code-v18.yaml](../../data-models/cml/ansible-swim-as-code-v18.yaml)
-   sets the `net-admin` SNMP user on each DC switch and core from the
-   plain-text password, so each switch derives its keys from the engine ID it
-   generates at boot.
-   Older topologies carry `localizedV2key` lines that do not authenticate on a
-   new node. ND then fails discovery with `SNMP: Authentication failure`, and
-   stage 02 reports `Switch with IP ... is not reachable or is not a valid IP`.
-   To fix a running switch, re-enter the user and save:
+5. Before Stage 02, configure the vault's switch user (`net-admin`) for
+   SNMPv3 SHA-256/AES-128 on the **six DC fabric switches**. A fresh v18
+   import or disk wipe does not carry over this live change. Leave the cores'
+   settings alone. Use the existing vaulted switch password in place of
+   `<password>`:
 
    ```text
-   snmp-server user net-admin network-operator auth md5 <password> priv aes-128 <password>
-   copy running-config startup-config
+   snmp-server user net-admin network-operator auth sha-256 <password> priv aes-128 <password>
    ```
+
+   Verify Nexus Dashboard shallow discovery returns `manageable` for all six,
+   then save with `copy running-config startup-config` after checking that
+   no unrelated running changes would be saved. Do not copy localized keys
+   from another instance: each switch derives its keys using its own engine ID.
 6. Check that each DC switch has an NX-OS boot variable: `show boot` must not
    say "NXOS variable not set". Nexus Dashboard's import cleanup in stage 02
    needs one (see [Important behavior](#important-behavior)). v14 sets CML's
@@ -149,7 +148,7 @@ stops at the first failure. Each stage's full output is saved under
 | # | Playbook | Collection | Outcome |
 |---|---|---|---|
 | 01 | `01_discover_serials.yml` | `cisco.nxos` | Reads chassis serials from the 6 DC switches in `dc_switches.yml` and both cores over SSH, then generates `topology_switches.nac.yaml` and `inventory/group_vars/all/dc_device_serials.yml` (both git-ignored). Always reads, even when both files exist |
-| 02 | `02_create_dc_fabric.yml` | `cisco.nac_dc_vxlan` | Validates the model, then creates the fabric, imports the switches, and adds the vPC pair, port-channels, VRFs, networks and attachments |
+| 02 | `02_create_dc_fabric.yml` | `cisco.nac_dc_vxlan` / `cisco.dcnm` / `cisco.nd` | Validates the model, then creates the fabric, imports the switches with SNMPv3 SHA-256/AES, and adds the vPC pair, port-channels, VRFs, networks and attachments |
 | 03 | `03_fabric_advanced_settings.yml` | `cisco.nd` | VRF-Lite manual mode, telemetry off, location (license tier left at the default) |
 | 04 | `04_external_fabric.yml` | `cisco.nd` | `TECOPS-External` fabric in Monitor Mode, adds core1/core2, and builds one `ebgpVrfLite` link per `dc_vrf_lite_links` row (each border leaf to each core) |
 | 05 | `05_l3out.yml` | `cisco.nd` | Creates and attaches the twelve L3Outs on both border leaves |
@@ -182,7 +181,7 @@ Ansible does not re-read `group_vars` files written during a run.
 
 | File | Holds |
 |---|---|
-| `data-models/dc-evpn/host_vars/TECOPS-DC1/global.nac.yaml` | Fabric name, type, ASN, route reflectors, VNI ranges |
+| `data-models/dc-evpn/host_vars/TECOPS-DC1/global.nac.yaml` | Fabric name, type, ASN, route reflectors, VNI ranges, SNMPv3 discovery authentication |
 | `.../underlay.nac.yaml` | /31 underlay links |
 | `.../topology_switches.nac.yaml.example` | Switches, roles, management IPs, vPC port-channels. Stage 01 copies it and fills in the serials |
 | `.../topology_vpc.nac.yaml` | dc-leaf1/dc-leaf2 vPC pair |
@@ -203,13 +202,26 @@ rerun the pipeline. Rerunning converges the controller onto the YAML.
   then cleans their running configuration without a reload and without
   prompting (`switchCleanupWithoutReload`). When the cleanup succeeds, they
   move to Normal within a few minutes.
+- Before running Stage 02, configure the vaulted switch user on each fabric
+  switch for SNMPv3 SHA-256 authentication and AES-128 privacy, and verify
+  Dashboard shallow discovery. Stage 02 uses `cisco.nd.nd_manage_switches`
+  for inventory so `SHA_256_AES` reaches Dashboard; the legacy discovery
+  module does not support SHA-256. Nexus as Code still renders the fabric
+  and manages the remaining intent. The inventory module does not deploy
+  fabric configuration.
+- The cleanup logs in to each switch over SSH with the switch's LAN
+  credentials. The pre-release module saves them only after the cleanup has
+  finished, so Dashboard reported "Failed to get SSH connection for switch
+  cleanup" and the switches stayed in Migration mode. Stage 02 therefore
+  runs the import in the background. As soon as Dashboard lists the switches,
+  it saves the vaulted credentials and recalculates the fabric (a config save
+  with no deploy), so Dashboard retries the cleanup. To recover by hand, save
+  the LAN credentials for the switches in Dashboard, then run Recalculate.
 - The cleanup needs a valid NX-OS boot variable. The CML topology sets CML's
   default, `boot nxos bootflash:/nxos64-`. If `show boot` says "NXOS variable
   not set", the cleanup fails and ND records "Boot variables are not set on
   the switch running-config" in the fabric's errors. The switches then stay
-  in Migration mode, and stage 02 step 2 (`inventory`) waits about 25 minutes:
-  `cisco.dcnm.dcnm_inventory` polls (300 × 5 s) and then continues without
-  reporting the error. Fix the switch with `boot nxos bootflash:/nxos64-` and
+  in Migration mode. Fix the switch with `boot nxos bootflash:/nxos64-` and
   `copy running-config startup-config`; ND then retries the cleanup on its
   own. The 1000 s httpapi timeouts are deliberate.
 - Stage 02 cleans the DC switches and stages 03-05 only write intent to Nexus
@@ -231,7 +243,8 @@ Dashboard 4.2.1:
   port, user and connection type, not on `ansible_network_os`. A `cisco.nd`
   stage could therefore reuse the `cisco.dcnm` httpapi connection that a
   previous stage left open. The orchestrator avoids this by running each stage
-  in its own process.
+  in its own process. Stage 02 also resets the connection before and after
+  the switch import because it uses both plugins in one play.
 - **Chassis serial.** Use the chassis serial from `show inventory | json`. On
   Nexus 9000v, `show version` reports the supervisor board ID instead. The
   `name` field arrives with literal quotes, so it is matched by substring.
@@ -248,12 +261,13 @@ Dashboard 4.2.1:
     [script-server bootstrap](../0.0-stage-script-server/roles/script_server_bootstrap/tasks/main.yml),
     and its protect filter from [`sync-stage-server.sh`](../../sync-stage-server.sh)
     (and the separate collections path in the AWX execution environment, once built).
-  - Re-test stages 03, 04, 05 and 07 (they use the `nd_manage_*` modules and
+  - Re-test stages 02, 03, 04, 05 and 07 (they use `nd_manage_*` modules or
     `nd_rest`), since module arguments may change between the pinned commit and
-    the release; re-check the workarounds noted here (L3Out paging, telemetry).
+    the release; re-check SHA-256 discovery and the workarounds noted here
+    (L3Out paging, telemetry).
   - Check whether a `cisco.nac_dc_vxlan` release then runs on `cisco.nd`; if so,
-    stages 02 and 06 (Nexus as Code, today on `cisco.dcnm.dcnm`) can move to the
-    `cisco.nd.nd` connection as well.
+    the remaining Nexus as Code tasks in stages 02 and 06 can move from
+    `cisco.dcnm.dcnm` to `cisco.nd.nd`.
 - **L3Out `local-as`.** Stage 05 sets no DC-side `local_asn`. ND renders it
   as `local-as <ASN>` even when it equals the fabric's own AS (65005), which
   prepends 65005 to every route from the cores; the border leaves then never
